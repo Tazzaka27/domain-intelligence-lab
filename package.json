@@ -1,0 +1,7 @@
+
+{
+  "private": true,
+  "dependencies": {
+    "@d3-inc/d3-dna-vercel-middleware": "^0.10.1"
+  }
+}
