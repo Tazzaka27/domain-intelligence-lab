@@ -1,12 +1,11 @@
+import {
+  createD3Middleware,
+  config as d3Config,
+} from '@d3-inc/d3-dna-vercel-middleware';
+
 export const config = {
-  matcher: '/((?!_next/static|_next/image|favicon.ico).*)',
+  ...d3Config,
+  runtime: 'nodejs',
 };
 
-export default async function middleware(request: Request) {
-  const { createD3Middleware } = await import(
-    '@d3-inc/d3-dna-vercel-middleware'
-  );
-
-  const handler = createD3Middleware();
-  return handler(request);
-}
+export default createD3Middleware();
