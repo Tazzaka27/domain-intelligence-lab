@@ -107,3 +107,41 @@ if (domaTestButton) {
     }
   });
 }
+
+
+const domaSchemaButton = document.querySelector('#doma-schema-button');
+
+if (domaSchemaButton) {
+  domaSchemaButton.addEventListener('click', async () => {
+    const output = document.querySelector('#doma-schema-result');
+    domaSchemaButton.disabled = true;
+    domaSchemaButton.textContent = 'Inspecting schema…';
+    output.textContent = 'Reading available query fields from Doma Subgraph…';
+
+    try {
+      const response = await fetch('/api/doma-schema');
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) {
+        throw new Error(payload.error || 'Schema inspection failed.');
+      }
+
+      const fields = payload.queryFields || [];
+      const list = fields.map(field =>
+        '<li><strong>' + esc(field.name) + '</strong>' +
+        (field.description ? '<br><span class="muted">' + esc(field.description) + '</span>' : '') +
+        '</li>'
+      ).join('');
+
+      output.innerHTML =
+        '<h3>Available Doma query fields (' + fields.length + ')</h3>' +
+        '<p class="muted">Source: Doma Mainnet GraphQL schema · ' +
+        esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
+        '<ul>' + list + '</ul>';
+    } catch (error) {
+      output.textContent = error.message;
+    } finally {
+      domaSchemaButton.disabled = false;
+      domaSchemaButton.textContent = 'Inspect available data fields';
+    }
+  });
+}
