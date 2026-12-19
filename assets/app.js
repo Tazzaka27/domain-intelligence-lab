@@ -279,8 +279,8 @@ if (domaSearchForm) {
               const txHash = typeof activity.txHash === 'string' && /^0x[a-fA-F0-9]{64}$/.test(activity.txHash)
                 ? activity.txHash : '';
               const createdAt = activity.createdAt ? formatDate(activity.createdAt) : 'Not provided';
-              const sid = activity.sid || activity.sId || '';
-              const tld = activity.tld || activity.tId || '';
+              const sid = activity.sid || activity.sId || activity.SId || '';
+              const tld = activity.tid || activity.tId || activity.TId || activity.tld || '';
               const claimedBy = activity.claimedBy || '';
               const walletAddress = claimedBy.includes(':') ? claimedBy.split(':').pop() : claimedBy;
               const details = [
