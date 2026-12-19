@@ -180,6 +180,8 @@ if (domaSearchForm) {
   const searchInput = document.querySelector('#doma-search-input');
   const searchButton = document.querySelector('#doma-search-button');
   const searchOutput = document.querySelector('#doma-search-results');
+  let currentSkip = 0;
+  const pageSize = 10;
 
   const formatDate = value => {
     if (!value) return '—';
@@ -194,34 +196,65 @@ if (domaSearchForm) {
       return;
     }
 
+    const cards = records.map(record => {
+      const walletRaw = record.claimedBy || '';
+      const walletAddress = walletRaw.split(':').pop();
+      const safeWallet = esc(walletRaw || 'Not provided');
+      const walletMarkup = walletRaw
+        ? '<div class="wallet-line"><code>' + safeWallet + '</code><button class="button secondary" type="button" data-copy-wallet="' + esc(walletAddress) + '">Copy address</button></div>'
+        : '<p>Not provided by source</p>';
+
+      return '<article class="research-note doma-domain-card">' +
+        '<div class="domain-card-heading"><div><span class="eyebrow">TOKENIZED DOMAIN RECORD</span><h3>' + esc(record.name) + '</h3></div>' +
+        '<a class="header-link" href="https://explorer.doma.xyz/" target="_blank" rel="noopener noreferrer">Official explorer ↗</a></div>' +
+        '<div class="domain-detail-grid">' +
+          '<div><span class="detail-label">Claimed by · CAIP-10</span>' + walletMarkup + '</div>' +
+          '<div><span class="detail-label">Tokenized at</span><strong>' + formatDate(record.tokenizedAt) + '</strong></div>' +
+          '<div><span class="detail-label">Expires at</span><strong>' + formatDate(record.expiresAt) + '</strong></div>' +
+          '<div><span class="detail-label">Detokenized at</span><strong>' + formatDate(record.detokenizedAt) + '</strong></div>' +
+          '<div><span class="detail-label">Transfer lock</span><strong>' + (record.transferLock === null ? 'Not provided' : (record.transferLock ? 'Enabled' : 'Disabled')) + '</strong></div>' +
+          '<div><span class="detail-label">Fractionalized</span><strong>' + (record.isFractionalized === null ? 'Not provided' : (record.isFractionalized ? 'Yes' : 'No')) + '</strong></div>' +
+          '<div><span class="detail-label">Active offers</span><strong>' + esc(record.activeOffersCount ?? 'Not provided') + '</strong></div>' +
+          '<div><span class="detail-label">Expression of interest</span><strong>' + (record.eoi === null ? 'Not provided' : (record.eoi ? 'Yes' : 'No')) + '</strong></div>' +
+        '</div>' +
+        '<p class="muted">This record reflects indexed Doma protocol data. It is not independent proof of legal domain registration or ownership.</p>' +
+      '</article>';
+    }).join('');
+
     searchOutput.innerHTML =
       '<p class="muted">Source: ' + esc(payload.source) + ' · Checked ' +
       formatDate(payload.checkedAt) + ' · ' + esc(payload.totalCount) + ' matching records</p>' +
-      '<div class="grid">' + records.map(record =>
-        '<article>' +
-          '<h3>' + esc(record.name) + '</h3>' +
-          '<p><strong>Claimed by:</strong><br><code>' + esc(record.claimedBy || 'Not provided') + '</code></p>' +
-          '<p><strong>Tokenized:</strong> ' + formatDate(record.tokenizedAt) + '</p>' +
-          '<p><strong>Expires:</strong> ' + formatDate(record.expiresAt) + '</p>' +
-          '<p><strong>Detokenized:</strong> ' + formatDate(record.detokenizedAt) + '</p>' +
-          '<p><strong>Transfer lock:</strong> ' + (record.transferLock === null ? '—' : (record.transferLock ? 'Enabled' : 'Disabled')) + '</p>' +
-          '<p><strong>Fractionalized:</strong> ' + (record.isFractionalized === null ? '—' : (record.isFractionalized ? 'Yes' : 'No')) + '</p>' +
-          '<p><strong>Active offers:</strong> ' + esc(record.activeOffersCount ?? '—') + '</p>' +
-          '<p><strong>EOI:</strong> ' + (record.eoi ? 'Yes' : 'No') + '</p>' +
-        '</article>'
-      ).join('') + '</div>' +
-      '<p class="muted">Page ' + esc(payload.currentPage) + ' of ' + esc(payload.totalPages) +
-      ' · ' + (payload.hasNextPage ? 'More results available.' : 'End of results.') + '</p>';
+      cards +
+      '<div class="pagination-row"><span class="muted">Page ' + esc(payload.currentPage) + ' of ' + esc(payload.totalPages) + '</span>' +
+      '<div><button class="button secondary" type="button" id="doma-prev-page" ' + (payload.hasPreviousPage ? '' : 'disabled') + '>Previous</button> ' +
+      '<button class="button secondary" type="button" id="doma-next-page" ' + (payload.hasNextPage ? '' : 'disabled') + '>Next</button></div></div>' +
+      '<p class="muted">Showing ' + records.length + ' records per page. Results are supplied by Doma Mainnet Subgraph.</p>';
+
+    const previous = document.querySelector('#doma-prev-page');
+    const next = document.querySelector('#doma-next-page');
+    if (previous) previous.addEventListener('click', () => runSearch(Math.max(0, currentSkip - pageSize)));
+    if (next) next.addEventListener('click', () => runSearch(currentSkip + pageSize));
+
+    searchOutput.querySelectorAll('[data-copy-wallet]').forEach(button => {
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.getAttribute('data-copy-wallet'));
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Copy unavailable';
+        }
+      });
+    });
   };
 
-  domaSearchForm.addEventListener('submit', async event => {
-    event.preventDefault();
+  const runSearch = async skip => {
+    currentSkip = skip;
     searchButton.disabled = true;
     searchButton.textContent = 'Searching…';
     searchOutput.textContent = 'Querying Doma Mainnet Subgraph…';
 
     try {
-      const params = new URLSearchParams({ name: searchInput.value.trim(), take: '10', skip: '0' });
+      const params = new URLSearchParams({ name: searchInput.value.trim(), take: String(pageSize), skip: String(skip) });
       const response = await fetch('/api/doma-names?' + params.toString());
       const payload = await response.json();
       if (!response.ok || !payload.ok) throw new Error(payload.error || 'Domain search failed.');
@@ -232,5 +265,10 @@ if (domaSearchForm) {
       searchButton.disabled = false;
       searchButton.textContent = 'Search Doma';
     }
+  };
+
+  domaSearchForm.addEventListener('submit', event => {
+    event.preventDefault();
+    runSearch(0);
   });
 }
