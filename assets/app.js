@@ -543,9 +543,10 @@ if (domaWalletForm) {
           '<div class="domain-card-heading"><div><h3>Rank not assigned yet</h3><p class="muted">We are validating activity coverage before scoring this wallet.</p></div><span class="badge">UNRANKED</span></div>' +
           '<div class="domain-detail-grid">' +
             '<div><span class="detail-label">Indexed Doma activities · all available categories</span><strong>' + esc(count.toLocaleString()) + '</strong></div>' +
+            '<div><span class="detail-label">Leaderboard activity records</span><strong>' + (Number.isFinite(Number(payload.leaderboardEventCount)) ? esc(Number(payload.leaderboardEventCount).toLocaleString()) : 'Not available') + '</strong></div>' +
             '<div><span class="detail-label">Trading volume</span><strong>Not verified</strong></div>' +
           '</div>' +
-          '<p class="muted">This count is based on the Doma Subgraph user activity feed. It is not a count of every raw blockchain transaction, and may not include every quest or campaign counter.</p>' +
+          '<p class="muted">The first count comes from Doma Subgraph userActivities. Leaderboard activity records come from a separate feed and may overlap; do not add the two counts together. Neither count represents every raw blockchain transaction or every quest/campaign counter.</p>' +
           '<p class="muted">Wallet: <code>' + esc(payload.wallet) + '</code></p>' +
           '<p class="muted">Source: ' + esc(payload.source) + ' · Checked ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
           '<p class="muted"><strong>Data status:</strong> ' + esc(payload.methodology.note) + ' ' + esc(payload.methodology.volume) + '</p>' +
