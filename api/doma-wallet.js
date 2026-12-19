@@ -16,7 +16,7 @@ export default async function handler(req, res) {
 
   const address = caip.test(input) ? input : 'eip155:97477:' + input;
   const query = `
-    query DomainScopeWalletCoverage($addresses: [AddressCAIP10!]!, $walletAddress: AddressCAIP10!) {
+    query DomainScopeWalletCoverage($addresses: [AddressCAIP10!]!) {
       all: userActivities(addresses: $addresses, take: 1, skip: 0) {
         totalCount
       }
@@ -29,9 +29,6 @@ export default async function handler(req, res) {
       transfers: userActivities(addresses: $addresses, categories: [TRANSFERS], take: 1, skip: 0) {
         totalCount
       }
-      leaderboard: leaderboardActivities(walletAddress: $walletAddress, take: 1, skip: 0) {
-        totalCount
-      }
     }
   `;
 
@@ -39,7 +36,7 @@ export default async function handler(req, res) {
     const response = await fetch('https://api.doma.xyz/graphql', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey },
-      body: JSON.stringify({ query, variables: { addresses: [address], walletAddress: address } })
+      body: JSON.stringify({ query, variables: { addresses: [address] } })
     });
     const payload = await response.json().catch(() => null);
 
@@ -51,7 +48,11 @@ export default async function handler(req, res) {
       });
     }
 
-    const count = value => Number(value?.totalCount || 0);
+    const count = value => {
+      if (value?.totalCount === null || value?.totalCount === undefined) return null;
+      const parsed = Number(value.totalCount);
+      return Number.isFinite(parsed) ? parsed : null;
+    };
     const data = payload.data;
     return res.status(200).json({
       ok: true,
@@ -64,12 +65,20 @@ export default async function handler(req, res) {
         marketplace: count(data.marketplace),
         transfers: count(data.transfers)
       },
-      leaderboardEventCount: count(data.leaderboard),
-      rank: null,
+      rank: (() => {
+        const total = count(data.all);
+        if (total === null) return null;
+        if (total >= 100) return { tier: 'S', label: 'Very Active', description: 'Very high indexed activity across Doma.' };
+        if (total >= 25) return { tier: 'A', label: 'Active', description: 'High indexed activity across Doma.' };
+        if (total >= 5) return { tier: 'B', label: 'Moderate', description: 'Moderate indexed activity across Doma.' };
+        if (total >= 1) return { tier: 'C', label: 'Low Activity', description: 'A small amount of indexed activity.' };
+        return { tier: 'D', label: 'No Activity', description: 'No indexed activity was found for this wallet.' };
+      })(),
       methodology: {
-        status: 'VALIDATION — NO RANK ASSIGNED',
+        status: 'PILOT — INTERNAL DOMAINSCOPE ACTIVITY RANK',
+        rank: 'S: 100+; A: 25–99; B: 5–24; C: 1–4; D: 0 indexed userActivities. These are initial heuristic bands and may be recalibrated after observing a representative wallet sample.',
         volume: 'Not verified. No trading-volume value is reported until swap activity fields, token decimals, price source, and wallet attribution are validated.',
-        note: 'The all-category count is the Doma Subgraph userActivities total. DEFI includes swap and liquidity activity; MARKETPLACE includes listings, cancellations, purchases, and offers; TRANSFERS includes currency transfers. Category counts are subsets of the all-category feed and must not be added to it. Leaderboard activity is a separate points feed and may overlap. These indexed records are not guaranteed to equal every raw blockchain transaction or every quest/campaign counter.'
+        note: 'Rank is based only on the Doma Subgraph userActivities totalCount for the wallet. It is not an official Doma rank, does not use leaderboard points, and does not measure USD volume. DEFI, MARKETPLACE and TRANSFERS are category breakdowns and may be subsets of the total; do not add them to the total. Indexed activity is not guaranteed to equal every raw blockchain transaction or campaign counter.'
       }
     });
   } catch {
