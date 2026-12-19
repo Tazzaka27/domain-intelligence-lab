@@ -252,6 +252,7 @@ if (domaSearchForm) {
         button.textContent = 'Building report…';
         panel.textContent = 'Collecting Doma indexed data and public DNS observations…';
         try {
+          const reportCheckedAt = new Date().toISOString();
           const queryDns = async (name, type, dnssec = false) => {
             const params = new URLSearchParams({ name, type });
             if (dnssec) params.set('do', '1');
@@ -316,6 +317,14 @@ if (domaSearchForm) {
             esc(activityPayload.pagination?.totalCount ?? activities.length) + ' indexed activities · ' +
             esc(activityPayload.source) + '</p><ul>' + activityMarkup + '</ul></section>' +
             '<section class="report-section"><h4>Public DNS observations</h4>' + dnsMarkup + '</section>' +
+            '<section class="report-section"><h4>Evidence & provenance</h4>' +
+            '<div class="report-data-row"><strong>Doma</strong><span>' + esc(activityPayload.source || 'Doma Subgraph') +
+            '<br><span class="muted">Source checked: ' + esc(activityPayload.checkedAt ? formatDate(activityPayload.checkedAt) : 'Timestamp not supplied') + '</span></span></div>' +
+            '<div class="report-data-row"><strong>DNS</strong><span>Google Public DNS JSON API · A, AAAA, MX, NS, TXT, DS' +
+            '<br><span class="muted">Queried: ' + esc(formatDate(reportCheckedAt)) + '</span></span></div>' +
+            '<div class="report-data-row"><strong>HTTPS</strong><span>DomainScope server-side HTTPS reachability check' +
+            '<br><span class="muted">Checked: ' + esc(httpsResponse.checkedAt ? formatDate(httpsResponse.checkedAt) : 'Timestamp not supplied') + '</span></span></div>' +
+            '<p class="muted">Each source reports a separate observation. Results may change after this report is generated; repeat the check before relying on them.</p></section>' +
             '<section class="report-section"><h4>Security findings</h4>' +
             (findings.length
               ? '<ul class="security-findings">' + findings.map(item =>
