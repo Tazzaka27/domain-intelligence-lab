@@ -217,6 +217,10 @@ if (domaSearchForm) {
           '<div><span class="detail-label">Active offers</span><strong>' + esc(record.activeOffersCount ?? 'Not provided') + '</strong></div>' +
           '<div><span class="detail-label">Expression of interest</span><strong>' + (record.eoi === null ? 'Not provided' : (record.eoi ? 'Yes' : 'No')) + '</strong></div>' +
         '</div>' +
+        '<div class="domain-activity-panel">' +
+          '<button class="button secondary" type="button" data-load-activity="' + esc(record.name) + '">Load activity history</button>' +
+          '<div class="domain-activity-results" id="activity-' + esc(record.name).replace(/[^a-zA-Z0-9_-]/g, '-') + '" aria-live="polite"></div>' +
+        '</div>' +
         '<p class="muted">This record reflects indexed Doma protocol data. It is not independent proof of legal domain registration or ownership.</p>' +
       '</article>';
     }).join('');
@@ -234,6 +238,40 @@ if (domaSearchForm) {
     const next = document.querySelector('#doma-next-page');
     if (previous) previous.addEventListener('click', () => runSearch(Math.max(0, currentSkip - pageSize)));
     if (next) next.addEventListener('click', () => runSearch(currentSkip + pageSize));
+
+    searchOutput.querySelectorAll('[data-load-activity]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const domain = button.getAttribute('data-load-activity');
+        const panelId = 'activity-' + domain.replace(/[^a-zA-Z0-9_-]/g, '-');
+        const panel = document.getElementById(panelId);
+        button.disabled = true;
+        button.textContent = 'Loading activity…';
+        panel.textContent = 'Checking indexed activity records from Doma…';
+        try {
+          const response = await fetch('/api/doma-activities?name=' + encodeURIComponent(domain));
+          const payload = await response.json();
+          if (!response.ok || !payload.ok) throw new Error(payload.error || 'Activity lookup failed.');
+          if (!payload.activities || payload.activities.length === 0) {
+            panel.innerHTML = '<p class="muted">' + esc(payload.notice || 'No indexed activities were returned for this domain.') + '</p>';
+          } else {
+            const rows = payload.activities.map((activity, index) => {
+              const entries = Object.entries(activity).filter(([, value]) => value !== null && value !== '');
+              return '<article class="activity-entry"><span class="activity-index">ACTIVITY ' + (index + 1) + '</span><dl>' +
+                entries.map(([key, value]) => '<div><dt>' + esc(key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase())) +
+                  '</dt><dd>' + esc(typeof value === 'object' ? JSON.stringify(value) : value) + '</dd></div>').join('') +
+                '</dl></article>';
+            }).join('');
+            panel.innerHTML = '<p class="muted">Source: ' + esc(payload.source) + ' · Checked ' + formatDate(payload.checkedAt) +
+              ' · ' + esc(payload.activities.length) + ' indexed activities</p>' + rows;
+          }
+        } catch (error) {
+          panel.textContent = error.message;
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Refresh activity history';
+        }
+      });
+    });
 
     searchOutput.querySelectorAll('[data-copy-wallet]').forEach(button => {
       button.addEventListener('click', async () => {
