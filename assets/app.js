@@ -126,17 +126,32 @@ if (domaSchemaButton) {
       }
 
       const fields = payload.queryFields || [];
-      const list = fields.map(field =>
-        '<li><strong>' + esc(field.name) + '</strong>' +
-        (field.description ? '<br><span class="muted">' + esc(field.description) + '</span>' : '') +
-        '</li>'
-      ).join('');
+      const focus = fields.filter(field => ['names', 'name'].includes(field.name));
+      const describeType = type => {
+        if (!type) return 'Unknown';
+        if (type.kind === 'NON_NULL') return describeType(type.ofType) + '!';
+        if (type.kind === 'LIST') return '[' + describeType(type.ofType) + ']';
+        return type.name || type.kind;
+      };
+      const details = focus.map(field => {
+        const args = (field.args || []).map(arg =>
+          '<li><code>' + esc(arg.name) + '</code>: ' + esc(describeType(arg.type)) +
+          (arg.description ? ' — ' + esc(arg.description) : '') + '</li>'
+        ).join('');
+        return '<article class="research-note" style="margin-top:14px">' +
+          '<h3><code>' + esc(field.name) + '</code></h3>' +
+          '<p>' + esc(field.description || '') + '</p>' +
+          '<p><strong>Returns:</strong> <code>' + esc(describeType(field.type)) + '</code></p>' +
+          '<p><strong>Arguments:</strong></p><ul>' + (args || '<li>No arguments</li>') + '</ul>' +
+          '</article>';
+      }).join('');
 
       output.innerHTML =
         '<h3>Available Doma query fields (' + fields.length + ')</h3>' +
         '<p class="muted">Source: Doma Mainnet GraphQL schema · ' +
         esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
-        '<ul>' + list + '</ul>';
+        '<p>Domain lookup focus: <strong>names</strong> and <strong>name</strong>.</p>' +
+        (details || '<p>Those fields were not found in the schema response.</p>');
     } catch (error) {
       output.textContent = error.message;
     } finally {
