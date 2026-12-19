@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     const response = await fetch('https://api.doma.xyz/graphql', {
       method:'POST', headers:{'Content-Type':'application/json','Api-Key':apiKey},
       body:JSON.stringify({query:`query DomainScopeWalletPilot($addresses:[AddressCAIP10!]!) {
-        userActivities(addresses:$addresses,categories:[MARKETPLACE],take:1,skip:0) {
+        userActivities(addresses:$addresses,take:1,skip:0) {
           totalCount
           items { __typename }
         }
@@ -20,18 +20,10 @@ export default async function handler(req, res) {
     const payload = await response.json().catch(()=>null);
     if (!response.ok || payload?.errors?.length || !payload?.data?.userActivities) return res.status(502).json({ok:false,error:'Doma wallet activity query failed.'});
     const count = Number(payload.data.userActivities.totalCount || 0);
-    const tiers = [
-      {min:0,rank:1,name:'Doma Rookie'},
-      {min:10,rank:2,name:'Doma Scout'},
-      {min:50,rank:3,name:'Doma Navigator'},
-      {min:150,rank:4,name:'Doma Pioneer'},
-      {min:400,rank:5,name:'Doma Legend'}
-    ];
-    const rank = [...tiers].reverse().find(t=>count>=t.min);
     return res.status(200).json({
-      ok:true,source:'Doma Mainnet Subgraph · userActivities / MARKETPLACE',
-      checkedAt:new Date().toISOString(),wallet:address,marketplaceActivityCount:count,rank,
-      methodology:{status:'PILOT',volume:'Not scored yet. USD-denominated marketplace values must be verified before volume can affect rank.',note:'Pilot rank uses indexed marketplace activity count only. Thresholds are provisional, not a global percentile or official Doma ranking.'}
+      ok:true,source:'Doma Mainnet Subgraph · userActivities / all available categories',
+      checkedAt:new Date().toISOString(),wallet:address,indexedActivityCount:count,rank:null,
+      methodology:{status:'VALIDATION — NO RANK ASSIGNED',volume:'Not calculated. Trade-value fields and wallet roles must be verified before volume is reported.',note:'Count includes Doma Subgraph userActivities across all available categories, not every raw blockchain transaction or quest counter. No reputation rank is assigned until completeness and activity semantics are validated.'}
     });
   } catch { return res.status(502).json({ok:false,error:'Doma wallet lookup is temporarily unavailable.'}); }
 }
