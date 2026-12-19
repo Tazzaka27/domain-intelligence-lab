@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Doma Protocol domains, token activity and on-chain domain data with DomainScope.">
+  <meta name="theme-color" content="#07111b">
+  <title>Doma Explorer — DomainScope</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo">
+    <span>DomainScope<span class="brand-dot">.</span></span>
+  </a>
+  <nav class="main-nav">
+    <a href="/doma.html">Doma Explorer</a>
+    <a href="/research.html">DNS Research</a>
+    <a href="/tlds.html">TLD Explorer</a>
+    <a href="/knowledge.html">Knowledge</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <a class="header-link" href="https://explorer.doma.xyz/" target="_blank" rel="noopener noreferrer">Official explorer ↗</a>
+</header>
+
+<main>
+  <p class="eyebrow">BLOCKCHAIN INTELLIGENCE / DOMA</p>
+  <h1>Doma Explorer<span style="color:var(--blue)">.</span></h1>
+  <p class="lead">A focused workspace for researching tokenized domains and activity across the Doma ecosystem.</p>
+
+  <section class="research-strip" style="margin-top:34px">
+    <div>
+      <span class="section-number">INTEGRATION STATUS</span>
+      <h2 id="doma-connection-title">Connection test is ready</h2>
+      <p id="doma-connection-message">The API key is stored on the server. Run a connection test to check access to Doma Subgraph.</p>
+      <p id="doma-connection-result" class="muted" aria-live="polite">Not tested yet.</p>
+      <button class="button" id="doma-test-button" type="button">Test Doma connection</button>
+
+    </div>
+    <span class="badge" id="doma-connection-badge" style="color:var(--blue);border:1px solid var(--line);padding:8px 12px;border-radius:8px;white-space:nowrap">READY TO TEST</span>
+  </section>
+
+  <section class="explore-section" id="domain-lookup">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">EXPLORER MODULES</p>
+        <h2>Search tokenized domains</h2>
+      </div>
+      <span class="section-note">DOMA FIRST</span>
+    </div>
+    <form id="doma-search-form">
+      <label for="doma-search-input">Domain name</label>
+      <div class="inputrow">
+        <input id="doma-search-input" name="name" type="search" placeholder="Search a domain, e.g. example" maxlength="100" autocomplete="off">
+        <button class="button" id="doma-search-button" type="submit">Search Doma</button>
+      </div>
+      <p class="muted">Search tokenized names indexed by Doma. Leave empty to browse the latest indexed records.</p>
+    </form>
+    <div id="doma-search-results" aria-live="polite">
+      <p class="muted">Enter a domain name or search without a term to browse records.</p>
+    </div>
+    <div class="explore-grid" style="margin-top:36px">
+      <article class="explore-card">
+        <span class="card-index">01</span>
+        <span class="card-icon">⌕</span>
+        <h3>Domain lookup</h3>
+        <p>Find tokenized domain records, token identifiers and available ownership information.</p>
+        <span class="card-link">LIVE · Doma Subgraph</span>
+      </article>
+      <article class="explore-card">
+        <span class="card-index">02</span>
+        <span class="card-icon">↗</span>
+        <h3>Activity history</h3>
+        <p>Load indexed activity records for a domain, using the fields exposed by the live Doma Subgraph schema.</p>
+        <span class="card-link">BETA · ON-DEMAND</span>
+      </article>
+      <article class="explore-card">
+        <span class="card-index">03</span>
+        <span class="card-icon">◎</span>
+        <h3>Wallet research</h3>
+        <p>Explore public wallet relationships with domains and token activity, supported by source evidence.</p>
+        <span class="card-link">Planned module</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="explore-section" id="wallet-explorer">
+    <div class="section-heading"><div><p class="eyebrow">WALLET INTELLIGENCE / BETA</p><h2>Doma Wallet Rank</h2></div><span class="section-note">PILOT</span></div>
+    <p class="muted">Check indexed Doma marketplace activity for a wallet and preview its pilot reputation rank.</p>
+    <form id="doma-wallet-form">
+      <label for="doma-wallet-input">EVM wallet address</label>
+      <div class="inputrow">
+        <input id="doma-wallet-input" name="address" type="text" placeholder="0x…" maxlength="100" autocomplete="off" spellcheck="false">
+        <button class="button" id="doma-wallet-button" type="submit">Check wallet</button>
+      </div>
+      <p class="muted">Enter a 0x wallet address or Doma CAIP-10 address.</p>
+    </form>
+    <div id="doma-wallet-result" aria-live="polite"><p class="muted">Wallet rank results will appear here.</p></div>
+  </section>
+
+  <section class="research-note">
+    <span class="eyebrow">DATA STANDARD</span>
+    <h2>Evidence before conclusions.</h2>
+    <p>DomainScope will distinguish indexed protocol data from interpretation. Ownership, history and marketplace information will only be shown when supported by a verifiable source, with timestamps and data limitations.</p>
+    <p><a href="https://docs.doma.xyz/api-reference/doma-multi-chain-subgraph" target="_blank" rel="noopener noreferrer">Doma Subgraph documentation ↗</a></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <a class="brand" href="/">
+    <img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo">
+    <span>DomainScope<span class="brand-dot">.</span></span>
+  </a>
+  <p>© <span id="year"></span> DomainScope. Independent research project.</p>
+  <a href="/about.html">About this project ↗</a>
+</footer>
+</body>
+</html>
