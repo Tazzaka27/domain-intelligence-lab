@@ -29,16 +29,62 @@ export default async function handler(req, res) {
     return payload?.data;
   };
 
-  const unwrapType = type => {
+  const namedType = type => {
     let current = type;
     while (current && !current.name && current.ofType) current = current.ofType;
     return current?.name || null;
   };
 
+  const introspectionType = async typeName => {
+    const safeName = typeName.replace(/[^_0-9A-Za-z]/g, '');
+    if (!safeName) return null;
+    const data = await postGraphQL(`
+      query DomainScopeNestedType {
+        inspected: __type(name: "${safeName}") {
+          name
+          kind
+          fields {
+            name
+            args { name type { kind name ofType { kind name ofType { kind name } } } }
+            type { kind name ofType { kind name ofType { kind name ofType { kind name } } } }
+          }
+        }
+      }
+    `);
+    return data?.inspected || null;
+  };
+
+  // Build a selection set recursively. Doma's activity fields can be nested
+  // objects rather than directly queryable scalar values.
+  const buildSelection = async (typeName, visited = new Set(), depth = 0) => {
+    if (depth > 4 || visited.has(typeName)) return [];
+    const nextVisited = new Set(visited);
+    nextVisited.add(typeName);
+    const typeInfo = await introspectionType(typeName);
+    const selections = [];
+
+    for (const field of typeInfo?.fields || []) {
+      if (!/^[_A-Za-z][_0-9A-Za-z]*$/.test(field.name)) continue;
+      // Skip fields requiring arguments; a generic activity view cannot
+      // safely guess the values those arguments need.
+      if ((field.args || []).some(arg => arg.type?.kind === 'NON_NULL')) continue;
+      const leaf = namedType(field.type);
+      if (!leaf) continue;
+
+      let current = field.type;
+      while (current && (current.kind === 'NON_NULL' || current.kind === 'LIST')) current = current.ofType;
+      if (current?.kind === 'SCALAR' || current?.kind === 'ENUM') {
+        selections.push(field.name);
+      } else if (current?.kind === 'OBJECT' || current?.kind === 'INTERFACE') {
+        const nested = await buildSelection(leaf, nextVisited, depth + 1);
+        if (nested.length) selections.push(field.name + ' { ' + nested.join(' ') + ' }');
+      }
+    }
+    return selections;
+  };
+
   try {
-    // Discover the activity model from the live NameModel schema instead of
-    // assuming field names that may change between Subgraph versions.
-    const schema = await postGraphQL(`
+    const nameSchema = await postGraphQL(`
       query DomainScopeActivitySchema {
         nameModel: __type(name: "NameModel") {
           fields {
@@ -49,8 +95,8 @@ export default async function handler(req, res) {
       }
     `);
 
-    const activityField = schema?.nameModel?.fields?.find(field => field.name === 'activities');
-    const activityTypeName = unwrapType(activityField?.type);
+    const activityField = nameSchema?.nameModel?.fields?.find(field => field.name === 'activities');
+    const activityTypeName = namedType(activityField?.type);
     if (!activityTypeName) {
       return res.status(200).json({
         ok: true,
@@ -62,43 +108,26 @@ export default async function handler(req, res) {
       });
     }
 
-    const activitySchema = await postGraphQL(`
-      query DomainScopeActivityFields {
-        activityModel: __type(name: "${activityTypeName}") {
-          name
-          fields {
-            name
-            description
-            type { kind name ofType { kind name ofType { kind name } } }
-          }
-        }
-      }
-    `);
-
-    const activityModel = activitySchema?.activityModel;
-    const fields = (activityModel?.fields || []).filter(field => {
-      let type = field.type;
-      while (type && (type.kind === 'NON_NULL' || type.kind === 'LIST')) type = type.ofType;
-      return type && (type.kind === 'SCALAR' || type.kind === 'ENUM');
-    });
-    if (!fields.length) {
+    const activitySelection = await buildSelection(activityTypeName);
+    if (!activitySelection.length) {
       return res.status(200).json({
         ok: true,
         source: 'Doma Mainnet Subgraph',
         checkedAt: new Date().toISOString(),
         domain: name,
         activities: [],
-        notice: 'The activity model has no directly queryable scalar fields.'
+        activityType: activityTypeName,
+        notice: 'The activity type contains no queryable scalar fields within the supported nesting depth.'
       });
     }
 
-    const selection = fields.map(field => field.name).join(' ');
+    const domainLiteral = JSON.stringify(name);
     const result = await postGraphQL(`
       query DomainScopeDomainActivities {
-        names(name: "${name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}", take: 1, skip: 0) {
+        names(name: ${domainLiteral}, take: 1, skip: 0) {
           items {
             name
-            activities { ${selection} }
+            activities { ${activitySelection.join(' ')} }
           }
         }
       }
@@ -110,8 +139,7 @@ export default async function handler(req, res) {
       source: 'Doma Mainnet Subgraph',
       checkedAt: new Date().toISOString(),
       domain: record?.name || name,
-      activityType: activityModel?.name || activityTypeName,
-      availableFields: fields.map(field => field.name),
+      activityType: activityTypeName,
       activities: record?.activities || [],
       notice: record ? null : 'No indexed domain record was found for this name.'
     });
