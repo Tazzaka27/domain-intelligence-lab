@@ -32,6 +32,14 @@ export default async function handler(req, res) {
           description
           type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
         }
+      },
+      nameModel: __type(name: "NameModel") {
+        name
+        fields {
+          name
+          description
+          type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
+        }
       }
     }
   `;
@@ -57,7 +65,8 @@ export default async function handler(req, res) {
       service: 'Doma Multi-Chain Subgraph',
       checkedAt: new Date().toISOString(),
       queryFields: payload.data.__schema.queryType.fields,
-      namesResponse: payload.data.namesResponse
+      namesResponse: payload.data.namesResponse,
+      nameModel: payload.data.nameModel
     });
   } catch {
     return res.status(502).json({ ok: false, error: 'Could not reach Doma Subgraph.' });
