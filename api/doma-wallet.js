@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   try {
     const response = await fetch('https://api.doma.xyz/graphql', {
       method:'POST', headers:{'Content-Type':'application/json','Api-Key':apiKey},
-      body:JSON.stringify({query:`query DomainScopeWalletPilot($addresses:[AddressCAIP10!]!) {
+      body:JSON.stringify({query:`query DomainScopeWalletPilot($addresses:[AddressCAIP10!]!, $walletAddress:AddressCAIP10!) {
         userActivities(addresses:$addresses,take:1,skip:0) {
           totalCount
           items { __typename }
