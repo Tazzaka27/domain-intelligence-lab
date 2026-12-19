@@ -519,26 +519,66 @@ if (domaWalletForm) {
   const walletInput = document.querySelector('#doma-wallet-input');
   const walletButton = document.querySelector('#doma-wallet-button');
   const walletOutput = document.querySelector('#doma-wallet-result');
+
+  const walletActivityLabel = value =>
+    String(value || 'Activity').replace(/Activity$/, '').replace(/([A-Z])/g, ' $1').trim();
+
+  const renderWalletActivity = activities => {
+    if (!activities.length) return '<p class="muted">No detailed indexed activity records were returned for this wallet.</p>';
+    return activities.slice(0, 10).map((activity, index) => {
+      const entries = Object.entries(activity || {}).filter(([key, value]) =>
+        key !== '__typename' && value !== null && value !== undefined &&
+        ['string', 'number', 'boolean'].includes(typeof value)
+      );
+      const txEntry = entries.find(([key, value]) =>
+        /tx(hash)?|transaction(hash)?/i.test(key) && /^0x[a-fA-F0-9]{64}$/.test(String(value))
+      );
+      const rows = entries.filter(([key]) => !/tx(hash)?|transaction(hash)?/i.test(key)).slice(0, 8)
+        .map(([key, value]) => '<div><dt>' + esc(walletActivityLabel(key)) + '</dt><dd>' + esc(value) + '</dd></div>').join('');
+      const tx = txEntry
+        ? '<p class="activity-tx"><span class="detail-label">Transaction</span><a href="https://explorer.doma.xyz/tx/' +
+          encodeURIComponent(txEntry[1]) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(String(txEntry[1]).slice(0, 12) + '…' + String(txEntry[1]).slice(-8)) + ' ↗</a></p>'
+        : '';
+      return '<article class="activity-entry"><div class="activity-heading"><span class="activity-index">RECORD ' +
+        (index + 1) + '</span><h4>' + esc(walletActivityLabel(activity.__typename || activity.type || activity.category)) +
+        '</h4></div><dl>' + rows + '</dl>' + tx + '</article>';
+    }).join('');
+  };
+
   domaWalletForm.addEventListener('submit', async event => {
     event.preventDefault();
     const address = walletInput.value.trim();
     walletButton.disabled = true;
     walletButton.textContent = 'Checking…';
-    walletOutput.textContent = 'Checking Doma activity categories…';
+    walletOutput.textContent = 'Checking Doma wallet activity and indexed records…';
     try {
-      const response = await fetch('/api/doma-wallet?address=' + encodeURIComponent(address));
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || 'Wallet lookup failed.');
+      const encoded = encodeURIComponent(address);
+      const [coverageResponse, activityResponse] = await Promise.all([
+        fetch('/api/doma-wallet?address=' + encoded),
+        fetch('/api/doma-wallet-activity?address=' + encoded + '&take=10&skip=0')
+      ]);
+      const payload = await coverageResponse.json();
+      if (!coverageResponse.ok || !payload.ok) throw new Error(payload.error || 'Wallet lookup failed.');
+      const activityPayload = await activityResponse.json().catch(() => null);
+      const detailedActivities = activityResponse.ok && activityPayload?.ok
+        ? activityPayload.activities || [] : [];
       const count = Number(payload.indexedActivityCount || 0);
       const breakdown = payload.activityBreakdown || {};
       const metric = (label, value) =>
         '<div><span class="detail-label">' + label + '</span><strong>' +
         (Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : 'Not available') +
         '</strong></div>';
+      const activityNote = activityResponse.ok && activityPayload?.ok
+        ? '<p class="muted">Detailed records: ' + esc(activityPayload.pagination?.totalCount ?? detailedActivities.length) +
+          ' · Source: ' + esc(activityPayload.source) + '</p>' +
+          renderWalletActivity(detailedActivities)
+        : '<p class="muted">Detailed activity records are temporarily unavailable. Coverage counts above are still returned separately. ' +
+          esc(activityPayload?.error || 'No detail response received.') + '</p>';
       walletOutput.innerHTML =
         '<article class="research-note" style="margin-top:18px">' +
           '<p class="eyebrow">DOMA WALLET ACTIVITY · COVERAGE CHECK</p>' +
-          '<div class="domain-card-heading"><div><h3>Rank not assigned yet</h3><p class="muted">We are checking which activity types are actually indexed before scoring wallets.</p></div><span class="badge">UNRANKED</span></div>' +
+          '<div class="domain-card-heading"><div><h3>Rank not assigned yet</h3><p class="muted">Indexed activity coverage is shown before any wallet score is assigned.</p></div><span class="badge">UNRANKED</span></div>' +
           '<div class="domain-detail-grid">' +
             metric('All indexed activities', count) +
             metric('DeFi · swaps & liquidity', breakdown.defi) +
@@ -547,10 +587,11 @@ if (domaWalletForm) {
             metric('Leaderboard point records · separate feed', payload.leaderboardEventCount) +
             '<div><span class="detail-label">Trading volume</span><strong>Not verified</strong></div>' +
           '</div>' +
-          '<p class="muted">DeFi, Marketplace and Transfers are category breakdowns within the all-activity feed; do not add them to the total. Leaderboard records are a separate points feed and may overlap. These counts are indexed activity records, not a guaranteed count of every raw blockchain transaction or campaign counter.</p>' +
+          '<p class="muted">Category counts are subsets of the all-activity feed; do not add them to the total. Leaderboard records are a separate points feed and may overlap. These indexed records are not guaranteed to equal every raw blockchain transaction or campaign counter.</p>' +
           '<p class="muted">Wallet: <code>' + esc(payload.wallet) + '</code></p>' +
-          '<p class="muted">Source: ' + esc(payload.source) + ' · Checked ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
-          '<p class="muted"><strong>Scoring status:</strong> ' + esc(payload.methodology.volume) + '</p>' +
+          '<p class="muted">Coverage source: ' + esc(payload.source) + ' · Checked ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
+          '<p class="muted"><strong>Volume methodology:</strong> ' + esc(payload.methodology.volume) + '</p>' +
+          '<section class="report-section"><h4>Recent indexed wallet activity</h4>' + activityNote + '</section>' +
         '</article>';
     } catch (error) {
       walletOutput.textContent = error.message;
