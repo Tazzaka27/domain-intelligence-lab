@@ -218,8 +218,12 @@ if (domaSearchForm) {
           '<div><span class="detail-label">Expression of interest</span><strong>' + (record.eoi === null ? 'Not provided' : (record.eoi ? 'Yes' : 'No')) + '</strong></div>' +
         '</div>' +
         '<div class="domain-activity-panel">' +
+          '<div class="domain-action-row">' +
           '<button class="button secondary" type="button" data-load-activity="' + esc(record.name) + '">Load activity history</button>' +
+          '<button class="button" type="button" data-generate-report="' + esc(record.name) + '">Generate intelligence report</button>' +
+          '</div>' +
           '<div class="domain-activity-results" id="activity-' + esc(record.name).replace(/[^a-zA-Z0-9_-]/g, '-') + '" aria-live="polite"></div>' +
+          '<div class="domain-report-results" id="report-' + esc(record.name).replace(/[^a-zA-Z0-9_-]/g, '-') + '" aria-live="polite"></div>' +
         '</div>' +
         '<p class="muted">This record reflects indexed Doma protocol data. It is not independent proof of legal domain registration or ownership.</p>' +
       '</article>';
@@ -238,6 +242,55 @@ if (domaSearchForm) {
     const next = document.querySelector('#doma-next-page');
     if (previous) previous.addEventListener('click', () => runSearch(Math.max(0, currentSkip - pageSize)));
     if (next) next.addEventListener('click', () => runSearch(currentSkip + pageSize));
+
+    searchOutput.querySelectorAll('[data-generate-report]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const domain = button.getAttribute('data-generate-report');
+        const panelId = 'report-' + domain.replace(/[^a-zA-Z0-9_-]/g, '-');
+        const panel = document.getElementById(panelId);
+        button.disabled = true;
+        button.textContent = 'Building report…';
+        panel.textContent = 'Collecting Doma indexed data and public DNS observations…';
+        try {
+          const [activityResponse, dnsResults] = await Promise.all([
+            fetch('/api/doma-activities?' + new URLSearchParams({ name: domain, take: '50', skip: '0' })),
+            Promise.all(['A', 'AAAA', 'MX', 'NS', 'TXT'].map(async type => {
+              const response = await fetch('https://dns.google/resolve?' + new URLSearchParams({ name: domain, type }));
+              if (!response.ok) throw new Error('Public DNS lookup failed.');
+              const data = await response.json();
+              return { type, answers: (data.Answer || []).map(item => item.data) };
+            }))
+          ]);
+          const activityPayload = await activityResponse.json();
+          if (!activityResponse.ok || !activityPayload.ok) throw new Error(activityPayload.error || 'Doma activity lookup failed.');
+          const activities = activityPayload.activities || [];
+          const counts = activities.reduce((result, activity) => {
+            const kind = activity.type || activity.__typename || 'Other';
+            result[kind] = (result[kind] || 0) + 1;
+            return result;
+          }, {});
+          const dnsMarkup = dnsResults.map(record => '<div class="report-data-row"><strong>' +
+            esc(record.type) + '</strong><span>' +
+            (record.answers.length ? record.answers.map(value => '<code>' + esc(value) + '</code>').join('<br>') : '<span class="muted">No answer returned</span>') +
+            '</span></div>').join('');
+          const activityMarkup = Object.keys(counts).length
+            ? Object.entries(counts).map(([type, count]) => '<li>' + esc(type) + ': ' + count + '</li>').join('')
+            : '<li>No indexed activities returned.</li>';
+          panel.innerHTML = '<div class="report-heading"><span class="eyebrow">DOMAIN INTELLIGENCE REPORT</span><strong>' +
+            esc(domain) + '</strong><span class="muted">Generated ' + formatDate(new Date().toISOString()) + '</span></div>' +
+            '<section class="report-section"><h4>Doma on-chain index</h4><p>' +
+            esc(activityPayload.pagination?.totalCount ?? activities.length) + ' indexed activities · ' +
+            esc(activityPayload.source) + '</p><ul>' + activityMarkup + '</ul></section>' +
+            '<section class="report-section"><h4>Public DNS observations</h4>' + dnsMarkup + '</section>' +
+            '<p class="muted report-disclaimer">This report combines indexed Doma protocol records and public DNS responses. DNS observations are not a security audit and do not independently prove legal registration or ownership. Missing DNS answers may reflect configuration or resolver behavior.</p>';
+        } catch (error) {
+          panel.textContent = 'Report could not be completed: ' + error.message;
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Refresh intelligence report';
+        }
+      });
+    });
 
     searchOutput.querySelectorAll('[data-load-activity]').forEach(button => {
       button.addEventListener('click', async () => {
