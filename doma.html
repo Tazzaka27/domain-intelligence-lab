@@ -37,27 +37,37 @@
       <p id="doma-connection-message">The API key is stored on the server. Run a connection test to check access to Doma Subgraph.</p>
       <p id="doma-connection-result" class="muted" aria-live="polite">Not tested yet.</p>
       <button class="button" id="doma-test-button" type="button">Test Doma connection</button>
-      <button class="button secondary" id="doma-schema-button" type="button" style="margin-left:8px">Inspect available data fields</button>
-      <div id="doma-schema-result" aria-live="polite" style="margin-top:18px"></div>
+
     </div>
     <span class="badge" id="doma-connection-badge" style="color:var(--blue);border:1px solid var(--line);padding:8px 12px;border-radius:8px;white-space:nowrap">READY TO TEST</span>
   </section>
 
-  <section class="explore-section">
+  <section class="explore-section" id="domain-lookup">
     <div class="section-heading">
       <div>
         <p class="eyebrow">EXPLORER MODULES</p>
-        <h2>What this explorer will cover</h2>
+        <h2>Search tokenized domains</h2>
       </div>
       <span class="section-note">DOMA FIRST</span>
     </div>
-    <div class="explore-grid">
+    <form id="doma-search-form">
+      <label for="doma-search-input">Domain name</label>
+      <div class="inputrow">
+        <input id="doma-search-input" name="name" type="search" placeholder="Search a domain, e.g. example" maxlength="100" autocomplete="off">
+        <button class="button" id="doma-search-button" type="submit">Search Doma</button>
+      </div>
+      <p class="muted">Search tokenized names indexed by Doma. Leave empty to browse the latest indexed records.</p>
+    </form>
+    <div id="doma-search-results" aria-live="polite">
+      <p class="muted">Enter a domain name or search without a term to browse records.</p>
+    </div>
+    <div class="explore-grid" style="margin-top:36px">
       <article class="explore-card">
         <span class="card-index">01</span>
         <span class="card-icon">⌕</span>
         <h3>Domain lookup</h3>
         <p>Find tokenized domain records, token identifiers and available ownership information.</p>
-        <span class="card-link">Planned module</span>
+        <span class="card-link">LIVE · Doma Subgraph</span>
       </article>
       <article class="explore-card">
         <span class="card-index">02</span>
