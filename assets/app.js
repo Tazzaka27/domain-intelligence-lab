@@ -259,7 +259,7 @@ if (domaSearchForm) {
             if (!response.ok) throw new Error('Public DNS lookup failed.');
             return response.json();
           };
-          const [activityResponse, dnsResults, spfResponse, dmarcResponse, dnssecResponse] = await Promise.all([
+          const [activityResponse, dnsResults, spfResponse, dmarcResponse, dnssecResponse, httpsResponse] = await Promise.all([
             fetch('/api/doma-activities?' + new URLSearchParams({ name: domain, take: '50', skip: '0' })),
             Promise.all(['A', 'AAAA', 'MX', 'NS', 'TXT'].map(async type => {
               const data = await queryDns(domain, type);
@@ -267,11 +267,12 @@ if (domaSearchForm) {
             })),
             queryDns(domain, 'TXT'),
             queryDns('_dmarc.' + domain, 'TXT'),
-            queryDns(domain, 'DNSKEY', true)
+            queryDns(domain, 'DS', true),
+            fetch('/api/domain-https?' + new URLSearchParams({ domain })).then(response => response.json())
           ]);
           const spfRecords = (spfResponse.Answer || []).map(item => item.data).filter(value => /v=spf1/i.test(value));
           const dmarcRecords = (dmarcResponse.Answer || []).map(item => item.data).filter(value => /v=DMARC1/i.test(value));
-          const dnssecAuthenticated = dnssecResponse.AD === true;
+          const dnssecAuthenticated = dnssecResponse.AD === true;\n          const dsRecords = (dnssecResponse.Answer || []).map(item => item.data);
           const activityPayload = await activityResponse.json();
           if (!activityResponse.ok || !activityPayload.ok) throw new Error(activityPayload.error || 'Doma activity lookup failed.');
           const activities = activityPayload.activities || [];
@@ -299,9 +300,15 @@ if (domaSearchForm) {
             '</span></div><div class="report-data-row"><strong>DMARC</strong><span>' +
             (dmarcRecords.length ? dmarcRecords.map(value => '<code>' + esc(value) + '</code>').join('<br>') : '<span class="muted">No DMARC TXT record detected at _dmarc.</span>') +
             '</span></div><div class="report-data-row"><strong>DNSSEC</strong><span>' +
-            (dnssecAuthenticated ? 'DNS response authenticated by the validating resolver (AD=true).' : 'Resolver did not mark this DNSKEY response as authenticated (AD flag not true).') +
+            (dnssecAuthenticated
+              ? (dsRecords.length ? 'Authenticated DS record observed at the parent zone.' : 'Resolver authenticated that no DS record was returned for this domain.')
+              : 'Inconclusive: resolver did not mark the DS response as authenticated.') +
+            '</span></div><div class="report-data-row"><strong>HTTPS</strong><span>' +
+            (httpsResponse.httpsReachable
+              ? 'HTTPS responded (HTTP ' + esc(httpsResponse.httpStatus) + '); TLS certificate was accepted by the server runtime.'
+              : 'HTTPS could not be confirmed from this check.') +
             '</span></div></section>' +
-            '<p class="muted report-disclaimer">This report combines indexed Doma protocol records and public DNS responses. SPF/DMARC checks only detect published TXT policies; they do not test enforcement. DNSSEC status reflects the validating resolver response. These observations are not a security audit and do not independently prove legal registration or ownership. Missing DNS answers may reflect configuration or resolver behavior.</p>';
+            '<p class="muted report-disclaimer">This report combines indexed Doma protocol records and public DNS responses. SPF/DMARC checks only detect published TXT policies; they do not test enforcement. DNSSEC reflects the validating resolver response to a DS query. HTTPS checks reachability and certificate acceptance only; they do not assess TLS versions, cipher strength, certificate expiry details, or full configuration. These observations are not a security audit and do not independently prove legal registration or ownership. Missing DNS answers may reflect configuration or resolver behavior.</p>';
         } catch (error) {
           panel.textContent = 'Report could not be completed: ' + error.message;
         } finally {
