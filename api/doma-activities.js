@@ -10,143 +10,132 @@ export default async function handler(req, res) {
   }
 
   const name = typeof req.query.name === 'string' ? req.query.name.trim() : '';
+  const skipValue = Number.parseInt(req.query.skip, 10);
+  const takeValue = Number.parseInt(req.query.take, 10);
+  const skip = Number.isFinite(skipValue) ? Math.max(0, skipValue) : 0;
+  const take = Number.isFinite(takeValue) ? Math.min(50, Math.max(1, takeValue)) : 20;
+
   if (!name || name.length > 100 || /[<>{}]/.test(name)) {
     return res.status(400).json({ ok: false, error: 'Enter one valid domain name.' });
   }
 
   const endpoint = 'https://api.doma.xyz/graphql';
-  const headers = { 'Content-Type': 'application/json', 'Api-Key': apiKey };
-  const postGraphQL = async query => {
+  const postGraphQL = async (query, variables = {}) => {
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers,
-      body: JSON.stringify({ query })
+      headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey },
+      body: JSON.stringify({ query, variables })
     });
     const payload = await response.json().catch(() => null);
     if (!response.ok || payload?.errors?.length) {
-      throw new Error('Doma Subgraph rejected the activity query.');
+      throw new Error('Doma Subgraph request failed.');
     }
     return payload?.data;
   };
 
-  const namedType = type => {
+  const unwrap = type => {
     let current = type;
-    while (current && !current.name && current.ofType) current = current.ofType;
-    return current?.name || null;
+    while (current && (current.kind === 'NON_NULL' || current.kind === 'LIST')) current = current.ofType;
+    return current;
   };
 
-  const introspectionType = async typeName => {
-    const safeName = typeName.replace(/[^_0-9A-Za-z]/g, '');
-    if (!safeName) return null;
+  const safeName = value => /^[A-Za-z_][A-Za-z0-9_]*$/.test(value || '');
+
+  const inspectType = async typeName => {
+    if (!safeName(typeName)) return null;
     const data = await postGraphQL(`
-      query DomainScopeNestedType {
-        inspected: __type(name: "${safeName}") {
+      query DomainScopeInspectActivityType($typeName: String!) {
+        inspected: __type(name: $typeName) {
           name
           kind
+          possibleTypes { name }
           fields {
             name
-            args { name type { kind name ofType { kind name ofType { kind name } } } }
+            args { name type { kind name ofType { kind name } } }
             type { kind name ofType { kind name ofType { kind name ofType { kind name } } } }
           }
         }
       }
-    `);
+    `, { typeName });
     return data?.inspected || null;
   };
 
-  // Build a selection set recursively. Doma's activity fields can be nested
-  // objects rather than directly queryable scalar values.
-  const buildSelection = async (typeName, visited = new Set(), depth = 0) => {
-    if (depth > 4 || visited.has(typeName)) return [];
+  const scalarSelection = async (typeName, depth = 0, visited = new Set()) => {
+    if (depth > 2 || visited.has(typeName)) return [];
     const nextVisited = new Set(visited);
     nextVisited.add(typeName);
-    const typeInfo = await introspectionType(typeName);
+    const info = await inspectType(typeName);
     const selections = [];
 
-    for (const field of typeInfo?.fields || []) {
-      if (!/^[_A-Za-z][_0-9A-Za-z]*$/.test(field.name)) continue;
-      // Skip fields requiring arguments; a generic activity view cannot
-      // safely guess the values those arguments need.
-      if ((field.args || []).some(arg => arg.type?.kind === 'NON_NULL')) continue;
-      const leaf = namedType(field.type);
-      if (!leaf) continue;
-
-      let current = field.type;
-      while (current && (current.kind === 'NON_NULL' || current.kind === 'LIST')) current = current.ofType;
-      if (current?.kind === 'SCALAR' || current?.kind === 'ENUM') {
+    for (const field of info?.fields || []) {
+      if (!safeName(field.name) || (field.args || []).length) continue;
+      const type = unwrap(field.type);
+      if (!type) continue;
+      if (type.kind === 'SCALAR' || type.kind === 'ENUM') {
         selections.push(field.name);
-      } else if (current?.kind === 'OBJECT' || current?.kind === 'INTERFACE') {
-        const nested = await buildSelection(leaf, nextVisited, depth + 1);
-        if (nested.length) selections.push(field.name + ' { ' + nested.join(' ') + ' }');
+      } else if (type.kind === 'OBJECT') {
+        const nested = await scalarSelection(type.name, depth + 1, nextVisited);
+        if (nested.length) selections.push(`${field.name} { ${nested.join(' ')} }`);
       }
     }
     return selections;
   };
 
   try {
-    const nameSchema = await postGraphQL(`
-      query DomainScopeActivitySchema {
-        nameModel: __type(name: "NameModel") {
-          fields {
-            name
-            type { kind name ofType { kind name ofType { kind name ofType { kind name } } } }
-          }
-        }
+    const unionInfo = await inspectType('NameActivity');
+    if (!unionInfo || unionInfo.kind !== 'UNION' || !unionInfo.possibleTypes?.length) {
+      throw new Error('NameActivity union is unavailable.');
+    }
+
+    const fragments = [];
+    for (const possibleType of unionInfo.possibleTypes) {
+      if (!safeName(possibleType.name)) continue;
+      const fields = await scalarSelection(possibleType.name);
+      if (fields.length) {
+        fragments.push(`... on ${possibleType.name} { ${fields.join(' ')} }`);
       }
-    `);
-
-    const activityField = nameSchema?.nameModel?.fields?.find(field => field.name === 'activities');
-    const activityTypeName = namedType(activityField?.type);
-    if (!activityTypeName) {
-      return res.status(200).json({
-        ok: true,
-        source: 'Doma Mainnet Subgraph',
-        checkedAt: new Date().toISOString(),
-        domain: name,
-        activities: [],
-        notice: 'The current NameModel schema does not expose an activities field.'
-      });
     }
 
-    const activitySelection = await buildSelection(activityTypeName);
-    if (!activitySelection.length) {
-      return res.status(200).json({
-        ok: true,
-        source: 'Doma Mainnet Subgraph',
-        checkedAt: new Date().toISOString(),
-        domain: name,
-        activities: [],
-        activityType: activityTypeName,
-        notice: 'The activity type contains no queryable scalar fields within the supported nesting depth.'
-      });
-    }
+    if (!fragments.length) throw new Error('No selectable activity fields found.');
 
-    const domainLiteral = JSON.stringify(name);
-    const result = await postGraphQL(`
-      query DomainScopeDomainActivities {
-        names(name: ${domainLiteral}, take: 1, skip: 0) {
+    const query = `
+      query DomainScopeNameActivities($name: String!, $skip: Int!, $take: Int!) {
+        nameActivities(name: $name, skip: $skip, take: $take) {
           items {
-            name
-            activities { ${activitySelection.join(' ')} }
+            __typename
+            ${fragments.join('\n')}
           }
+          totalCount
+          pageSize
+          currentPage
+          totalPages
+          hasPreviousPage
+          hasNextPage
         }
       }
-    `);
+    `;
 
-    const record = result?.names?.items?.[0];
+    const data = await postGraphQL(query, { name, skip, take });
+    const page = data?.nameActivities;
     return res.status(200).json({
       ok: true,
       source: 'Doma Mainnet Subgraph',
       checkedAt: new Date().toISOString(),
-      domain: record?.name || name,
-      activityType: activityTypeName,
-      activities: record?.activities || [],
-      notice: record ? null : 'No indexed domain record was found for this name.'
+      domain: name,
+      activities: page?.items || [],
+      pagination: {
+        totalCount: page?.totalCount ?? 0,
+        pageSize: page?.pageSize ?? take,
+        currentPage: page?.currentPage ?? Math.floor(skip / take) + 1,
+        totalPages: page?.totalPages ?? 0,
+        hasPreviousPage: page?.hasPreviousPage ?? skip > 0,
+        hasNextPage: page?.hasNextPage ?? false
+      }
     });
   } catch {
     return res.status(502).json({
       ok: false,
-      error: 'Could not retrieve indexed activity history from Doma Subgraph.'
+      error: 'Could not retrieve activity history from Doma Subgraph. Please try again later.'
     });
   }
 }
