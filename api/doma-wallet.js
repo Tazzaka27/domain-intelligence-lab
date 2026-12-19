@@ -15,15 +15,18 @@ export default async function handler(req, res) {
           totalCount
           items { __typename }
         }
-      }`,variables:{addresses:[address]}})
+        leaderboardActivities(walletAddress:$walletAddress,take:1,skip:0) {
+          totalCount
+        }
+      }`,variables:{addresses:[address],walletAddress:address}})
     });
     const payload = await response.json().catch(()=>null);
-    if (!response.ok || payload?.errors?.length || !payload?.data?.userActivities) return res.status(502).json({ok:false,error:'Doma wallet activity query failed.'});
-    const count = Number(payload.data.userActivities.totalCount || 0);
+    if (!response.ok || payload?.errors?.length || !payload?.data?.userActivities || !payload?.data?.leaderboardActivities) return res.status(502).json({ok:false,error:'Doma wallet activity query failed.'});
+    const count = Number(payload.data.userActivities.totalCount || 0);\n    const leaderboardEventCount = Number(payload.data.leaderboardActivities.totalCount || 0);
     return res.status(200).json({
       ok:true,source:'Doma Mainnet Subgraph · userActivities / all available categories',
-      checkedAt:new Date().toISOString(),wallet:address,indexedActivityCount:count,rank:null,
-      methodology:{status:'VALIDATION — NO RANK ASSIGNED',volume:'Not calculated. Trade-value fields and wallet roles must be verified before volume is reported.',note:'Count includes Doma Subgraph userActivities across all available categories, not every raw blockchain transaction or quest counter. No reputation rank is assigned until completeness and activity semantics are validated.'}
+      checkedAt:new Date().toISOString(),wallet:address,indexedActivityCount:count,leaderboardEventCount,rank:null,
+      methodology:{status:'VALIDATION — NO RANK ASSIGNED',volume:'Not calculated. Trade-value fields and wallet roles must be verified before volume is reported.',note:'Activity count comes from userActivities across all available categories. Leaderboard event count is a separate feed and may overlap with userActivities; do not add the two together. Neither count is guaranteed to equal raw blockchain transactions or every quest counter. No reputation rank is assigned until coverage and metric definitions are validated.'}
     });
   } catch { return res.status(502).json({ok:false,error:'Doma wallet lookup is temporarily unavailable.'}); }
 }
