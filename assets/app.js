@@ -272,7 +272,8 @@ if (domaSearchForm) {
           ]);
           const spfRecords = (spfResponse.Answer || []).map(item => item.data).filter(value => /v=spf1/i.test(value));
           const dmarcRecords = (dmarcResponse.Answer || []).map(item => item.data).filter(value => /v=DMARC1/i.test(value));
-          const dnssecAuthenticated = dnssecResponse.AD === true;\n          const dsRecords = (dnssecResponse.Answer || []).map(item => item.data);
+          const dnssecAuthenticated = dnssecResponse.AD === true;
+          const dsRecords = (dnssecResponse.Answer || []).map(item => item.data);
           const activityPayload = await activityResponse.json();
           if (!activityResponse.ok || !activityPayload.ok) throw new Error(activityPayload.error || 'Doma activity lookup failed.');
           const activities = activityPayload.activities || [];
