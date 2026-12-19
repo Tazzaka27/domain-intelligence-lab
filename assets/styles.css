@@ -758,3 +758,61 @@ h1, h2, h3, .brand {
     grid-template-columns: 48px minmax(0, 1fr);
   }
 }
+
+
+/* Evidence-led security findings */
+.security-findings {
+  list-style: none;
+  padding: 0 !important;
+  margin: 12px 0 !important;
+}
+.security-findings li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.finding-level {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: fit-content;
+  min-width: 72px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+.finding-review {
+  color: var(--blue);
+  border-color: rgba(121, 184, 255, .45);
+}
+.finding-verify {
+  color: var(--muted);
+}
+.finding-observed {
+  color: var(--accent);
+  border-color: rgba(91, 214, 197, .4);
+}
+.security-findings strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+}
+.security-findings p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+@media (max-width: 560px) {
+  .security-findings li {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+}
