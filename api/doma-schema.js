@@ -1,0 +1,56 @@
+export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ ok: false, error: 'Method not allowed' });
+  }
+
+  const apiKey = process.env.DOMA_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ ok: false, error: 'DOMA_API_KEY is not configured.' });
+  }
+
+  const query = `
+    query DomainScopeSchemaDiscovery {
+      __schema {
+        queryType {
+          fields {
+            name
+            description
+            args {
+              name
+              description
+              type { kind name ofType { kind name ofType { kind name } } }
+            }
+            type { kind name ofType { kind name ofType { kind name } } }
+          }
+        }
+      }
+    }
+  `;
+
+  try {
+    const upstream = await fetch('https://api.doma.xyz/graphql', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey },
+      body: JSON.stringify({ query })
+    });
+    const payload = await upstream.json().catch(() => null);
+
+    if (!upstream.ok || payload?.errors?.length || !payload?.data?.__schema) {
+      return res.status(upstream.status || 502).json({
+        ok: false,
+        error: 'Could not inspect the Doma GraphQL schema.',
+        upstreamStatus: upstream.status
+      });
+    }
+
+    return res.status(200).json({
+      ok: true,
+      service: 'Doma Multi-Chain Subgraph',
+      checkedAt: new Date().toISOString(),
+      queryFields: payload.data.__schema.queryType.fields
+    });
+  } catch {
+    return res.status(502).json({ ok: false, error: 'Could not reach Doma Subgraph.' });
+  }
+}
