@@ -269,15 +269,62 @@ if (domaSearchForm) {
               return;
             }
 
+            const activityLabel = value => ({
+              NameClaimedActivity: 'Domain claimed',
+              NameTokenizedActivity: 'Domain tokenized'
+            }[value] || String(value || 'Domain activity').replace(/Activity$/, '').replace(/([A-Z])/g, ' $1').trim());
+
             const rows = activities.map((activity, index) => {
-              const entries = Object.entries(activity).filter(([, value]) => value !== null && value !== '');
-              return '<article class="activity-entry"><span class="activity-index">ACTIVITY ' +
-                (skip + index + 1) + '</span><dl>' +
-                entries.map(([key, value]) => '<div><dt>' +
-                  esc(key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase())) +
-                  '</dt><dd>' + esc(typeof value === 'object' ? JSON.stringify(value) : value) +
-                  '</dd></div>').join('') + '</dl></article>';
+              const title = activityLabel(activity.__typename);
+              const txHash = typeof activity.txHash === 'string' && /^0x[a-fA-F0-9]{64}$/.test(activity.txHash)
+                ? activity.txHash : '';
+              const createdAt = activity.createdAt ? formatDate(activity.createdAt) : 'Not provided';
+              const sid = activity.sid || activity.sId || '';
+              const tld = activity.tld || activity.tId || '';
+              const claimedBy = activity.claimedBy || '';
+              const walletAddress = claimedBy.includes(':') ? claimedBy.split(':').pop() : claimedBy;
+              const details = [
+                ['Activity ID', activity.id],
+                ['Type', activity.type],
+                ['Domain', sid && tld ? sid + '.' + tld : ''],
+                ['Created', createdAt],
+                ['Network', activity.networkId],
+                ['Claimed by', claimedBy]
+              ].filter(([, value]) => value !== undefined && value !== null && value !== '');
+
+              const detailRows = details.map(([key, value]) => {
+                if (key === 'Claimed by' && walletAddress) {
+                  return '<div><dt>' + key + '</dt><dd class="activity-wallet"><code>' +
+                    esc(value) + '</code><button class="button secondary activity-copy" type="button" data-copy-activity="' +
+                    esc(walletAddress) + '">Copy</button></dd></div>';
+                }
+                return '<div><dt>' + key + '</dt><dd>' + esc(value) + '</dd></div>';
+              }).join('');
+
+              const txMarkup = txHash
+                ? '<div class="activity-tx"><span class="detail-label">Transaction</span><a href="https://explorer.doma.xyz/tx/' +
+                  encodeURIComponent(txHash) + '" target="_blank" rel="noopener noreferrer">' +
+                  esc(txHash.slice(0, 12) + '…' + txHash.slice(-8)) + ' <span aria-hidden="true">↗</span></a>' +
+                  '<button class="button secondary activity-copy" type="button" data-copy-activity="' +
+                  esc(txHash) + '">Copy hash</button></div>'
+                : '';
+
+              return '<article class="activity-entry">' +
+                '<div class="activity-heading"><span class="activity-index">ACTIVITY ' +
+                (skip + index + 1) + '</span><h4>' + esc(title) + '</h4></div>' +
+                '<dl>' + detailRows + '</dl>' + txMarkup + '</article>';
             }).join('');
+
+            panel.querySelectorAll('[data-copy-activity]').forEach(copyButton => {
+              copyButton.addEventListener('click', async () => {
+                try {
+                  await navigator.clipboard.writeText(copyButton.getAttribute('data-copy-activity'));
+                  copyButton.textContent = 'Copied';
+                } catch {
+                  copyButton.textContent = 'Copy unavailable';
+                }
+              });
+            });
 
             const pageLabel = 'Page ' + esc(pagination.currentPage ?? (Math.floor(skip / activityPageSize) + 1)) +
               ' of ' + esc(pagination.totalPages ?? '—') + ' · ' +
