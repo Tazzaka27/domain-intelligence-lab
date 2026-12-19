@@ -638,3 +638,62 @@ h1, h2, h3, .brand {
 @media (max-width: 560px) {
   .activity-entry dl > div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+
+/* Refined Doma activity details */
+.activity-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+.activity-heading h4 {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.activity-entry dl > div {
+  align-items: start;
+}
+.activity-entry dd code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.activity-wallet {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.activity-wallet code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.activity-copy {
+  flex: 0 0 auto;
+}
+.activity-tx {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.activity-tx .detail-label {
+  margin: 0;
+}
+.activity-tx a {
+  color: var(--blue);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  text-decoration: none;
+}
+.activity-tx a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
