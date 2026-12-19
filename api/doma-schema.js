@@ -62,6 +62,31 @@ export default async function handler(req, res) {
           type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
         }
       },
+
+      leaderboardModel: __type(name: "LeaderboardModel") {
+        name
+        fields { name description type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
+      },
+      paginatedLeaderboardResponse: __type(name: "PaginatedLeaderboardResponse") {
+        name
+        fields { name description type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
+      },
+      leaderboardActivityModel: __type(name: "LeaderboardActivityModel") {
+        name
+        fields { name description type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
+      },
+      paginatedLeaderboardActivitiesResponse: __type(name: "PaginatedLeaderboardActivitiesResponse") {
+        name
+        fields { name description type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
+      },
+      walletLevelModel: __type(name: "WalletLevelModel") {
+        name
+        fields { name description type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
+      },
+      weeklyRewardTierModel: __type(name: "WeeklyRewardTierModel") {
+        name
+        fields { name description type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
+      },
       nameModel: __type(name: "NameModel") {
         name
         fields {
@@ -95,7 +120,13 @@ export default async function handler(req, res) {
       checkedAt: new Date().toISOString(),
       queryFields: payload.data.__schema.queryType.fields,
       namesResponse: payload.data.namesResponse,
-      nameModel: payload.data.nameModel
+      nameModel: payload.data.nameModel,
+      leaderboardModel: payload.data.leaderboardModel,
+      paginatedLeaderboardResponse: payload.data.paginatedLeaderboardResponse,
+      leaderboardActivityModel: payload.data.leaderboardActivityModel,
+      paginatedLeaderboardActivitiesResponse: payload.data.paginatedLeaderboardActivitiesResponse,
+      walletLevelModel: payload.data.walletLevelModel,
+      weeklyRewardTierModel: payload.data.weeklyRewardTierModel
     });
   } catch {
     return res.status(502).json({ ok: false, error: 'Could not reach Doma Subgraph.' });
