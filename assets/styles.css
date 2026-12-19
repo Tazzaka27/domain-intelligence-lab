@@ -490,3 +490,111 @@ h1, h2, h3, .brand {
   letter-spacing: -0.6px;
 }
 
+
+
+/* Doma Explorer result cards */
+.doma-domain-card {
+  max-width: 100%;
+  margin: 18px 0;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #102b40, var(--panel));
+}
+
+.domain-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.domain-card-heading h3 {
+  margin: 8px 0 0;
+  font-size: clamp(22px, 3vw, 28px);
+  overflow-wrap: anywhere;
+}
+
+.domain-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 20px 0 24px;
+}
+
+.domain-detail-grid > div {
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(7, 17, 27, .42);
+}
+
+.detail-label {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .35px;
+  line-height: 1.5;
+}
+
+.domain-detail-grid strong,
+.domain-detail-grid code {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.wallet-line {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wallet-line code {
+  flex: 1 1 260px;
+}
+
+.button.secondary {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.button.secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(91, 214, 197, .08);
+}
+
+.button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pagination-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 24px 0;
+}
+
+@media (max-width: 640px) {
+  .doma-domain-card { padding: 19px; }
+  .domain-detail-grid { grid-template-columns: 1fr; gap: 12px; }
+  .domain-card-heading { align-items: flex-start; }
+  .pagination-row { align-items: flex-start; flex-direction: column; }
+}
