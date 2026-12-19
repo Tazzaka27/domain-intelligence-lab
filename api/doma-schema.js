@@ -33,6 +33,18 @@ export default async function handler(req, res) {
           type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
         }
       },
+      nameActivity: __type(name: "NameActivity") {
+        name
+        fields {
+          name
+          description
+          args {
+            name
+            type { kind name ofType { kind name ofType { kind name } } }
+          }
+          type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
+        }
+      },
       nameModel: __type(name: "NameModel") {
         name
         fields {
