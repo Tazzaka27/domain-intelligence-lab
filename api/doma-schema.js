@@ -19,9 +19,9 @@ export default async function handler(req, res) {
             args {
               name
               description
-              type { kind name ofType { kind name ofType { kind name } } }
+              type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
             }
-            type { kind name ofType { kind name ofType { kind name } } }
+            type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
           }
         }
       }
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
         fields {
           name
           description
-          type { kind name ofType { kind name ofType { kind name } } }
+          type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
         }
       }
     }
