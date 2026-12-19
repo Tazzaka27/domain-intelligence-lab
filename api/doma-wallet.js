@@ -22,7 +22,8 @@ export default async function handler(req, res) {
     });
     const payload = await response.json().catch(()=>null);
     if (!response.ok || payload?.errors?.length || !payload?.data?.userActivities || !payload?.data?.leaderboardActivities) return res.status(502).json({ok:false,error:'Doma wallet activity query failed.'});
-    const count = Number(payload.data.userActivities.totalCount || 0);\n    const leaderboardEventCount = Number(payload.data.leaderboardActivities.totalCount || 0);
+    const count = Number(payload.data.userActivities.totalCount || 0);
+    const leaderboardEventCount = Number(payload.data.leaderboardActivities.totalCount || 0);
     return res.status(200).json({
       ok:true,source:'Doma Mainnet Subgraph · userActivities / all available categories',
       checkedAt:new Date().toISOString(),wallet:address,indexedActivityCount:count,leaderboardEventCount,rank:null,
