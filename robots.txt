@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://domainscopelab.xyz/sitemap.xml
+Sitemap: https://www.domainscopelab.xyz/sitemap.xml
