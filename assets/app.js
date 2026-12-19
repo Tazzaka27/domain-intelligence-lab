@@ -536,25 +536,19 @@ if (domaWalletForm) {
       const response = await fetch('/api/doma-wallet?address=' + encodeURIComponent(address));
       const payload = await response.json();
       if (!response.ok || !payload.ok) throw new Error(payload.error || 'Wallet lookup failed.');
-      const tier = rankStyles[payload.rank.rank] || rankStyles[1];
-      const count = Number(payload.marketplaceActivityCount || 0);
-      const nextTier = [{min:10,name:'Doma Scout'},{min:50,name:'Doma Navigator'},{min:150,name:'Doma Pioneer'},{min:400,name:'Doma Legend'}].find(item => count < item.min);
-      const threshold = [0,10,50,150,400][payload.rank.rank - 1];
-      const nextThreshold = [10,50,150,400][payload.rank.rank - 1];
-      const progress = nextThreshold ? Math.max(0, Math.min(100, ((count - threshold) / (nextThreshold - threshold)) * 100)) : 100;
+      const count = Number(payload.indexedActivityCount || 0);
       walletOutput.innerHTML =
         '<article class="research-note" style="margin-top:18px">' +
-          '<p class="eyebrow">DOMA WALLET REPUTATION · PILOT</p>' +
-          '<div class="domain-card-heading"><div><h3>' + esc(tier[0]) + '</h3><p class="muted">Rank ' + esc(payload.rank.rank) + ' / 5</p></div><span class="badge">' + esc(tier[1]) + '</span></div>' +
+          '<p class="eyebrow">DOMA WALLET ACTIVITY · DATA VALIDATION</p>' +
+          '<div class="domain-card-heading"><div><h3>Rank not assigned yet</h3><p class="muted">We are validating activity coverage before scoring this wallet.</p></div><span class="badge">UNRANKED</span></div>' +
           '<div class="domain-detail-grid">' +
-            '<div><span class="detail-label">Marketplace activities</span><strong>' + esc(count.toLocaleString()) + '</strong></div>' +
-            '<div><span class="detail-label">Trading volume</span><strong>Not scored yet</strong></div>' +
+            '<div><span class="detail-label">Indexed Doma activities · all available categories</span><strong>' + esc(count.toLocaleString()) + '</strong></div>' +
+            '<div><span class="detail-label">Trading volume</span><strong>Not verified</strong></div>' +
           '</div>' +
-          '<p class="muted">' + (nextTier ? esc(Math.max(0, nextTier.min - count)) + ' more indexed marketplace activities to reach ' + esc(nextTier.name) + '.' : 'Top pilot tier reached.') + '</p>' +
-          '<div style="height:8px;background:var(--panel);border-radius:99px;overflow:hidden"><div style="height:8px;width:' + progress.toFixed(1) + '%;background:var(--accent);border-radius:99px"></div></div>' +
-          '<p class="muted" style="margin-top:14px">Wallet: <code>' + esc(payload.wallet) + '</code></p>' +
+          '<p class="muted">This count is based on the Doma Subgraph user activity feed. It is not a count of every raw blockchain transaction, and may not include every quest or campaign counter.</p>' +
+          '<p class="muted">Wallet: <code>' + esc(payload.wallet) + '</code></p>' +
           '<p class="muted">Source: ' + esc(payload.source) + ' · Checked ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
-          '<p class="muted"><strong>Methodology · PILOT:</strong> ' + esc(payload.methodology.note) + ' ' + esc(payload.methodology.volume) + '</p>' +
+          '<p class="muted"><strong>Data status:</strong> ' + esc(payload.methodology.note) + ' ' + esc(payload.methodology.volume) + '</p>' +
         '</article>';
     } catch (error) {
       walletOutput.textContent = error.message;
