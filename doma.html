@@ -33,10 +33,12 @@
   <section class="research-strip" style="margin-top:34px">
     <div>
       <span class="section-number">INTEGRATION STATUS</span>
-      <h2>Data connection not configured</h2>
-      <p>Live Doma data is not displayed yet. We are preparing a secure API connection; no sample data is presented as real activity.</p>
+      <h2 id="doma-connection-title">Connection test is ready</h2>
+      <p id="doma-connection-message">The API key is stored on the server. Run a connection test to check access to Doma Subgraph.</p>
+      <p id="doma-connection-result" class="muted" aria-live="polite">Not tested yet.</p>
+      <button class="button" id="doma-test-button" type="button">Test Doma connection</button>
     </div>
-    <span class="badge" style="color:var(--blue);border:1px solid var(--line);padding:8px 12px;border-radius:8px;white-space:nowrap">IN DEVELOPMENT</span>
+    <span class="badge" id="doma-connection-badge" style="color:var(--blue);border:1px solid var(--line);padding:8px 12px;border-radius:8px;white-space:nowrap">READY TO TEST</span>
   </section>
 
   <section class="explore-section">
