@@ -157,7 +157,13 @@ if (domaSchemaButton) {
           (payload.namesResponse.fields || []).map(field =>
             '<li><code>' + esc(field.name) + '</code>: ' + esc(describeType(field.type)) +
             (field.description ? ' — ' + esc(field.description) : '') + '</li>'
-          ).join('') + '</ul></article>' : '<p class="muted">Names response type details were not returned.</p>');
+          ).join('') + '</ul></article>' : '<p class="muted">Names response type details were not returned.</p>') +
+        (payload.nameModel ? '<article class="research-note" style="margin-top:14px"><h3>Domain record structure: ' +
+          esc(payload.nameModel.name) + '</h3><ul>' +
+          (payload.nameModel.fields || []).map(field =>
+            '<li><code>' + esc(field.name) + '</code>: ' + esc(describeType(field.type)) +
+            (field.description ? ' — ' + esc(field.description) : '') + '</li>'
+          ).join('') + '</ul></article>' : '<p class="muted">NameModel fields were not returned.</p>');
     } catch (error) {
       output.textContent = error.message;
     } finally {
