@@ -252,15 +252,26 @@ if (domaSearchForm) {
         button.textContent = 'Building report…';
         panel.textContent = 'Collecting Doma indexed data and public DNS observations…';
         try {
-          const [activityResponse, dnsResults] = await Promise.all([
+          const queryDns = async (name, type, dnssec = false) => {
+            const params = new URLSearchParams({ name, type });
+            if (dnssec) params.set('do', '1');
+            const response = await fetch('https://dns.google/resolve?' + params.toString());
+            if (!response.ok) throw new Error('Public DNS lookup failed.');
+            return response.json();
+          };
+          const [activityResponse, dnsResults, spfResponse, dmarcResponse, dnssecResponse] = await Promise.all([
             fetch('/api/doma-activities?' + new URLSearchParams({ name: domain, take: '50', skip: '0' })),
             Promise.all(['A', 'AAAA', 'MX', 'NS', 'TXT'].map(async type => {
-              const response = await fetch('https://dns.google/resolve?' + new URLSearchParams({ name: domain, type }));
-              if (!response.ok) throw new Error('Public DNS lookup failed.');
-              const data = await response.json();
+              const data = await queryDns(domain, type);
               return { type, answers: (data.Answer || []).map(item => item.data) };
-            }))
+            })),
+            queryDns(domain, 'TXT'),
+            queryDns('_dmarc.' + domain, 'TXT'),
+            queryDns(domain, 'DNSKEY', true)
           ]);
+          const spfRecords = (spfResponse.Answer || []).map(item => item.data).filter(value => /v=spf1/i.test(value));
+          const dmarcRecords = (dmarcResponse.Answer || []).map(item => item.data).filter(value => /v=DMARC1/i.test(value));
+          const dnssecAuthenticated = dnssecResponse.AD === true;
           const activityPayload = await activityResponse.json();
           if (!activityResponse.ok || !activityPayload.ok) throw new Error(activityPayload.error || 'Doma activity lookup failed.');
           const activities = activityPayload.activities || [];
@@ -282,7 +293,15 @@ if (domaSearchForm) {
             esc(activityPayload.pagination?.totalCount ?? activities.length) + ' indexed activities · ' +
             esc(activityPayload.source) + '</p><ul>' + activityMarkup + '</ul></section>' +
             '<section class="report-section"><h4>Public DNS observations</h4>' + dnsMarkup + '</section>' +
-            '<p class="muted report-disclaimer">This report combines indexed Doma protocol records and public DNS responses. DNS observations are not a security audit and do not independently prove legal registration or ownership. Missing DNS answers may reflect configuration or resolver behavior.</p>';
+            '<section class="report-section"><h4>Email authentication & DNSSEC</h4>' +
+            '<div class="report-data-row"><strong>SPF</strong><span>' +
+            (spfRecords.length ? spfRecords.map(value => '<code>' + esc(value) + '</code>').join('<br>') : '<span class="muted">No SPF TXT record detected at the domain root.</span>') +
+            '</span></div><div class="report-data-row"><strong>DMARC</strong><span>' +
+            (dmarcRecords.length ? dmarcRecords.map(value => '<code>' + esc(value) + '</code>').join('<br>') : '<span class="muted">No DMARC TXT record detected at _dmarc.</span>') +
+            '</span></div><div class="report-data-row"><strong>DNSSEC</strong><span>' +
+            (dnssecAuthenticated ? 'DNS response authenticated by the validating resolver (AD=true).' : 'Resolver did not mark this DNSKEY response as authenticated (AD flag not true).') +
+            '</span></div></section>' +
+            '<p class="muted report-disclaimer">This report combines indexed Doma protocol records and public DNS responses. SPF/DMARC checks only detect published TXT policies; they do not test enforcement. DNSSEC status reflects the validating resolver response. These observations are not a security audit and do not independently prove legal registration or ownership. Missing DNS answers may reflect configuration or resolver behavior.</p>';
         } catch (error) {
           panel.textContent = 'Report could not be completed: ' + error.message;
         } finally {
