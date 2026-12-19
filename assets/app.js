@@ -563,12 +563,16 @@ if (domaWalletForm) {
       const activityPayload = await activityResponse.json().catch(() => null);
       const detailedActivities = activityResponse.ok && activityPayload?.ok
         ? activityPayload.activities || [] : [];
-      const count = Number(payload.indexedActivityCount || 0);
+      const count = payload.indexedActivityCount;
       const breakdown = payload.activityBreakdown || {};
       const metric = (label, value) =>
         '<div><span class="detail-label">' + label + '</span><strong>' +
-        (Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : 'Not available') +
+        (value !== null && value !== undefined && Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : 'Not available') +
         '</strong></div>';
+      const rank = payload.rank;
+      const rankMarkup = rank
+        ? '<div class="domain-card-heading"><div><h3>Rank ' + esc(rank.tier) + ' — ' + esc(rank.label) + '</h3><p class="muted">' + esc(rank.description) + '</p></div><span class="badge">' + esc(rank.tier) + '</span></div>'
+        : '<div class="domain-card-heading"><div><h3>Rank unavailable</h3><p class="muted">The indexed activity total was not available, so no rank was assigned.</p></div><span class="badge">NO DATA</span></div>';
       const activityNote = activityResponse.ok && activityPayload?.ok
         ? '<p class="muted">Detailed records: ' + esc(activityPayload.pagination?.totalCount ?? detailedActivities.length) +
           ' · Source: ' + esc(activityPayload.source) + '</p>' +
@@ -578,18 +582,19 @@ if (domaWalletForm) {
       walletOutput.innerHTML =
         '<article class="research-note" style="margin-top:18px">' +
           '<p class="eyebrow">DOMA WALLET ACTIVITY · COVERAGE CHECK</p>' +
-          '<div class="domain-card-heading"><div><h3>Rank not assigned yet</h3><p class="muted">Indexed activity coverage is shown before any wallet score is assigned.</p></div><span class="badge">UNRANKED</span></div>' +
+          rankMarkup +
           '<div class="domain-detail-grid">' +
             metric('All indexed activities', count) +
             metric('DeFi · swaps & liquidity', breakdown.defi) +
             metric('Marketplace · listings, offers & purchases', breakdown.marketplace) +
             metric('Currency transfers', breakdown.transfers) +
-            metric('Leaderboard point records · separate feed', payload.leaderboardEventCount) +
             '<div><span class="detail-label">Trading volume</span><strong>Not verified</strong></div>' +
           '</div>' +
-          '<p class="muted">Category counts are subsets of the all-activity feed; do not add them to the total. Leaderboard records are a separate points feed and may overlap. These indexed records are not guaranteed to equal every raw blockchain transaction or campaign counter.</p>' +
+          '<p class="muted">Rank is an internal DomainScope pilot based only on indexed Doma userActivities, not an official Doma rank or leaderboard. Category counts may overlap with the total and must not be added to it. Indexed records may differ from raw blockchain transaction counts.</p>' +
+          '<p class="muted"><strong>Rank bands:</strong> S 100+ · A 25–99 · B 5–24 · C 1–4 · D 0 indexed activities.</p>' +
           '<p class="muted">Wallet: <code>' + esc(payload.wallet) + '</code></p>' +
           '<p class="muted">Coverage source: ' + esc(payload.source) + ' · Checked ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
+          '<p class="muted"><strong>Rank methodology:</strong> ' + esc(payload.methodology.rank) + '</p>' +
           '<p class="muted"><strong>Volume methodology:</strong> ' + esc(payload.methodology.volume) + '</p>' +
           '<section class="report-section"><h4>Recent indexed wallet activity</h4>' + activityNote + '</section>' +
         '</article>';
