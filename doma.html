@@ -86,6 +86,20 @@
     </div>
   </section>
 
+  <section class="explore-section" id="wallet-explorer">
+    <div class="section-heading"><div><p class="eyebrow">WALLET INTELLIGENCE / BETA</p><h2>Doma Wallet Rank</h2></div><span class="section-note">PILOT</span></div>
+    <p class="muted">Check indexed Doma marketplace activity for a wallet and preview its pilot reputation rank.</p>
+    <form id="doma-wallet-form">
+      <label for="doma-wallet-input">EVM wallet address</label>
+      <div class="inputrow">
+        <input id="doma-wallet-input" name="address" type="text" placeholder="0x…" maxlength="100" autocomplete="off" spellcheck="false">
+        <button class="button" id="doma-wallet-button" type="submit">Check wallet</button>
+      </div>
+      <p class="muted">Enter a 0x wallet address or Doma CAIP-10 address.</p>
+    </form>
+    <div id="doma-wallet-result" aria-live="polite"><p class="muted">Wallet rank results will appear here.</p></div>
+  </section>
+
   <section class="research-note">
     <span class="eyebrow">DATA STANDARD</span>
     <h2>Evidence before conclusions.</h2>
