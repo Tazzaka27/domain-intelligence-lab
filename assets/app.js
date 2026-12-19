@@ -67,3 +67,43 @@ function esc(s) {
     "'": '&#39;'
   }[c]));
 }
+
+
+const domaTestButton = document.querySelector('#doma-test-button');
+
+if (domaTestButton) {
+  domaTestButton.addEventListener('click', async () => {
+    const result = document.querySelector('#doma-connection-result');
+    const title = document.querySelector('#doma-connection-title');
+    const message = document.querySelector('#doma-connection-message');
+    const badge = document.querySelector('#doma-connection-badge');
+
+    domaTestButton.disabled = true;
+    domaTestButton.textContent = 'Testing connection…';
+    result.textContent = 'Contacting Doma Subgraph through the secure server endpoint…';
+
+    try {
+      const response = await fetch('/api/doma-status');
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || 'Connection test failed.');
+      }
+
+      title.textContent = 'Doma Subgraph connected';
+      message.textContent = 'The server successfully authenticated with Doma Mainnet Subgraph.';
+      result.textContent = 'Connection verified at ' + new Date(data.checkedAt).toLocaleString() + '.';
+      badge.textContent = 'CONNECTED';
+      badge.style.color = 'var(--accent)';
+    } catch (error) {
+      title.textContent = 'Connection test unsuccessful';
+      message.textContent = 'The live data connection could not be verified. Check deployment logs and API key permissions.';
+      result.textContent = error.message;
+      badge.textContent = 'CHECK REQUIRED';
+      badge.style.color = 'var(--blue)';
+    } finally {
+      domaTestButton.disabled = false;
+      domaTestButton.textContent = 'Test Doma connection';
+    }
+  });
+}
