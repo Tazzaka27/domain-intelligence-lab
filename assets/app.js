@@ -172,3 +172,65 @@ if (domaSchemaButton) {
     }
   });
 }
+
+
+const domaSearchForm = document.querySelector('#doma-search-form');
+
+if (domaSearchForm) {
+  const searchInput = document.querySelector('#doma-search-input');
+  const searchButton = document.querySelector('#doma-search-button');
+  const searchOutput = document.querySelector('#doma-search-results');
+
+  const formatDate = value => {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? esc(value) : esc(date.toLocaleString());
+  };
+
+  const renderDomainResults = payload => {
+    const records = payload.items || [];
+    if (!records.length) {
+      searchOutput.innerHTML = '<p>No tokenized domains matched this search.</p>';
+      return;
+    }
+
+    searchOutput.innerHTML =
+      '<p class="muted">Source: ' + esc(payload.source) + ' · Checked ' +
+      formatDate(payload.checkedAt) + ' · ' + esc(payload.totalCount) + ' matching records</p>' +
+      '<div class="grid">' + records.map(record =>
+        '<article>' +
+          '<h3>' + esc(record.name) + '</h3>' +
+          '<p><strong>Claimed by:</strong><br><code>' + esc(record.claimedBy || 'Not provided') + '</code></p>' +
+          '<p><strong>Tokenized:</strong> ' + formatDate(record.tokenizedAt) + '</p>' +
+          '<p><strong>Expires:</strong> ' + formatDate(record.expiresAt) + '</p>' +
+          '<p><strong>Detokenized:</strong> ' + formatDate(record.detokenizedAt) + '</p>' +
+          '<p><strong>Transfer lock:</strong> ' + (record.transferLock === null ? '—' : (record.transferLock ? 'Enabled' : 'Disabled')) + '</p>' +
+          '<p><strong>Fractionalized:</strong> ' + (record.isFractionalized === null ? '—' : (record.isFractionalized ? 'Yes' : 'No')) + '</p>' +
+          '<p><strong>Active offers:</strong> ' + esc(record.activeOffersCount ?? '—') + '</p>' +
+          '<p><strong>EOI:</strong> ' + (record.eoi ? 'Yes' : 'No') + '</p>' +
+        '</article>'
+      ).join('') + '</div>' +
+      '<p class="muted">Page ' + esc(payload.currentPage) + ' of ' + esc(payload.totalPages) +
+      ' · ' + (payload.hasNextPage ? 'More results available.' : 'End of results.') + '</p>';
+  };
+
+  domaSearchForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    searchButton.disabled = true;
+    searchButton.textContent = 'Searching…';
+    searchOutput.textContent = 'Querying Doma Mainnet Subgraph…';
+
+    try {
+      const params = new URLSearchParams({ name: searchInput.value.trim(), take: '10', skip: '0' });
+      const response = await fetch('/api/doma-names?' + params.toString());
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || 'Domain search failed.');
+      renderDomainResults(payload);
+    } catch (error) {
+      searchOutput.textContent = error.message;
+    } finally {
+      searchButton.disabled = false;
+      searchButton.textContent = 'Search Doma';
+    }
+  });
+}
