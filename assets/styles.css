@@ -598,3 +598,43 @@ h1, h2, h3, .brand {
   .domain-card-heading { align-items: flex-start; }
   .pagination-row { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Doma activity history */
+.domain-activity-panel {
+  margin: 22px 0 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.domain-activity-results { margin-top: 14px; }
+.activity-entry {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(7, 17, 27, .38);
+}
+.activity-index {
+  color: var(--accent);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.activity-entry dl { margin: 12px 0 0; }
+.activity-entry dl > div {
+  display: grid;
+  grid-template-columns: minmax(120px, .7fr) minmax(0, 1.3fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.activity-entry dt { color: var(--muted); font-size: 12px; }
+.activity-entry dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .activity-entry dl > div { grid-template-columns: 1fr; gap: 4px; }
+}
