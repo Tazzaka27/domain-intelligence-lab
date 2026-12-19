@@ -315,17 +315,6 @@ if (domaSearchForm) {
                 '<dl>' + detailRows + '</dl>' + txMarkup + '</article>';
             }).join('');
 
-            panel.querySelectorAll('[data-copy-activity]').forEach(copyButton => {
-              copyButton.addEventListener('click', async () => {
-                try {
-                  await navigator.clipboard.writeText(copyButton.getAttribute('data-copy-activity'));
-                  copyButton.textContent = 'Copied';
-                } catch {
-                  copyButton.textContent = 'Copy unavailable';
-                }
-              });
-            });
-
             const pageLabel = 'Page ' + esc(pagination.currentPage ?? (Math.floor(skip / activityPageSize) + 1)) +
               ' of ' + esc(pagination.totalPages ?? '—') + ' · ' +
               esc(pagination.totalCount ?? activities.length) + ' total activities';
@@ -338,6 +327,17 @@ if (domaSearchForm) {
               ((pagination.hasPreviousPage ?? skip > 0) ? '' : 'disabled') + '>Previous</button> ' +
               '<button class="button secondary" type="button" data-activity-next ' +
               (pagination.hasNextPage ? '' : 'disabled') + '>Next</button></div></div>';
+
+            panel.querySelectorAll('[data-copy-activity]').forEach(copyButton => {
+              copyButton.addEventListener('click', async () => {
+                try {
+                  await navigator.clipboard.writeText(copyButton.getAttribute('data-copy-activity'));
+                  copyButton.textContent = 'Copied';
+                } catch {
+                  copyButton.textContent = 'Copy unavailable';
+                }
+              });
+            });
 
             const previous = panel.querySelector('[data-activity-prev]');
             const next = panel.querySelector('[data-activity-next]');
