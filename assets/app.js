@@ -151,7 +151,13 @@ if (domaSchemaButton) {
         '<p class="muted">Source: Doma Mainnet GraphQL schema · ' +
         esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
         '<p>Domain lookup focus: <strong>names</strong> and <strong>name</strong>.</p>' +
-        (details || '<p>Those fields were not found in the schema response.</p>');
+        (details || '<p>Those fields were not found in the schema response.</p>') +
+        (payload.namesResponse ? '<article class="research-note" style="margin-top:14px"><h3>names result structure: ' +
+          esc(payload.namesResponse.name) + '</h3><ul>' +
+          (payload.namesResponse.fields || []).map(field =>
+            '<li><code>' + esc(field.name) + '</code>: ' + esc(describeType(field.type)) +
+            (field.description ? ' — ' + esc(field.description) : '') + '</li>'
+          ).join('') + '</ul></article>' : '<p class="muted">Names response type details were not returned.</p>');
     } catch (error) {
       output.textContent = error.message;
     } finally {
