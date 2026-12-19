@@ -67,3 +67,537 @@ function esc(s) {
     "'": '&#39;'
   }[c]));
 }
+
+
+const domaTestButton = document.querySelector('#doma-test-button');
+
+if (domaTestButton) {
+  domaTestButton.addEventListener('click', async () => {
+    const result = document.querySelector('#doma-connection-result');
+    const title = document.querySelector('#doma-connection-title');
+    const message = document.querySelector('#doma-connection-message');
+    const badge = document.querySelector('#doma-connection-badge');
+
+    domaTestButton.disabled = true;
+    domaTestButton.textContent = 'Testing connection…';
+    result.textContent = 'Contacting Doma Subgraph through the secure server endpoint…';
+
+    try {
+      const response = await fetch('/api/doma-status');
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || 'Connection test failed.');
+      }
+
+      title.textContent = 'Doma Subgraph connected';
+      message.textContent = 'The server successfully authenticated with Doma Mainnet Subgraph.';
+      result.textContent = 'Connection verified at ' + new Date(data.checkedAt).toLocaleString() + '.';
+      badge.textContent = 'CONNECTED';
+      badge.style.color = 'var(--accent)';
+    } catch (error) {
+      title.textContent = 'Connection test unsuccessful';
+      message.textContent = 'The live data connection could not be verified. Check deployment logs and API key permissions.';
+      result.textContent = error.message;
+      badge.textContent = 'CHECK REQUIRED';
+      badge.style.color = 'var(--blue)';
+    } finally {
+      domaTestButton.disabled = false;
+      domaTestButton.textContent = 'Test Doma connection';
+    }
+  });
+}
+
+
+const domaSchemaButton = document.querySelector('#doma-schema-button');
+
+if (domaSchemaButton) {
+  domaSchemaButton.addEventListener('click', async () => {
+    const output = document.querySelector('#doma-schema-result');
+    domaSchemaButton.disabled = true;
+    domaSchemaButton.textContent = 'Inspecting schema…';
+    output.textContent = 'Reading available query fields from Doma Subgraph…';
+
+    try {
+      const response = await fetch('/api/doma-schema');
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) {
+        throw new Error(payload.error || 'Schema inspection failed.');
+      }
+
+      const fields = payload.queryFields || [];
+      const focus = fields.filter(field => ['names', 'name'].includes(field.name));
+      const describeType = type => {
+        if (!type) return 'Unknown';
+        if (type.kind === 'NON_NULL') return describeType(type.ofType) + '!';
+        if (type.kind === 'LIST') return '[' + describeType(type.ofType) + ']';
+        return type.name || type.kind;
+      };
+      const details = focus.map(field => {
+        const args = (field.args || []).map(arg =>
+          '<li><code>' + esc(arg.name) + '</code>: ' + esc(describeType(arg.type)) +
+          (arg.description ? ' — ' + esc(arg.description) : '') + '</li>'
+        ).join('');
+        return '<article class="research-note" style="margin-top:14px">' +
+          '<h3><code>' + esc(field.name) + '</code></h3>' +
+          '<p>' + esc(field.description || '') + '</p>' +
+          '<p><strong>Returns:</strong> <code>' + esc(describeType(field.type)) + '</code></p>' +
+          '<p><strong>Arguments:</strong></p><ul>' + (args || '<li>No arguments</li>') + '</ul>' +
+          '</article>';
+      }).join('');
+
+      output.innerHTML =
+        '<h3>Available Doma query fields (' + fields.length + ')</h3>' +
+        '<p class="muted">Source: Doma Mainnet GraphQL schema · ' +
+        esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
+        '<p>Domain lookup focus: <strong>names</strong> and <strong>name</strong>.</p>' +
+        (details || '<p>Those fields were not found in the schema response.</p>') +
+        (payload.namesResponse ? '<article class="research-note" style="margin-top:14px"><h3>names result structure: ' +
+          esc(payload.namesResponse.name) + '</h3><ul>' +
+          (payload.namesResponse.fields || []).map(field =>
+            '<li><code>' + esc(field.name) + '</code>: ' + esc(describeType(field.type)) +
+            (field.description ? ' — ' + esc(field.description) : '') + '</li>'
+          ).join('') + '</ul></article>' : '<p class="muted">Names response type details were not returned.</p>') +
+        (payload.nameModel ? '<article class="research-note" style="margin-top:14px"><h3>Domain record structure: ' +
+          esc(payload.nameModel.name) + '</h3><ul>' +
+          (payload.nameModel.fields || []).map(field =>
+            '<li><code>' + esc(field.name) + '</code>: ' + esc(describeType(field.type)) +
+            (field.description ? ' — ' + esc(field.description) : '') + '</li>'
+          ).join('') + '</ul></article>' : '<p class="muted">NameModel fields were not returned.</p>');
+    } catch (error) {
+      output.textContent = error.message;
+    } finally {
+      domaSchemaButton.disabled = false;
+      domaSchemaButton.textContent = 'Inspect available data fields';
+    }
+  });
+}
+
+
+const domaSearchForm = document.querySelector('#doma-search-form');
+
+if (domaSearchForm) {
+  const searchInput = document.querySelector('#doma-search-input');
+  const searchButton = document.querySelector('#doma-search-button');
+  const searchOutput = document.querySelector('#doma-search-results');
+  let currentSkip = 0;
+  const pageSize = 10;
+
+  const formatDate = value => {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? esc(value) : esc(date.toLocaleString());
+  };
+
+  const renderDomainResults = payload => {
+    const records = payload.items || [];
+    if (!records.length) {
+      searchOutput.innerHTML = '<p>No tokenized domains matched this search.</p>';
+      return;
+    }
+
+    const cards = records.map(record => {
+      const walletRaw = record.claimedBy || '';
+      const walletAddress = walletRaw.split(':').pop();
+      const safeWallet = esc(walletRaw || 'Not provided');
+      const walletMarkup = walletRaw
+        ? '<div class="wallet-line"><code>' + safeWallet + '</code><button class="button secondary" type="button" data-copy-wallet="' + esc(walletAddress) + '">Copy address</button></div>'
+        : '<p>Not provided by source</p>';
+
+      return '<article class="research-note doma-domain-card">' +
+        '<div class="domain-card-heading"><div><span class="eyebrow">TOKENIZED DOMAIN RECORD</span><h3>' + esc(record.name) + '</h3></div>' +
+        '<a class="header-link" href="https://explorer.doma.xyz/" target="_blank" rel="noopener noreferrer">Official explorer ↗</a></div>' +
+        '<div class="domain-detail-grid">' +
+          '<div><span class="detail-label">Claimed by · CAIP-10</span>' + walletMarkup + '</div>' +
+          '<div><span class="detail-label">Tokenized at</span><strong>' + formatDate(record.tokenizedAt) + '</strong></div>' +
+          '<div><span class="detail-label">Expires at</span><strong>' + formatDate(record.expiresAt) + '</strong></div>' +
+          '<div><span class="detail-label">Detokenized at</span><strong>' + formatDate(record.detokenizedAt) + '</strong></div>' +
+          '<div><span class="detail-label">Transfer lock</span><strong>' + (record.transferLock === null ? 'Not provided' : (record.transferLock ? 'Enabled' : 'Disabled')) + '</strong></div>' +
+          '<div><span class="detail-label">Fractionalized</span><strong>' + (record.isFractionalized === null ? 'Not provided' : (record.isFractionalized ? 'Yes' : 'No')) + '</strong></div>' +
+          '<div><span class="detail-label">Active offers</span><strong>' + esc(record.activeOffersCount ?? 'Not provided') + '</strong></div>' +
+          '<div><span class="detail-label">Expression of interest</span><strong>' + (record.eoi === null ? 'Not provided' : (record.eoi ? 'Yes' : 'No')) + '</strong></div>' +
+        '</div>' +
+        '<div class="domain-activity-panel">' +
+          '<div class="domain-action-row">' +
+          '<button class="button secondary" type="button" data-load-activity="' + esc(record.name) + '">Load activity history</button>' +
+          '<button class="button" type="button" data-generate-report="' + esc(record.name) + '">Generate intelligence report</button>' +
+          '</div>' +
+          '<div class="domain-activity-results" id="activity-' + esc(record.name).replace(/[^a-zA-Z0-9_-]/g, '-') + '" aria-live="polite"></div>' +
+          '<div class="domain-report-results" id="report-' + esc(record.name).replace(/[^a-zA-Z0-9_-]/g, '-') + '" aria-live="polite"></div>' +
+        '</div>' +
+        '<p class="muted">This record reflects indexed Doma protocol data. It is not independent proof of legal domain registration or ownership.</p>' +
+      '</article>';
+    }).join('');
+
+    searchOutput.innerHTML =
+      '<p class="muted">Source: ' + esc(payload.source) + ' · Checked ' +
+      formatDate(payload.checkedAt) + ' · ' + esc(payload.totalCount) + ' matching records</p>' +
+      cards +
+      '<div class="pagination-row"><span class="muted">Page ' + esc(payload.currentPage) + ' of ' + esc(payload.totalPages) + '</span>' +
+      '<div><button class="button secondary" type="button" id="doma-prev-page" ' + (payload.hasPreviousPage ? '' : 'disabled') + '>Previous</button> ' +
+      '<button class="button secondary" type="button" id="doma-next-page" ' + (payload.hasNextPage ? '' : 'disabled') + '>Next</button></div></div>' +
+      '<p class="muted">Showing ' + records.length + ' records per page. Results are supplied by Doma Mainnet Subgraph.</p>';
+
+    const previous = document.querySelector('#doma-prev-page');
+    const next = document.querySelector('#doma-next-page');
+    if (previous) previous.addEventListener('click', () => runSearch(Math.max(0, currentSkip - pageSize)));
+    if (next) next.addEventListener('click', () => runSearch(currentSkip + pageSize));
+
+    searchOutput.querySelectorAll('[data-generate-report]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const domain = button.getAttribute('data-generate-report');
+        const panelId = 'report-' + domain.replace(/[^a-zA-Z0-9_-]/g, '-');
+        const panel = document.getElementById(panelId);
+        button.disabled = true;
+        button.textContent = 'Building report…';
+        panel.textContent = 'Collecting Doma indexed data and public DNS observations…';
+        try {
+          const reportCheckedAt = new Date().toISOString();
+          const queryDns = async (name, type, dnssec = false) => {
+            const params = new URLSearchParams({ name, type });
+            if (dnssec) params.set('do', '1');
+            const response = await fetch('https://dns.google/resolve?' + params.toString());
+            if (!response.ok) throw new Error('Public DNS lookup failed.');
+            return response.json();
+          };
+          const [activityResponse, dnsResults, spfResponse, dmarcResponse, dnssecResponse, httpsResponse] = await Promise.all([
+            fetch('/api/doma-activities?' + new URLSearchParams({ name: domain, take: '50', skip: '0' })),
+            Promise.all(['A', 'AAAA', 'MX', 'NS', 'TXT'].map(async type => {
+              const data = await queryDns(domain, type);
+              return { type, answers: (data.Answer || []).map(item => item.data) };
+            })),
+            queryDns(domain, 'TXT'),
+            queryDns('_dmarc.' + domain, 'TXT'),
+            queryDns(domain, 'DS', true),
+            fetch('/api/domain-https?' + new URLSearchParams({ domain })).then(response => response.json())
+          ]);
+          const spfRecords = (spfResponse.Answer || []).map(item => item.data).filter(value => /v=spf1/i.test(value));
+          const dmarcRecords = (dmarcResponse.Answer || []).map(item => item.data).filter(value => /v=DMARC1/i.test(value));
+          const dnssecAuthenticated = dnssecResponse.AD === true;
+          const dsRecords = (dnssecResponse.Answer || []).map(item => item.data);
+          const findings = [];
+          if (!spfRecords.length) findings.push({
+            level: 'Review',
+            title: 'No SPF policy detected',
+            detail: 'If this domain sends email, publish an SPF policy that lists authorized senders. If it does not send email, assess whether a deliberate restrictive policy is appropriate.'
+          });
+          if (!dmarcRecords.length) findings.push({
+            level: 'Review',
+            title: 'No DMARC policy detected',
+            detail: 'If this domain receives mail claiming to be from it, consider publishing DMARC and move gradually from monitoring (p=none) toward enforcement after reviewing legitimate senders.'
+          });
+          if (!dnssecAuthenticated) findings.push({
+            level: 'Verify',
+            title: 'Review DNSSEC configuration',
+            detail: 'Check the domain registrar and DNS provider settings, then validate the DS/DNSKEY chain with an independent DNSSEC validator.'
+          });
+          if (!httpsResponse.httpsReachable) findings.push({
+            level: 'Verify',
+            title: 'HTTPS could not be confirmed',
+            detail: 'Check site availability, redirects, and certificate configuration. This reachability check does not identify the exact cause.'
+          });
+          const activityPayload = await activityResponse.json();
+          if (!activityResponse.ok || !activityPayload.ok) throw new Error(activityPayload.error || 'Doma activity lookup failed.');
+          const activities = activityPayload.activities || [];
+          const counts = activities.reduce((result, activity) => {
+            const kind = activity.type || activity.__typename || 'Other';
+            result[kind] = (result[kind] || 0) + 1;
+            return result;
+          }, {});
+          const dnsMarkup = dnsResults.map(record => '<div class="report-data-row"><strong>' +
+            esc(record.type) + '</strong><span>' +
+            (record.answers.length ? record.answers.map(value => '<code>' + esc(value) + '</code>').join('<br>') : '<span class="muted">No answer returned</span>') +
+            '</span></div>').join('');
+          const activityMarkup = Object.keys(counts).length
+            ? Object.entries(counts).map(([type, count]) => '<li>' + esc(type) + ': ' + count + '</li>').join('')
+            : '<li>No indexed activities returned.</li>';
+          panel.innerHTML = '<div class="report-heading"><span class="eyebrow">DOMAIN INTELLIGENCE REPORT</span><strong>' +
+            esc(domain) + '</strong><span class="muted">Generated ' + formatDate(new Date().toISOString()) + '</span></div>' +
+            '<section class="report-section"><h4>Doma on-chain index</h4><p>' +
+            esc(activityPayload.pagination?.totalCount ?? activities.length) + ' indexed activities · ' +
+            esc(activityPayload.source) + '</p><ul>' + activityMarkup + '</ul></section>' +
+            '<section class="report-section"><h4>Public DNS observations</h4>' + dnsMarkup + '</section>' +
+            '<section class="report-section"><h4>Evidence & provenance</h4>' +
+            '<div class="report-data-row"><strong>Doma</strong><span>' + esc(activityPayload.source || 'Doma Subgraph') +
+            '<br><span class="muted">Source checked: ' + esc(activityPayload.checkedAt ? formatDate(activityPayload.checkedAt) : 'Timestamp not supplied') + '</span></span></div>' +
+            '<div class="report-data-row"><strong>DNS</strong><span>Google Public DNS JSON API · A, AAAA, MX, NS, TXT, DS' +
+            '<br><span class="muted">Queried: ' + esc(formatDate(reportCheckedAt)) + '</span></span></div>' +
+            '<div class="report-data-row"><strong>HTTPS</strong><span>DomainScope server-side HTTPS reachability check' +
+            '<br><span class="muted">Checked: ' + esc(httpsResponse.checkedAt ? formatDate(httpsResponse.checkedAt) : 'Timestamp not supplied') + '</span></span></div>' +
+            '<p class="muted">Each source reports a separate observation. Results may change after this report is generated; repeat the check before relying on them.</p></section>' +
+            '<section class="report-section"><h4>Security findings</h4>' +
+            (findings.length
+              ? '<ul class="security-findings">' + findings.map(item =>
+                  '<li><span class="finding-level finding-' + item.level.toLowerCase() + '">' + esc(item.level) +
+                  '</span><div><strong>' + esc(item.title) + '</strong><p>' + esc(item.detail) + '</p></div></li>'
+                ).join('') + '</ul>'
+              : '<p>No findings were generated by these limited checks.</p>') +
+            '<p class="muted">Actionable review items only. Raw DNS and HTTPS observations are listed separately below. These prompts are not a vulnerability score or a full security audit.</p></section>' +
+            '<section class="report-section"><h4>Email authentication & DNSSEC</h4>' +
+            '<div class="report-data-row"><strong>SPF</strong><span>' +
+            (spfRecords.length ? spfRecords.map(value => '<code>' + esc(value) + '</code>').join('<br>') : '<span class="muted">No SPF TXT record detected at the domain root.</span>') +
+            '</span></div><div class="report-data-row"><strong>DMARC</strong><span>' +
+            (dmarcRecords.length ? dmarcRecords.map(value => '<code>' + esc(value) + '</code>').join('<br>') : '<span class="muted">No DMARC TXT record detected at _dmarc.</span>') +
+            '</span></div><div class="report-data-row"><strong>DNSSEC</strong><span>' +
+            (dnssecAuthenticated
+              ? (dsRecords.length ? 'Authenticated DS record observed at the parent zone.' : 'Resolver authenticated that no DS record was returned for this domain.')
+              : 'Inconclusive: resolver did not mark the DS response as authenticated.') +
+            '</span></div><div class="report-data-row"><strong>HTTPS</strong><span>' +
+            (httpsResponse.httpsReachable
+              ? 'HTTPS responded (HTTP ' + esc(httpsResponse.httpStatus) + '); TLS certificate was accepted by the server runtime.'
+              : 'HTTPS could not be confirmed from this check.') +
+            '</span></div></section>' +
+            '<p class="muted report-disclaimer">This report combines indexed Doma protocol records and public DNS responses. SPF/DMARC checks only detect published TXT policies; they do not test enforcement. DNSSEC reflects the validating resolver response to a DS query. HTTPS checks reachability and certificate acceptance only; they do not assess TLS versions, cipher strength, certificate expiry details, or full configuration. These observations are not a security audit and do not independently prove legal registration or ownership. Missing DNS answers may reflect configuration or resolver behavior.</p>';
+        } catch (error) {
+          panel.textContent = 'Report could not be completed: ' + error.message;
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Refresh intelligence report';
+        }
+      });
+    });
+
+    searchOutput.querySelectorAll('[data-load-activity]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const domain = button.getAttribute('data-load-activity');
+        const panelId = 'activity-' + domain.replace(/[^a-zA-Z0-9_-]/g, '-');
+        const panel = document.getElementById(panelId);
+        const activityPageSize = 10;
+
+        const loadActivityPage = async skip => {
+          button.disabled = true;
+          button.textContent = 'Loading activity…';
+          panel.textContent = 'Checking indexed activity records from Doma…';
+          try {
+            const params = new URLSearchParams({
+              name: domain,
+              take: String(activityPageSize),
+              skip: String(skip)
+            });
+            const response = await fetch('/api/doma-activities?' + params.toString());
+            const payload = await response.json();
+            if (!response.ok || !payload.ok) {
+              throw new Error(payload.error || 'Activity lookup failed.');
+            }
+
+            const activities = payload.activities || [];
+            const pagination = payload.pagination || {};
+            if (!activities.length) {
+              panel.innerHTML = '<p class="muted">No indexed activities were returned for this domain.</p>';
+              return;
+            }
+
+            const activityLabel = value => ({
+              NameClaimedActivity: 'Domain claimed',
+              NameTokenizedActivity: 'Domain tokenized'
+            }[value] || String(value || 'Domain activity').replace(/Activity$/, '').replace(/([A-Z])/g, ' $1').trim());
+
+            const rows = activities.map((activity, index) => {
+              const title = activityLabel(activity.__typename);
+              const txHash = typeof activity.txHash === 'string' && /^0x[a-fA-F0-9]{64}$/.test(activity.txHash)
+                ? activity.txHash : '';
+              const createdAt = activity.createdAt ? formatDate(activity.createdAt) : 'Not provided';
+              const sid = activity.sid || activity.sId || activity.SId || '';
+              const tld = activity.tid || activity.tId || activity.TId || activity.tld || '';
+              const claimedBy = activity.claimedBy || '';
+              const walletAddress = claimedBy.includes(':') ? claimedBy.split(':').pop() : claimedBy;
+              const details = [
+                ['Activity ID', activity.id],
+                ['Type', activity.type],
+                ['Domain', sid && tld ? sid + '.' + tld : ''],
+                ['Created', createdAt],
+                ['Network', activity.networkId],
+                ['Claimed by', claimedBy]
+              ].filter(([, value]) => value !== undefined && value !== null && value !== '');
+
+              const detailRows = details.map(([key, value]) => {
+                if (key === 'Claimed by' && walletAddress) {
+                  return '<div><dt>' + key + '</dt><dd class="activity-wallet"><code>' +
+                    esc(value) + '</code><button class="button secondary activity-copy" type="button" data-copy-activity="' +
+                    esc(walletAddress) + '">Copy</button></dd></div>';
+                }
+                return '<div><dt>' + key + '</dt><dd>' + esc(value) + '</dd></div>';
+              }).join('');
+
+              const txMarkup = txHash
+                ? '<div class="activity-tx"><span class="detail-label">Transaction</span><a href="https://explorer.doma.xyz/tx/' +
+                  encodeURIComponent(txHash) + '" target="_blank" rel="noopener noreferrer">' +
+                  esc(txHash.slice(0, 12) + '…' + txHash.slice(-8)) + ' <span aria-hidden="true">↗</span></a>' +
+                  '<button class="button secondary activity-copy" type="button" data-copy-activity="' +
+                  esc(txHash) + '">Copy hash</button></div>'
+                : '';
+
+              return '<article class="activity-entry">' +
+                '<div class="activity-heading"><span class="activity-index">ACTIVITY ' +
+                (skip + index + 1) + '</span><h4>' + esc(title) + '</h4></div>' +
+                '<dl>' + detailRows + '</dl>' + txMarkup + '</article>';
+            }).join('');
+
+            const pageLabel = 'Page ' + esc(pagination.currentPage ?? (Math.floor(skip / activityPageSize) + 1)) +
+              ' of ' + esc(pagination.totalPages ?? '—') + ' · ' +
+              esc(pagination.totalCount ?? activities.length) + ' total activities';
+
+            panel.innerHTML = '<p class="muted">Source: ' + esc(payload.source) +
+              ' · Checked ' + formatDate(payload.checkedAt) + '</p>' +
+              rows +
+              '<div class="pagination-row"><span class="muted">' + pageLabel + '</span>' +
+              '<div><button class="button secondary" type="button" data-activity-prev ' +
+              ((pagination.hasPreviousPage ?? skip > 0) ? '' : 'disabled') + '>Previous</button> ' +
+              '<button class="button secondary" type="button" data-activity-next ' +
+              (pagination.hasNextPage ? '' : 'disabled') + '>Next</button></div></div>';
+
+            panel.querySelectorAll('[data-copy-activity]').forEach(copyButton => {
+              copyButton.addEventListener('click', async () => {
+                try {
+                  await navigator.clipboard.writeText(copyButton.getAttribute('data-copy-activity'));
+                  copyButton.textContent = 'Copied';
+                } catch {
+                  copyButton.textContent = 'Copy unavailable';
+                }
+              });
+            });
+
+            const previous = panel.querySelector('[data-activity-prev]');
+            const next = panel.querySelector('[data-activity-next]');
+            if (previous) previous.addEventListener('click', () =>
+              loadActivityPage(Math.max(0, skip - activityPageSize)));
+            if (next) next.addEventListener('click', () =>
+              loadActivityPage(skip + activityPageSize));
+          } catch (error) {
+            panel.textContent = error.message;
+          } finally {
+            button.disabled = false;
+            button.textContent = 'Refresh activity history';
+          }
+        };
+
+        await loadActivityPage(0);
+      });
+    });
+
+    searchOutput.querySelectorAll('[data-copy-wallet]').forEach(button => {
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.getAttribute('data-copy-wallet'));
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Copy unavailable';
+        }
+      });
+    });
+  };
+
+  const runSearch = async skip => {
+    currentSkip = skip;
+    searchButton.disabled = true;
+    searchButton.textContent = 'Searching…';
+    searchOutput.textContent = 'Querying Doma Mainnet Subgraph…';
+
+    try {
+      const params = new URLSearchParams({ name: searchInput.value.trim(), take: String(pageSize), skip: String(skip) });
+      const response = await fetch('/api/doma-names?' + params.toString());
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || 'Domain search failed.');
+      renderDomainResults(payload);
+    } catch (error) {
+      searchOutput.textContent = error.message;
+    } finally {
+      searchButton.disabled = false;
+      searchButton.textContent = 'Search Doma';
+    }
+  };
+
+  domaSearchForm.addEventListener('submit', event => {
+    event.preventDefault();
+    runSearch(0);
+  });
+}
+
+
+const domaWalletForm = document.querySelector('#doma-wallet-form');
+if (domaWalletForm) {
+  const walletInput = document.querySelector('#doma-wallet-input');
+  const walletButton = document.querySelector('#doma-wallet-button');
+  const walletOutput = document.querySelector('#doma-wallet-result');
+
+  const walletActivityLabel = value =>
+    String(value || 'Activity').replace(/Activity$/, '').replace(/([A-Z])/g, ' $1').trim();
+
+  const renderWalletActivity = activities => {
+    if (!activities.length) return '<p class="muted">No detailed indexed activity records were returned for this wallet.</p>';
+    return activities.slice(0, 10).map((activity, index) => {
+      const entries = Object.entries(activity || {}).filter(([key, value]) =>
+        key !== '__typename' && value !== null && value !== undefined &&
+        ['string', 'number', 'boolean'].includes(typeof value)
+      );
+      const txEntry = entries.find(([key, value]) =>
+        /tx(hash)?|transaction(hash)?/i.test(key) && /^0x[a-fA-F0-9]{64}$/.test(String(value))
+      );
+      const rows = entries.filter(([key]) => !/tx(hash)?|transaction(hash)?/i.test(key)).slice(0, 8)
+        .map(([key, value]) => '<div><dt>' + esc(walletActivityLabel(key)) + '</dt><dd>' + esc(value) + '</dd></div>').join('');
+      const tx = txEntry
+        ? '<p class="activity-tx"><span class="detail-label">Transaction</span><a href="https://explorer.doma.xyz/tx/' +
+          encodeURIComponent(txEntry[1]) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(String(txEntry[1]).slice(0, 12) + '…' + String(txEntry[1]).slice(-8)) + ' ↗</a></p>'
+        : '';
+      return '<article class="activity-entry"><div class="activity-heading"><span class="activity-index">RECORD ' +
+        (index + 1) + '</span><h4>' + esc(walletActivityLabel(activity.__typename || activity.type || activity.category)) +
+        '</h4></div><dl>' + rows + '</dl>' + tx + '</article>';
+    }).join('');
+  };
+
+  domaWalletForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const address = walletInput.value.trim();
+    walletButton.disabled = true;
+    walletButton.textContent = 'Checking…';
+    walletOutput.textContent = 'Checking Doma wallet activity and indexed records…';
+    try {
+      const encoded = encodeURIComponent(address);
+      const [coverageResponse, activityResponse] = await Promise.all([
+        fetch('/api/doma-wallet?address=' + encoded),
+        fetch('/api/doma-wallet-activity?address=' + encoded + '&take=10&skip=0')
+      ]);
+      const payload = await coverageResponse.json();
+      if (!coverageResponse.ok || !payload.ok) throw new Error(payload.error || 'Wallet lookup failed.');
+      const activityPayload = await activityResponse.json().catch(() => null);
+      const detailedActivities = activityResponse.ok && activityPayload?.ok
+        ? activityPayload.activities || [] : [];
+      const count = Number(payload.indexedActivityCount || 0);
+      const breakdown = payload.activityBreakdown || {};
+      const metric = (label, value) =>
+        '<div><span class="detail-label">' + label + '</span><strong>' +
+        (Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : 'Not available') +
+        '</strong></div>';
+      const activityNote = activityResponse.ok && activityPayload?.ok
+        ? '<p class="muted">Detailed records: ' + esc(activityPayload.pagination?.totalCount ?? detailedActivities.length) +
+          ' · Source: ' + esc(activityPayload.source) + '</p>' +
+          renderWalletActivity(detailedActivities)
+        : '<p class="muted">Detailed activity records are temporarily unavailable. Coverage counts above are still returned separately. ' +
+          esc(activityPayload?.error || 'No detail response received.') + '</p>';
+      walletOutput.innerHTML =
+        '<article class="research-note" style="margin-top:18px">' +
+          '<p class="eyebrow">DOMA WALLET ACTIVITY · COVERAGE CHECK</p>' +
+          '<div class="domain-card-heading"><div><h3>Rank not assigned yet</h3><p class="muted">Indexed activity coverage is shown before any wallet score is assigned.</p></div><span class="badge">UNRANKED</span></div>' +
+          '<div class="domain-detail-grid">' +
+            metric('All indexed activities', count) +
+            metric('DeFi · swaps & liquidity', breakdown.defi) +
+            metric('Marketplace · listings, offers & purchases', breakdown.marketplace) +
+            metric('Currency transfers', breakdown.transfers) +
+            metric('Leaderboard point records · separate feed', payload.leaderboardEventCount) +
+            '<div><span class="detail-label">Trading volume</span><strong>Not verified</strong></div>' +
+          '</div>' +
+          '<p class="muted">Category counts are subsets of the all-activity feed; do not add them to the total. Leaderboard records are a separate points feed and may overlap. These indexed records are not guaranteed to equal every raw blockchain transaction or campaign counter.</p>' +
+          '<p class="muted">Wallet: <code>' + esc(payload.wallet) + '</code></p>' +
+          '<p class="muted">Coverage source: ' + esc(payload.source) + ' · Checked ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
+          '<p class="muted"><strong>Volume methodology:</strong> ' + esc(payload.methodology.volume) + '</p>' +
+          '<section class="report-section"><h4>Recent indexed wallet activity</h4>' + activityNote + '</section>' +
+        '</article>';
+    } catch (error) {
+      walletOutput.textContent = error.message;
+    } finally {
+      walletButton.disabled = false;
+      walletButton.textContent = 'Check wallet';
+    }
+  });
+}

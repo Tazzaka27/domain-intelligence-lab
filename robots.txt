@@ -1,1 +1,4 @@
-User-agent: *\nAllow: /\n\nSitemap: https://YOUR-SITE.example/sitemap.xml\n
+User-agent: *
+Allow: /
+
+Sitemap: https://www.domainscopelab.xyz/sitemap.xml
