@@ -244,32 +244,69 @@ if (domaSearchForm) {
         const domain = button.getAttribute('data-load-activity');
         const panelId = 'activity-' + domain.replace(/[^a-zA-Z0-9_-]/g, '-');
         const panel = document.getElementById(panelId);
-        button.disabled = true;
-        button.textContent = 'Loading activity…';
-        panel.textContent = 'Checking indexed activity records from Doma…';
-        try {
-          const response = await fetch('/api/doma-activities?name=' + encodeURIComponent(domain));
-          const payload = await response.json();
-          if (!response.ok || !payload.ok) throw new Error(payload.error || 'Activity lookup failed.');
-          if (!payload.activities || payload.activities.length === 0) {
-            panel.innerHTML = '<p class="muted">' + esc(payload.notice || 'No indexed activities were returned for this domain.') + '</p>';
-          } else {
-            const rows = payload.activities.map((activity, index) => {
+        const activityPageSize = 10;
+
+        const loadActivityPage = async skip => {
+          button.disabled = true;
+          button.textContent = 'Loading activity…';
+          panel.textContent = 'Checking indexed activity records from Doma…';
+          try {
+            const params = new URLSearchParams({
+              name: domain,
+              take: String(activityPageSize),
+              skip: String(skip)
+            });
+            const response = await fetch('/api/doma-activities?' + params.toString());
+            const payload = await response.json();
+            if (!response.ok || !payload.ok) {
+              throw new Error(payload.error || 'Activity lookup failed.');
+            }
+
+            const activities = payload.activities || [];
+            const pagination = payload.pagination || {};
+            if (!activities.length) {
+              panel.innerHTML = '<p class="muted">No indexed activities were returned for this domain.</p>';
+              return;
+            }
+
+            const rows = activities.map((activity, index) => {
               const entries = Object.entries(activity).filter(([, value]) => value !== null && value !== '');
-              return '<article class="activity-entry"><span class="activity-index">ACTIVITY ' + (index + 1) + '</span><dl>' +
-                entries.map(([key, value]) => '<div><dt>' + esc(key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase())) +
-                  '</dt><dd>' + esc(typeof value === 'object' ? JSON.stringify(value) : value) + '</dd></div>').join('') +
-                '</dl></article>';
+              return '<article class="activity-entry"><span class="activity-index">ACTIVITY ' +
+                (skip + index + 1) + '</span><dl>' +
+                entries.map(([key, value]) => '<div><dt>' +
+                  esc(key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase())) +
+                  '</dt><dd>' + esc(typeof value === 'object' ? JSON.stringify(value) : value) +
+                  '</dd></div>').join('') + '</dl></article>';
             }).join('');
-            panel.innerHTML = '<p class="muted">Source: ' + esc(payload.source) + ' · Checked ' + formatDate(payload.checkedAt) +
-              ' · ' + esc(payload.activities.length) + ' indexed activities</p>' + rows;
+
+            const pageLabel = 'Page ' + esc(pagination.currentPage ?? (Math.floor(skip / activityPageSize) + 1)) +
+              ' of ' + esc(pagination.totalPages ?? '—') + ' · ' +
+              esc(pagination.totalCount ?? activities.length) + ' total activities';
+
+            panel.innerHTML = '<p class="muted">Source: ' + esc(payload.source) +
+              ' · Checked ' + formatDate(payload.checkedAt) + '</p>' +
+              rows +
+              '<div class="pagination-row"><span class="muted">' + pageLabel + '</span>' +
+              '<div><button class="button secondary" type="button" data-activity-prev ' +
+              ((pagination.hasPreviousPage ?? skip > 0) ? '' : 'disabled') + '>Previous</button> ' +
+              '<button class="button secondary" type="button" data-activity-next ' +
+              (pagination.hasNextPage ? '' : 'disabled') + '>Next</button></div></div>';
+
+            const previous = panel.querySelector('[data-activity-prev]');
+            const next = panel.querySelector('[data-activity-next]');
+            if (previous) previous.addEventListener('click', () =>
+              loadActivityPage(Math.max(0, skip - activityPageSize)));
+            if (next) next.addEventListener('click', () =>
+              loadActivityPage(skip + activityPageSize));
+          } catch (error) {
+            panel.textContent = error.message;
+          } finally {
+            button.disabled = false;
+            button.textContent = 'Refresh activity history';
           }
-        } catch (error) {
-          panel.textContent = error.message;
-        } finally {
-          button.disabled = false;
-          button.textContent = 'Refresh activity history';
-        }
+        };
+
+        await loadActivityPage(0);
       });
     });
 
