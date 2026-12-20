@@ -670,6 +670,10 @@ const volumeMarkup = volume?.scope === 'all_indexed_activities'
           '<p class="wallet-disclaimer">Wallet level and leaderboard position are based on Doma Subgraph data. Indexed activity counts and swap activity volume are shown separately and are not used as a substitute for Doma points.</p>' +
         '</article>';
 
+      // The main wallet profile is ready; let the user continue while volume is calculated.
+      walletButton.disabled = false;
+      walletButton.textContent = 'Check wallet';
+
       // Fetch the full-history volume summary after the fast wallet view is already visible.
       const volumePanel = walletOutput.querySelector('#wallet-volume-summary');
       if (volumePanel) {
@@ -682,6 +686,7 @@ const volumeMarkup = volume?.scope === 'all_indexed_activities'
           }));
           const summaryPayload = await summaryResponse.json().catch(() => null);
           const summary = summaryPayload?.volumeSummary;
+          if (walletInput.value.trim() !== address) return;
           if (!summaryResponse.ok || !summaryPayload?.ok || summary?.scope !== 'all_indexed_activities') {
             throw new Error(summaryPayload?.error || 'Full activity summary is unavailable.');
           }
