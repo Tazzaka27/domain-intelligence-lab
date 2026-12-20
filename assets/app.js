@@ -581,28 +581,69 @@ if (domaWalletForm) {
         value !== null && value !== undefined && Number.isFinite(Number(value))
           ? Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 })
           : '—';
-      const rankClass = rank?.level ? 'rank-' + String(rank.level).toLowerCase() : 'rank-none';
-      const rankProgress = Math.max(0, Math.min(100, Number(rank?.progressPercent) || 0));
-      const rankMarkup = rank && rank.level
-        ? '<div class="wallet-rank-hero ' + rankClass + '">' +
+      const officialLevels = payload.officialLevels || [];
+      const levelThreshold = level => {
+        const item = officialLevels.find(entry => entry.level === level);
+        return item ? Number(item.threshold) : null;
+      };
+      const domainScopeRanks = [
+        { name: 'Rookie', minLevel: 'TENANT', nextLevel: 'LANDLORD', className: 'rookie' },
+        { name: 'Scout', minLevel: 'LANDLORD', nextLevel: 'DEVELOPER', className: 'scout' },
+        { name: 'Navigator', minLevel: 'DEVELOPER', nextLevel: 'MOGUL', className: 'navigator' },
+        { name: 'Pioneer', minLevel: 'MOGUL', nextLevel: 'TYCOON', className: 'pioneer' },
+        { name: 'Legend', minLevel: 'TYCOON', nextLevel: null, className: 'legend' }
+      ];
+      const pointTotal = Number(rank?.points);
+      const currentDomainRank = Number.isFinite(pointTotal)
+        ? [...domainScopeRanks].reverse().find(item => {
+            const threshold = levelThreshold(item.minLevel);
+            return threshold !== null && pointTotal >= threshold;
+          }) || domainScopeRanks[0]
+        : null;
+      const currentRankIndex = currentDomainRank
+        ? domainScopeRanks.findIndex(item => item.name === currentDomainRank.name)
+        : -1;
+      const nextDomainRank = currentRankIndex >= 0
+        ? domainScopeRanks[currentRankIndex + 1] || null
+        : null;
+      const currentRankThreshold = currentDomainRank
+        ? levelThreshold(currentDomainRank.minLevel)
+        : null;
+      const nextRankThreshold = nextDomainRank
+        ? levelThreshold(nextDomainRank.minLevel)
+        : null;
+      const rankProgress = nextRankThreshold !== null && currentRankThreshold !== null &&
+        nextRankThreshold > currentRankThreshold
+        ? Math.max(0, Math.min(100,
+            ((pointTotal - currentRankThreshold) /
+            (nextRankThreshold - currentRankThreshold)) * 100))
+        : (currentDomainRank?.name === 'Legend' ? 100 : 0);
+      const pointsToNextDomainRank = nextRankThreshold !== null && Number.isFinite(pointTotal)
+        ? Math.max(0, nextRankThreshold - pointTotal)
+        : null;
+      const rankMarkup = rank && currentDomainRank
+        ? '<div class="wallet-rank-hero rank-' + currentDomainRank.className + '">' +
             '<div class="rank-orbit" aria-hidden="true"></div>' +
-            '<div class="rank-copy"><span class="rank-kicker">DOMA MAINNET LEVEL</span>' +
-            '<h3>' + esc(rank.levelLabel || rank.level) + '</h3>' +
-            '<p>' + formatDomaPoints(rank.points) + ' Doma points</p>' +
-            '<span class="rank-description">Leaderboard position: ' +
+            '<div class="rank-copy"><span class="rank-kicker">DOMAINSCOPE WALLET CLASS</span>' +
+            '<h3>' + currentDomainRank.name + '</h3>' +
+            '<p>' + formatDomaPoints(rank.points) + ' points</p>' +
+            '<span class="rank-description">Doma level: ' + esc(rank.levelLabel || rank.level) +
+            ' · Leaderboard: ' +
             (rank.rank != null ? '#' + esc(Number(rank.rank).toLocaleString()) : 'Not available') +
             (rank.totalEntries != null ? ' of ' + esc(Number(rank.totalEntries).toLocaleString()) + ' wallets' : '') +
             '</span></div><span class="rank-seal">✦</span></div>' +
             '<div class="wallet-rank-progress">' +
               '<div class="wallet-rank-progress-label"><span>Progress to ' +
-              esc(rank.nextLevelLabel || rank.nextLevel || 'next level') +
+              esc(nextDomainRank ? nextDomainRank.name : 'maximum rank') +
               '</span><strong>' + rankProgress.toFixed(1) + '%</strong></div>' +
               '<div class="wallet-rank-progress-track" style="height:8px;background:rgba(121,184,255,.16);border-radius:999px;overflow:hidden;margin-top:8px"><span style="display:block;width:' + rankProgress +
               '%;height:100%;background:var(--accent);border-radius:999px"></span></div>' +
-              '<p class="muted">' + formatDomaPoints(rank.pointsToNextLevel) +
-              ' points remaining · Next threshold: ' + formatDomaPoints(rank.nextThreshold) + '</p>' +
-            '</div>'
-        : '<div class="wallet-rank-hero rank-none"><div class="rank-copy"><span class="rank-kicker">DOMA MAINNET LEVEL</span><h3>Level unavailable</h3><p>Doma leaderboard data was not returned for this wallet.</p></div></div>';
+              '<p class="muted">' +
+              (nextDomainRank
+                ? formatDomaPoints(pointsToNextDomainRank) + ' points remaining · Next threshold: ' + formatDomaPoints(nextRankThreshold)
+                : 'Top DomainScope rank · Doma continues to provide higher-level milestones.') +
+              '</p></div>'
+        : '<div class="wallet-rank-hero rank-none"><div class="rank-copy"><span class="rank-kicker">DOMAINSCOPE WALLET CLASS</span><h3>Rank unavailable</h3><p>Doma points and official level thresholds were not returned for this wallet.</p></div></div>';
       const safeMetric = (label, value, note, icon) =>
         '<article class="wallet-stat-card"><span class="wallet-stat-icon">' + icon + '</span><span class="detail-label">' + label + '</span><strong>' +
         (value !== null && value !== undefined && Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : '—') +
@@ -654,17 +695,20 @@ const volumeMarkup = volume?.scope === 'all_indexed_activities'
           '<section class="wallet-breakdown"><div class="wallet-section-heading"><div><span class="eyebrow">ACTIVITY MIX</span><h4>Where activity happens</h4></div><span class="muted">' + total.toLocaleString() + ' total indexed</span></div>' +
             ['defi','marketplace','transfers'].map(key => '<div class="wallet-bar-row"><div><span>' + ({defi:'DeFi',marketplace:'Marketplace',transfers:'Transfers'}[key]) + '</span><strong>' + (breakdown[key] == null ? '—' : Number(breakdown[key]).toLocaleString()) + '</strong></div><div class="wallet-bar-track"><i class="wallet-bar-' + key + '" style="width:' + categoryShare(breakdown[key]) + '%"></i></div></div>').join('') +
             '<p class="muted">Category counts can overlap and are not added to the total activity count.</p></section>' +
-          '<section class="wallet-rank-guide"><div class="wallet-section-heading"><div><span class="eyebrow">DOMA LEVEL SYSTEM</span><h4>Leaderboard levels</h4></div><span class="muted">Doma Subgraph</span></div><div class="rank-guide-grid">' +
-            (payload.officialLevels || []).map((item, i) => {
-              const isCurrent = rank && item.level === rank.level;
-              return '<div class="rank-guide-item rank-guide-' + esc(String(item.level || '').toLowerCase()) +
-                (isCurrent ? ' rank-guide-current' : '') + '"><span>' + String(i + 1).padStart(2, '0') +
-                '</span><strong>' + esc(item.label || item.level) + '</strong><small>' +
-                formatDomaPoints(item.threshold) + ' points · Bonus: ' +
-                (item.bonusPoints != null ? formatDomaPoints(item.bonusPoints) : '—') +
-                (isCurrent ? ' · Current level' : '') + '</small></div>';
+          '<section class="wallet-rank-guide"><div class="wallet-section-heading"><div><span class="eyebrow">RANK SYSTEM</span><h4>DomainScope classes</h4></div><span class="muted">Doma-calibrated points</span></div><div class="rank-guide-grid">' +
+            domainScopeRanks.map((item, i) => {
+              const min = levelThreshold(item.minLevel);
+              const max = item.nextLevel ? levelThreshold(item.nextLevel) : null;
+              const current = currentDomainRank && currentDomainRank.name === item.name;
+              const range = max === null
+                ? formatDomaPoints(min) + '+ points'
+                : formatDomaPoints(min) + '–' + formatDomaPoints(max - 1) + ' points';
+              return '<div class="rank-guide-item rank-guide-' + item.className +
+                (current ? ' rank-guide-current' : '') + '"><span>' + String(i + 1).padStart(2, '0') +
+                '</span><strong>' + item.name + '</strong><small>' + range +
+                (current ? ' · Current rank' : '') + '</small></div>';
             }).join('') +
-          '</div><p class="muted">Levels and point thresholds are supplied by the Doma Subgraph. Wallet level and leaderboard position are separate from indexed activity counts shown above.</p></section>' +
+          '</div><p class="muted">DomainScope rank names are our own. Point thresholds are calibrated from Doma Mainnet wallet-level milestones and retrieved from the Doma Subgraph. Doma level and leaderboard position remain available as source data.</p></section>' +
           '<div class="wallet-provenance"><span>WALLET</span><code>' + esc(payload.wallet) + '</code><span>SOURCE</span><strong>' + esc(payload.source) + '</strong><span>CHECKED</span><strong>' + esc(new Date(payload.checkedAt).toLocaleString()) + '</strong></div>' +
           '<section class="wallet-recent"><div class="wallet-section-heading"><div><span class="eyebrow">ON-CHAIN FOOTPRINT</span><h4>Recent indexed activity</h4></div></div>' + activityNote + '</section>' +
           '<p class="wallet-disclaimer">Wallet level and leaderboard position are based on Doma Subgraph data. Indexed activity counts and swap activity volume are shown separately and are not used as a substitute for Doma points.</p>' +
