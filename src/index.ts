@@ -7,15 +7,34 @@ interface Env {
 
 const site = {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
+    const requestUrl = new URL(request.url);
 
-    // Keep the existing Vercel API functions as the origin during the first migration stage.
-    if (url.pathname.startsWith("/api/")) {
+    // Keep existing Vercel API functions as the origin during the first migration stage.
+    if (requestUrl.pathname.startsWith("/api/")) {
       const origin = new URL(env.ORIGIN_URL);
-      url.protocol = origin.protocol;
-      url.hostname = origin.hostname;
-      url.port = origin.port;
-      return fetch(new Request(url.toString(), request));
+      const upstreamUrl = new URL(requestUrl.pathname + requestUrl.search, origin);
+
+      const upstreamRequest = new Request(upstreamUrl.toString(), request);
+      const upstreamResponse = await fetch(upstreamRequest, { redirect: "manual" });
+
+      // Keep same-origin Vercel redirects on the current Worker hostname.
+      const headers = new Headers(upstreamResponse.headers);
+      const location = headers.get("Location");
+
+      if (location) {
+        const redirectUrl = new URL(location, origin);
+        if (redirectUrl.origin === origin.origin) {
+          redirectUrl.protocol = requestUrl.protocol;
+          redirectUrl.host = requestUrl.host;
+          headers.set("Location", redirectUrl.toString());
+        }
+      }
+
+      return new Response(upstreamResponse.body, {
+        status: upstreamResponse.status,
+        statusText: upstreamResponse.statusText,
+        headers,
+      });
     }
 
     return env.ASSETS.fetch(request);
