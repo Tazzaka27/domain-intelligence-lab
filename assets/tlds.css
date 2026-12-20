@@ -49,3 +49,26 @@
 .tld-separator{color:var(--muted)}
 @media(max-width:900px){.tld-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.tld-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.tld-main{padding:38px 18px}.tld-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tld-workspace,.tld-detail-section,.tld-compare-section{padding:17px}.tld-controls,.tld-results,.tld-detail{grid-template-columns:1fr}.tld-section-heading{align-items:flex-start}.tld-source-status{font-size:8px}.tld-card-manager{min-height:0}.tld-pagination{gap:10px}}
+
+/* Clear, guided search and side-by-side comparison workspace */
+.tld-search-panel{padding:22px;border:1px solid var(--line);border-radius:14px;background:rgba(7,17,27,.48)}
+.tld-search-hint{display:block;margin-top:7px;color:var(--muted);font-size:10px}
+.tld-directory-layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,.85fr);gap:18px;align-items:start;margin-top:22px}
+.tld-results-panel{min-width:0}
+.tld-results-meta{margin:0 0 14px;min-height:42px}
+.tld-results-meta .eyebrow{margin:0 0 5px}
+.tld-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tld-compare-section{margin:0;padding:20px;min-width:0}
+.tld-compare-sticky{position:sticky;top:18px}
+.tld-compare-section .tld-section-heading{align-items:flex-start;gap:8px;margin-bottom:12px}
+.tld-compare-section .tld-section-heading h2{font-size:22px}
+.tld-compare-help{font-size:11px;line-height:1.6}
+.tld-compare-empty{padding:18px 14px;line-height:1.6}
+.tld-compare-table-wrap{max-width:100%}
+.tld-compare-table{min-width:0;font-size:10px}
+.tld-compare-table th,.tld-compare-table td{padding:10px 7px;overflow-wrap:anywhere}
+.tld-compare-table th{font-size:14px}
+.tld-compare-table td:first-child{font-size:8px}
+.tld-compare-section .tld-text-button{margin-top:10px}
+@media(max-width:900px){.tld-directory-layout{grid-template-columns:1fr}.tld-compare-sticky{position:static}.tld-compare-section{margin-top:4px}.tld-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tld-search-panel{padding:15px}.tld-directory-layout{gap:14px}.tld-results{grid-template-columns:1fr}.tld-compare-section{padding:16px}.tld-compare-table{min-width:420px}}

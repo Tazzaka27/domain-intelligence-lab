@@ -43,60 +43,68 @@
       <div><p class="eyebrow">REGISTRY DIRECTORY</p><h2>Find an extension</h2></div>
       <span class="tld-source-status" id="tld-source-status">CONNECTING TO IANA…</span>
     </div>
-    <div class="tld-controls">
-      <label class="tld-search-label" for="tld-search">Search TLD or registry manager
-        <input id="tld-search" type="search" placeholder="Try .xyz, .id, .com or a registry name" autocomplete="off">
-      </label>
-      <label for="tld-type">Type
-        <select id="tld-type">
-          <option value="all">All types</option>
-          <option value="generic">Generic</option>
-          <option value="country-code">Country code</option>
-          <option value="special-use">Special use</option>
-          <option value="test">Test</option>
-        </select>
-      </label>
-      <label for="tld-status">Status
-        <select id="tld-status">
-          <option value="active">Active only</option>
-          <option value="all">All statuses</option>
-          <option value="retired">Retired</option>
-          <option value="reserved">Reserved</option>
-          <option value="eligible">Eligible</option>
-        </select>
-      </label>
-      <label for="tld-sort">Sort
-        <select id="tld-sort">
-          <option value="name">Name A–Z</option>
-          <option value="name-desc">Name Z–A</option>
-          <option value="manager">Registry manager</option>
-        </select>
-      </label>
+    <div class="tld-search-panel">
+      <div class="tld-controls">
+        <label class="tld-search-label" for="tld-search">Search extension or registry manager
+          <input id="tld-search" type="search" placeholder="Type .com, .id, .xyz or registry name…" autocomplete="off">
+          <span class="tld-search-hint">Results update automatically as you type.</span>
+        </label>
+        <label for="tld-type">TLD type
+          <select id="tld-type">
+            <option value="all">All types</option>
+            <option value="generic">Generic</option>
+            <option value="country-code">Country code</option>
+            <option value="special-use">Special use</option>
+            <option value="test">Test</option>
+          </select>
+        </label>
+        <label for="tld-status">Registry status
+          <select id="tld-status">
+            <option value="active">Active only</option>
+            <option value="all">All statuses</option>
+            <option value="retired">Retired</option>
+            <option value="reserved">Reserved</option>
+            <option value="eligible">Eligible</option>
+          </select>
+        </label>
+        <label for="tld-sort">Sort results
+          <select id="tld-sort">
+            <option value="name">Name A–Z</option>
+            <option value="name-desc">Name Z–A</option>
+            <option value="manager">Registry manager</option>
+          </select>
+        </label>
+      </div>
     </div>
-    <div class="tld-results-meta">
-      <span id="tld-result-count" aria-live="polite">Loading registry records…</span>
-      <button class="tld-text-button" id="tld-clear" type="button">Clear filters</button>
-    </div>
-    <div id="tld-results" class="tld-results" aria-live="polite">
-      <div class="tld-loading"><span class="tld-spinner"></span><span>Loading official IANA registry data…</span></div>
-    </div>
-    <div class="tld-pagination">
-      <button class="button secondary" id="tld-prev" type="button" disabled>Previous</button>
-      <span id="tld-page-label">Page —</span>
-      <button class="button secondary" id="tld-next" type="button" disabled>Next</button>
+    <div class="tld-directory-layout">
+      <section class="tld-results-panel" aria-label="TLD search results">
+        <div class="tld-results-meta">
+          <div><p class="eyebrow">MATCHING RECORDS</p><span id="tld-result-count" aria-live="polite">Loading registry records…</span></div>
+          <button class="tld-text-button" id="tld-clear" type="button">Reset filters</button>
+        </div>
+        <div id="tld-results" class="tld-results" aria-live="polite">
+          <div class="tld-loading"><span class="tld-spinner"></span><span>Loading official IANA registry data…</span></div>
+        </div>
+        <div class="tld-pagination">
+          <button class="button secondary" id="tld-prev" type="button" disabled>Previous</button>
+          <span id="tld-page-label">Page —</span>
+          <button class="button secondary" id="tld-next" type="button" disabled>Next</button>
+        </div>
+      </section>
+      <aside class="tld-compare-section" id="tld-compare-section">
+        <div class="tld-compare-sticky">
+          <div class="tld-section-heading"><div><p class="eyebrow">SIDE-BY-SIDE</p><h2>Compare</h2></div><span class="tld-compare-count" id="tld-compare-count">0 / 3</span></div>
+          <p class="muted tld-compare-help">Pilih “Add to compare” pada hasil di sebelah kiri. Maksimal tiga ekstensi.</p>
+          <div id="tld-compare" class="tld-compare-empty">Belum ada TLD dipilih. Perbandingan akan muncul di sini.</div>
+          <button class="tld-text-button" id="tld-clear-compare" type="button" hidden>Clear comparison</button>
+        </div>
+      </aside>
     </div>
   </section>
 
   <section class="tld-detail-section" id="tld-detail-section" hidden>
     <div class="tld-section-heading"><div><p class="eyebrow">REGISTRY RECORD</p><h2 id="tld-detail-title">TLD details</h2></div><button class="tld-text-button" id="tld-close-detail" type="button">Close ×</button></div>
     <div id="tld-detail" class="tld-detail"></div>
-  </section>
-
-  <section class="tld-compare-section" id="tld-compare-section">
-    <div class="tld-section-heading"><div><p class="eyebrow">SIDE-BY-SIDE</p><h2>Compare extensions</h2></div><span class="tld-compare-count" id="tld-compare-count">0 / 3 selected</span></div>
-    <p class="muted">Select up to three TLDs from the directory to compare their official registry records.</p>
-    <div id="tld-compare" class="tld-compare-empty">Choose “Add to compare” on any TLD record.</div>
-    <button class="tld-text-button" id="tld-clear-compare" type="button" hidden>Clear comparison</button>
   </section>
 
   <aside class="tld-methodology">

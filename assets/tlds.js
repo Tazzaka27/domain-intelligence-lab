@@ -16,8 +16,11 @@
     const type = $('#tld-type').value;
     const status = $('#tld-status').value;
     const sort = $('#tld-sort').value;
+    const exactTld = term ? state.all.find(item => item.name.toLowerCase() === term) : null;
     state.filtered = state.all.filter(item =>
-      (!term || item.name.toLowerCase().includes(term) || (item.manager || '').toLowerCase().includes(term)) &&
+      (!term || (exactTld
+        ? item.name.toLowerCase() === term
+        : item.name.toLowerCase().includes(term) || (item.manager || '').toLowerCase().includes(term))) &&
       (type === 'all' || item.type === type) &&
       (status === 'all' || item.status === status)
     );
