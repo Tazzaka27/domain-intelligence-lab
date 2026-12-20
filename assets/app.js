@@ -546,6 +546,11 @@ if (domaWalletForm) {
       .rank-legend .rank-medallion{background:conic-gradient(from 0deg,#ffe9a8,#fff,#ffce72,#ff8c42,#e6b8ff,#fff,#ffe9a8);box-shadow:0 0 34px rgba(255,205,120,.7),0 0 80px rgba(220,150,255,.38),0 0 120px rgba(255,190,104,.2)}
       .rank-legend .rank-medallion-core{text-shadow:0 0 10px #fff,0 0 28px #ffd77e,0 0 50px #e6a5ff}
       .rank-pioneer .rank-copy h3,.rank-legend .rank-copy h3{background:linear-gradient(90deg,var(--rank-light),#fff,var(--rank-light));background-clip:text;-webkit-background-clip:text;color:transparent}
+      .rank-doma-mark-wrap{position:relative;z-index:2;display:grid;place-items:center;flex:0 0 116px;width:116px;height:116px}
+      .rank-doma-mark{position:relative;width:108px;height:108px;background:linear-gradient(145deg,#fff 0%,var(--rank-light) 38%,var(--rank-edge) 78%,var(--rank-light) 100%);-webkit-mask:url('/assets/doma-symbol.svg') center/contain no-repeat;mask:url('/assets/doma-symbol.svg') center/contain no-repeat;filter:drop-shadow(0 0 7px var(--rank-light)) drop-shadow(0 0 18px var(--rank-glow));animation:domaMarkGlow 3.8s ease-in-out infinite}
+      .rank-doma-mark-wrap:before{content:"";position:absolute;inset:10px;border-radius:50%;background:radial-gradient(circle,var(--rank-glow),transparent 68%);filter:blur(9px);animation:domaHalo 4.5s ease-in-out infinite}
+      .rank-doma-mark-wrap:after{content:"";position:absolute;inset:1px;border:1px solid color-mix(in srgb,var(--rank-light) 38%,transparent);border-radius:50%;opacity:.42;animation:rankOrbit 24s linear infinite}
+      .rank-legend .rank-doma-mark{background:linear-gradient(135deg,#fff8df,#ffe0a7 28%,#fff 48%,#d8b4ff 68%,#ffe0a7 90%);filter:drop-shadow(0 0 10px #ffe0a7) drop-shadow(0 0 25px rgba(255,190,104,.55)) drop-shadow(0 0 38px rgba(220,150,255,.3))}
       .rank-guide-item{position:relative;overflow:hidden;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
       .rank-guide-item:hover{transform:translateY(-5px);border-color:var(--rank-light);box-shadow:0 10px 26px var(--rank-glow)}
       .rank-guide-badge{display:grid;place-items:center;width:36px;height:36px;margin:8px 0 5px;border:1px solid var(--rank-edge);border-radius:50%;font-style:normal;font-size:20px;color:var(--rank-light);background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.2),var(--rank-bg));box-shadow:0 0 14px var(--rank-glow),inset 0 0 9px rgba(255,255,255,.1)}
@@ -557,7 +562,8 @@ if (domaWalletForm) {
       @keyframes rankCardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
       @keyframes corePulse{0%,100%{filter:drop-shadow(0 3px 7px rgba(0,0,0,.5)) brightness(1)}50%{filter:drop-shadow(0 3px 10px var(--rank-glow)) brightness(1.3)}}
       @keyframes sparkTwinkle{0%,100%{transform:scale(.75) rotate(0);opacity:.65}50%{transform:scale(1.2) rotate(35deg);opacity:1}}
-      @media(max-width:560px){.rank-medallion{width:76px;height:76px;flex-basis:76px}.rank-medallion-core{font-size:34px}.rank-medallion-spark{font-size:18px}}
+      @media(max-width:560px){.rank-doma-mark-wrap{flex-basis:68px;width:68px;height:68px}.rank-doma-mark{width:64px;height:64px}.rank-medallion{width:76px;height:76px;flex-basis:76px}.rank-medallion-core{font-size:34px}.rank-medallion-spark{font-size:18px}}
+      @media(prefers-reduced-motion:reduce){.rank-doma-mark,.rank-doma-mark-wrap:before,.rank-doma-mark-wrap:after{animation:none!important}}
       @media(prefers-reduced-motion:reduce){.wallet-rank-hero,.wallet-rank-hero:before,.wallet-rank-hero:after,.rank-medallion,.rank-medallion:after,.rank-medallion-core,.rank-medallion-spark{animation:none!important}.rank-guide-item{transition:none}}
     `;
     document.head.appendChild(rankStyle);
@@ -660,6 +666,7 @@ if (domaWalletForm) {
       const rankMarkup = rank && currentDomainRank
         ? '<div class="wallet-rank-hero rank-' + currentDomainRank.className + '">' +
             '<div class="rank-orbit" aria-hidden="true"></div>' +
+            '<div class="rank-doma-mark-wrap" aria-hidden="true"><span class="rank-doma-mark"></span></div>' +
             '<div class="rank-copy"><span class="rank-kicker">DOMAINSCOPE WALLET CLASS</span>' +
             '<h3>' + currentDomainRank.name + '</h3>' +
             '<p>' + formatDomaPoints(rank.points) + ' points</p>' +
