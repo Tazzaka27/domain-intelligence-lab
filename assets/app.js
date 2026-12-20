@@ -573,21 +573,30 @@ if (domaWalletForm) {
       @media(prefers-reduced-motion:reduce){.rank-doma-mark-wrap,.rank-doma-mark{animation:none!important}}
       @media(prefers-reduced-motion:reduce){.wallet-rank-hero,.wallet-rank-hero:before,.wallet-rank-hero:after,.rank-medallion,.rank-medallion:after,.rank-medallion-core,.rank-medallion-spark{animation:none!important}.rank-guide-item{transition:none}}
 
-      /* Return to the original round DomainScope medal; add restrained ember motion */
+
+      /* Original circular medal + organic ember flames (no starburst spikes) */
       .wallet-rank-hero{overflow:hidden;isolation:isolate;box-shadow:inset 0 1px rgba(255,255,255,.1),0 10px 28px rgba(0,0,0,.18)!important}
-      .wallet-rank-hero:after{opacity:.28!important;filter:none!important}
-      .rank-medallion{width:116px;height:116px;flex:0 0 116px;border-radius:50%;clip-path:none;background:conic-gradient(from 0deg,var(--rank-edge),rgba(255,255,255,.72),var(--rank-light),var(--rank-edge),transparent,var(--rank-edge))!important;box-shadow:inset 0 0 10px rgba(255,255,255,.18),0 0 16px var(--rank-glow)!important;animation:medallionFloat 4.8s ease-in-out infinite}
-      .rank-medallion:before{inset:5px;border-radius:50%;clip-path:none;background:radial-gradient(circle at 50% 100%,var(--rank-edge),transparent 55%),linear-gradient(145deg,var(--rank-bg),#07111b 78%)!important;opacity:.9;animation:rankEmber 2.2s ease-in-out infinite alternate}
-      .rank-medallion:after{inset:-7px;border:1px dashed var(--rank-light);border-radius:50%;clip-path:none;background:conic-gradient(from 0deg,transparent,var(--rank-edge),transparent,var(--rank-light),transparent)!important;opacity:.28;animation:rankOrbit 14s linear infinite reverse}
-      .rank-medallion-core{color:var(--rank-light);text-shadow:0 1px 5px rgba(0,0,0,.42),0 0 12px var(--rank-glow)!important;filter:none!important;animation:corePulse 3.4s ease-in-out infinite}
+      .wallet-rank-hero:after{opacity:.2!important;filter:none!important}
+      .rank-medallion{width:116px;height:116px;flex:0 0 116px;border-radius:50%;clip-path:none;background:conic-gradient(from 0deg,var(--rank-edge),rgba(255,255,255,.55),var(--rank-light),var(--rank-edge),transparent,var(--rank-edge))!important;box-shadow:inset 0 0 10px rgba(255,255,255,.16),0 0 13px var(--rank-glow)!important;animation:medallionFloat 4.8s ease-in-out infinite}
+      .rank-medallion:before{inset:5px;border-radius:50%;clip-path:none;background:radial-gradient(circle at 50% 100%,var(--rank-edge),transparent 58%),linear-gradient(145deg,var(--rank-bg),#07111b 78%)!important;opacity:.94;animation:rankEmber 1.6s ease-in-out infinite alternate}
+      .rank-medallion:after{content:"";position:absolute;inset:-15px;border:0;border-radius:50%;clip-path:none;background:
+        radial-gradient(ellipse 13% 34% at 18% 48%,rgba(255,184,91,.78),transparent 72%),
+        radial-gradient(ellipse 12% 38% at 82% 48%,rgba(255,117,55,.72),transparent 72%),
+        radial-gradient(ellipse 17% 40% at 50% 8%,rgba(255,205,120,.62),transparent 72%),
+        radial-gradient(ellipse 14% 35% at 50% 92%,rgba(255,111,48,.65),transparent 72%);
+        filter:blur(7px);opacity:var(--flame-strength,.3);z-index:-1;animation:flameDance .9s ease-in-out infinite alternate}
+      .rank-medallion-core{color:var(--rank-light);text-shadow:0 1px 5px rgba(0,0,0,.42),0 0 8px var(--rank-glow)!important;filter:none!important;animation:corePulse 3.4s ease-in-out infinite}
       .rank-medallion-spark{display:block;text-shadow:0 1px 4px rgba(0,0,0,.5)!important;animation:sparkTwinkle 3s ease-in-out infinite}
-      .rank-rookie .rank-medallion{filter:drop-shadow(0 0 5px rgba(160,190,210,.18))}
-      .rank-scout .rank-medallion{filter:drop-shadow(0 0 8px rgba(91,214,197,.2))}
-      .rank-navigator .rank-medallion{filter:drop-shadow(0 0 12px rgba(121,184,255,.24))}
-      .rank-pioneer .rank-medallion{filter:drop-shadow(0 0 16px rgba(171,126,255,.3))}
-      .rank-legend .rank-medallion{filter:drop-shadow(0 0 22px rgba(255,184,91,.38))}
-      @keyframes rankEmber{from{filter:saturate(.85);opacity:.62}to{filter:saturate(1.2);opacity:.92}}
+      .rank-rookie .rank-medallion{--flame-strength:.12}
+      .rank-scout .rank-medallion{--flame-strength:.2}
+      .rank-navigator .rank-medallion{--flame-strength:.3}
+      .rank-pioneer .rank-medallion{--flame-strength:.42}
+      .rank-legend .rank-medallion{--flame-strength:.58}
+      @keyframes rankEmber{from{filter:saturate(.9);opacity:.68}to{filter:saturate(1.12);opacity:.96}}
+      @keyframes flameDance{0%{transform:scale(.94,.9) rotate(-3deg);opacity:calc(var(--flame-strength,.3)*.78)}50%{transform:scale(1.04,1.08) rotate(2deg);opacity:var(--flame-strength,.3)}100%{transform:scale(.98,1.12) rotate(-1deg);opacity:calc(var(--flame-strength,.3)*1.12)}}
       @media(max-width:560px){.rank-medallion{width:76px;height:76px;flex-basis:76px}}
+      @media(prefers-reduced-motion:reduce){.rank-medallion,.rank-medallion:before,.rank-medallion:after{animation:none!important}}
+
 
     `;
     document.head.appendChild(rankStyle);
@@ -830,4 +839,24 @@ const volumeMarkup = volume?.scope === 'all_indexed_activities'
       walletButton.textContent = 'Check wallet';
     }
   });
+}
+
+// Give the homepage mark a single deliberate rotation on pointer approach or click.
+if (!window.__domainScopeLogoMotionBound) {
+  window.__domainScopeLogoMotionBound = true;
+  const bindDomainScopeLogo = () => {
+    const mark = document.querySelector('.hero-visual .visual-symbol');
+    if (!mark || mark.dataset.motionBound === 'true') return;
+    mark.dataset.motionBound = 'true';
+    const spin = () => {
+      mark.classList.remove('is-spinning');
+      void mark.offsetWidth;
+      mark.classList.add('is-spinning');
+    };
+    mark.addEventListener('pointerenter', spin);
+    mark.addEventListener('click', spin);
+    mark.addEventListener('animationend', () => mark.classList.remove('is-spinning'));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindDomainScopeLogo);
+  else bindDomainScopeLogo();
 }
