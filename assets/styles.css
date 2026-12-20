@@ -988,8 +988,8 @@ filter:blur(7px) drop-shadow(0 0 12px var(--rank-glow));opacity:var(--flame-opac
 @media(prefers-reduced-motion:reduce){.wallet-intelligence-panel .rank-medallion:before,.wallet-intelligence-panel .rank-medallion:after{animation:none!important}}
 
 
-/* Homepage identity mark: gentle rotation on hover and tap, without glow */
-.hero-visual .visual-symbol{display:inline-block;transform-origin:center;transition:transform .85s cubic-bezier(.2,.8,.2,1);filter:none!important}
-.hero-visual:hover .visual-symbol,.hero-visual:focus-within .visual-symbol{transform:rotate(180deg)}
-.hero-visual:active .visual-symbol{transform:rotate(360deg)}
-@media(prefers-reduced-motion:reduce){.hero-visual .visual-symbol{transition:none}}
+/* Homepage logo interaction: one clean spin on hover or click */
+.hero-visual .visual-symbol{display:inline-block;transform-origin:50% 50%;filter:none!important}
+.hero-visual .visual-symbol.is-spinning{animation:domainscopeLogoSpin .85s cubic-bezier(.2,.75,.25,1)}
+@keyframes domainscopeLogoSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.hero-visual .visual-symbol.is-spinning{animation:none!important}}
