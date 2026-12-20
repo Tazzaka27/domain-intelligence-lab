@@ -527,6 +527,42 @@ if (domaWalletForm) {
     document.head.appendChild(style);
   }
 
+  if (!document.getElementById('domainscope-rank-effects')) {
+    const rankStyle = document.createElement('style');
+    rankStyle.id = 'domainscope-rank-effects';
+    rankStyle.textContent = `
+      .wallet-rank-hero{--badge-boost:1;animation:rankCardFloat 6s ease-in-out infinite;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 38px var(--rank-glow),0 0 0 1px color-mix(in srgb,var(--rank-edge) 32%,transparent)}
+      .wallet-rank-hero:after{content:"";position:absolute;inset:-45% auto -45% -55%;width:34%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),rgba(255,255,255,.24),rgba(255,255,255,.06),transparent);filter:blur(2px);animation:rankShine 6.5s ease-in-out infinite;pointer-events:none;z-index:0}
+      .wallet-rank-hero:before{animation:rankOrbit 18s linear infinite}
+      .rank-medallion{position:relative;z-index:2;display:grid;place-items:center;width:116px;height:116px;flex:0 0 116px;border-radius:50%;isolation:isolate;background:conic-gradient(from 0deg,var(--rank-edge),rgba(255,255,255,.92),var(--rank-light),var(--rank-edge),transparent,var(--rank-edge));box-shadow:0 0 20px var(--rank-glow),0 0 48px var(--rank-glow),inset 0 0 12px rgba(255,255,255,.35);animation:medallionFloat 4s ease-in-out infinite}
+      .rank-medallion:before{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.22),transparent 35%),linear-gradient(145deg,var(--rank-bg),#07111b 78%);border:1px solid rgba(255,255,255,.42);z-index:-1}
+      .rank-medallion:after{content:"";position:absolute;inset:12px;border:1px dashed var(--rank-light);border-radius:50%;opacity:.72;animation:rankOrbit 22s linear infinite reverse}
+      .rank-medallion-core{font:700 48px/1 'Space Grotesk',sans-serif;color:var(--rank-light);text-shadow:0 0 8px #fff,0 0 22px var(--rank-glow),0 0 42px var(--rank-edge);filter:drop-shadow(0 3px 7px rgba(0,0,0,.5));animation:corePulse 3s ease-in-out infinite}
+      .rank-medallion-orbit{position:absolute;inset:-9px;border:1px solid var(--rank-edge);border-radius:50%;box-shadow:0 0 16px var(--rank-glow),inset 0 0 12px var(--rank-glow)}
+      .rank-medallion-spark{position:absolute;right:0;top:2px;color:#fff;font-size:25px;text-shadow:0 0 8px #fff,0 0 20px var(--rank-light);animation:sparkTwinkle 2s ease-in-out infinite}
+      .rank-scout .rank-medallion{background:conic-gradient(from 0deg,#4db9aa,#e2fff9,#75e2d1,#167d83,#4db9aa)}
+      .rank-navigator .rank-medallion{background:conic-gradient(from 0deg,#579de8,#fff,#8bc4ff,#3156b2,#579de8)}
+      .rank-pioneer .rank-medallion{background:conic-gradient(from 0deg,#aa83ed,#fff0ff,#e1b8ff,#7547c6,#aa83ed);box-shadow:0 0 28px rgba(171,126,255,.55),0 0 64px rgba(171,126,255,.32)}
+      .rank-legend .rank-medallion{background:conic-gradient(from 0deg,#ffe9a8,#fff,#ffce72,#ff8c42,#e6b8ff,#fff,#ffe9a8);box-shadow:0 0 34px rgba(255,205,120,.7),0 0 80px rgba(220,150,255,.38),0 0 120px rgba(255,190,104,.2)}
+      .rank-legend .rank-medallion-core{text-shadow:0 0 10px #fff,0 0 28px #ffd77e,0 0 50px #e6a5ff}
+      .rank-pioneer .rank-copy h3,.rank-legend .rank-copy h3{background:linear-gradient(90deg,var(--rank-light),#fff,var(--rank-light));background-clip:text;-webkit-background-clip:text;color:transparent}
+      .rank-guide-item{position:relative;overflow:hidden;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+      .rank-guide-item:hover{transform:translateY(-5px);border-color:var(--rank-light);box-shadow:0 10px 26px var(--rank-glow)}
+      .rank-guide-badge{display:grid;place-items:center;width:36px;height:36px;margin:8px 0 5px;border:1px solid var(--rank-edge);border-radius:50%;font-style:normal;font-size:20px;color:var(--rank-light);background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.2),var(--rank-bg));box-shadow:0 0 14px var(--rank-glow),inset 0 0 9px rgba(255,255,255,.1)}
+      .rank-guide-current{outline:1px solid var(--rank-light);box-shadow:0 0 18px var(--rank-glow)}
+      .rank-guide-legend .rank-guide-badge{background:conic-gradient(#ffe9a8,#fff,#e6b8ff,#ffb75e,#ffe9a8);color:#432b12;text-shadow:0 1px 3px #fff}
+      @keyframes rankShine{0%,12%{left:-55%;opacity:0}22%{opacity:1}48%{left:125%;opacity:0}100%{left:125%;opacity:0}}
+      @keyframes rankOrbit{to{transform:rotate(360deg)}}
+      @keyframes medallionFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+      @keyframes rankCardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+      @keyframes corePulse{0%,100%{filter:drop-shadow(0 3px 7px rgba(0,0,0,.5)) brightness(1)}50%{filter:drop-shadow(0 3px 10px var(--rank-glow)) brightness(1.3)}}
+      @keyframes sparkTwinkle{0%,100%{transform:scale(.75) rotate(0);opacity:.65}50%{transform:scale(1.2) rotate(35deg);opacity:1}}
+      @media(max-width:560px){.rank-medallion{width:76px;height:76px;flex-basis:76px}.rank-medallion-core{font-size:34px}.rank-medallion-spark{font-size:18px}}
+      @media(prefers-reduced-motion:reduce){.wallet-rank-hero,.wallet-rank-hero:before,.wallet-rank-hero:after,.rank-medallion,.rank-medallion:after,.rank-medallion-core,.rank-medallion-spark{animation:none!important}.rank-guide-item{transition:none}}
+    `;
+    document.head.appendChild(rankStyle);
+  }
+
   const walletActivityLabel = value =>
     String(value || 'Activity').replace(/Activity$/, '').replace(/([A-Z])/g, ' $1').trim();
 
@@ -631,7 +667,9 @@ if (domaWalletForm) {
             ' · Leaderboard: ' +
             (rank.rank != null ? '#' + esc(Number(rank.rank).toLocaleString()) : 'Not available') +
             (rank.totalEntries != null ? ' of ' + esc(Number(rank.totalEntries).toLocaleString()) + ' wallets' : '') +
-            '</span></div><span class="rank-seal">✦</span></div>' +
+            '</span></div><div class="rank-medallion" aria-label="' + currentDomainRank.name + ' badge"><span class="rank-medallion-orbit"></span><span class="rank-medallion-core">' +
+            (currentDomainRank.name === 'Rookie' ? '◇' : currentDomainRank.name === 'Scout' ? '⌖' : currentDomainRank.name === 'Navigator' ? '✦' : currentDomainRank.name === 'Pioneer' ? '♜' : '♛') +
+            '</span><span class="rank-medallion-spark">✧</span></div></div>' +
             '<div class="wallet-rank-progress">' +
               '<div class="wallet-rank-progress-label"><span>Progress to ' +
               esc(nextDomainRank ? nextDomainRank.name : 'maximum rank') +
@@ -705,7 +743,9 @@ const volumeMarkup = volume?.scope === 'all_indexed_activities'
                 : formatDomaPoints(min) + '–' + formatDomaPoints(max - 1) + ' points';
               return '<div class="rank-guide-item rank-guide-' + item.className +
                 (current ? ' rank-guide-current' : '') + '"><span>' + String(i + 1).padStart(2, '0') +
-                '</span><strong>' + item.name + '</strong><small>' + range +
+                '</span><i class="rank-guide-badge" aria-hidden="true">' +
+                (item.name === 'Rookie' ? '◇' : item.name === 'Scout' ? '⌖' : item.name === 'Navigator' ? '✦' : item.name === 'Pioneer' ? '♜' : '♛') +
+                '</i><strong>' + item.name + '</strong><small>' + range +
                 (current ? ' · Current rank' : '') + '</small></div>';
             }).join('') +
           '</div><p class="muted">DomainScope rank names are our own. Point thresholds are calibrated from Doma Mainnet wallet-level milestones and retrieved from the Doma Subgraph. Doma level and leaderboard position remain available as source data.</p></section>' +
