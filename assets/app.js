@@ -874,3 +874,91 @@ if (!window.__domainScopeLogoMotionBound) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindDomainScopeLogo);
   else bindDomainScopeLogo();
 }
+
+
+// DomainScope Radio — compact, user-supplied playlist
+(() => {
+  if (window.__domainScopeMiniRadio) return;
+  window.__domainScopeMiniRadio = true;
+  const tracks = [
+    { title: 'What I Know', artist: 'Dallerium', src: '/assets/music/dallerium-what-i-know.mp3' },
+    { title: 'See You Again', artist: 'Welvish', src: '/assets/music/welvish-see-you-again.mp3' },
+    { title: 'As You Fade Away', artist: 'NEFFEX', src: '/assets/music/neffex-as-you-fade-away.mp3' },
+    { title: 'Counting Stars (Nakhu Remix)', artist: 'OneRepublic', src: '/assets/music/counting-stars-nakhu-remix.mp3' }
+  ];
+  const player = document.createElement('aside');
+  player.className = 'ds-mini-radio';
+  player.innerHTML = `
+    <button class="ds-radio-toggle-panel" type="button" aria-expanded="false" aria-label="Open DomainScope Radio">♫</button>
+    <section class="ds-radio-panel" hidden>
+      <div class="ds-radio-head"><span>DOMAINSCOPE RADIO</span><button class="ds-radio-close" type="button" aria-label="Minimize player">−</button></div>
+      <div class="ds-radio-info"><strong class="ds-radio-title">What I Know</strong><small class="ds-radio-artist">Dallerium</small></div>
+      <div class="ds-radio-actions">
+        <button type="button" class="ds-radio-prev" aria-label="Previous track">|◀</button>
+        <button type="button" class="ds-radio-play" aria-label="Play">▶</button>
+        <button type="button" class="ds-radio-next" aria-label="Next track">▶|</button>
+        <input class="ds-radio-volume" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="Volume">
+      </div>
+      <div class="ds-radio-trackline"><span class="ds-radio-current">01 / 04</span><select class="ds-radio-select" aria-label="Choose song">
+        <option value="0">What I Know — Dallerium</option>
+        <option value="1">See You Again — Welvish</option>
+        <option value="2">As You Fade Away — NEFFEX</option>
+        <option value="3">Counting Stars — OneRepublic</option>
+      </select></div>
+      <audio class="ds-radio-audio" preload="none"></audio>
+    </section>`;
+  document.body.appendChild(player);
+  const $ = s => player.querySelector(s);
+  const audio = $('.ds-radio-audio');
+  let index = 0;
+  function showTrack() {
+    $('.ds-radio-title').textContent = tracks[index].title;
+    $('.ds-radio-artist').textContent = tracks[index].artist;
+    $('.ds-radio-select').value = String(index);
+    $('.ds-radio-current').textContent = String(index + 1).padStart(2,'0') + ' / 04';
+    audio.src = tracks[index].src;
+  }
+  async function play() {
+    try {
+      if (!audio.src) showTrack();
+      await audio.play();
+      $('.ds-radio-play').textContent = 'Ⅱ';
+      $('.ds-radio-play').setAttribute('aria-label','Pause');
+    } catch (_) {
+      $('.ds-radio-title').textContent = tracks[index].title;
+      $('.ds-radio-artist').textContent = 'Audio file unavailable';
+    }
+  }
+  function pause() {
+    audio.pause();
+    $('.ds-radio-play').textContent = '▶';
+    $('.ds-radio-play').setAttribute('aria-label','Play');
+  }
+  function changeTrack(n, autoplay) {
+    index = (n + tracks.length) % tracks.length;
+    showTrack();
+    if (autoplay) play();
+    else pause();
+  }
+  $('.ds-radio-toggle-panel').addEventListener('click', () => {
+    const panel = $('.ds-radio-panel');
+    panel.hidden = !panel.hidden;
+    $('.ds-radio-toggle-panel').setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  $('.ds-radio-close').addEventListener('click', () => {
+    $('.ds-radio-panel').hidden = true;
+    $('.ds-radio-toggle-panel').setAttribute('aria-expanded','false');
+  });
+  $('.ds-radio-play').addEventListener('click', () => audio.paused ? play() : pause());
+  $('.ds-radio-prev').addEventListener('click', () => changeTrack(index - 1, true));
+  $('.ds-radio-next').addEventListener('click', () => changeTrack(index + 1, true));
+  $('.ds-radio-select').addEventListener('change', e => changeTrack(Number(e.target.value), true));
+  $('.ds-radio-volume').addEventListener('input', e => audio.volume = Number(e.target.value));
+  audio.addEventListener('ended', () => changeTrack(index + 1, true));
+  audio.addEventListener('error', () => {
+    $('.ds-radio-artist').textContent = 'Audio file not found yet';
+    pause();
+  });
+  audio.volume = 0.65;
+  showTrack();
+})();
