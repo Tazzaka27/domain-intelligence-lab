@@ -889,7 +889,7 @@ if (!window.__domainScopeLogoMotionBound) {
   const player = document.createElement('aside');
   player.className = 'ds-mini-radio';
   player.innerHTML = `
-    <button class="ds-radio-toggle-panel" type="button" aria-expanded="false" aria-label="Open DomainScope Radio">♫</button>
+    <button class="ds-radio-toggle-panel" type="button" aria-expanded="false" aria-label="Open DomainScope Radio"><span class="ds-radio-orbit" aria-hidden="true"></span></button>
     <section class="ds-radio-panel" hidden>
       <div class="ds-radio-head"><span>DOMAINSCOPE RADIO</span><button class="ds-radio-close" type="button" aria-label="Minimize player">−</button></div>
       <div class="ds-radio-info"><strong class="ds-radio-title">What I Know</strong><small class="ds-radio-artist">Dallerium</small></div>
@@ -925,8 +925,7 @@ if (!window.__domainScopeLogoMotionBound) {
       $('.ds-radio-play').textContent = 'Ⅱ';
       $('.ds-radio-play').setAttribute('aria-label','Pause');
     } catch (_) {
-      $('.ds-radio-title').textContent = tracks[index].title;
-      $('.ds-radio-artist').textContent = 'Audio file unavailable';
+      $('.ds-radio-artist').textContent = 'Track file is not hosted yet';
     }
   }
   function pause() {
