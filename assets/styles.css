@@ -916,3 +916,13 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
 .ds-radio-current{flex:0 0 auto;color:var(--muted);font:9px 'DM Mono',monospace}
 .ds-radio-select{width:100%;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:#091722;color:var(--text);font-size:10px}
 @media(max-width:520px){.ds-mini-radio{left:10px;bottom:10px}.ds-radio-panel{width:min(265px,calc(100vw - 20px))}}
+
+/* Radio collapsed state: small circular mark only */
+.ds-mini-radio .ds-radio-toggle-panel{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;background:#0d1c29!important;border:1px solid rgba(91,214,197,.55)!important;box-shadow:0 3px 12px rgba(0,0,0,.28)!important}
+.ds-mini-radio .ds-radio-orbit{display:block;width:13px;height:13px;border:2px solid #5bd6c5;border-radius:50%;position:relative}
+.ds-mini-radio .ds-radio-orbit:before{content:"";position:absolute;width:5px;height:5px;right:-3px;top:-3px;border-radius:50%;background:#79b8ff}
+.ds-mini-radio .ds-radio-panel{box-sizing:border-box!important}
+.ds-mini-radio .ds-radio-panel:not([hidden]){display:block!important}
+.ds-mini-radio .ds-radio-actions{display:flex!important}
+.ds-mini-radio .ds-radio-head,.ds-mini-radio .ds-radio-info,.ds-mini-radio .ds-radio-trackline{display:flex!important}
+.ds-mini-radio .ds-radio-info{flex-direction:column!important}
