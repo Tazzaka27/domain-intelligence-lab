@@ -51,6 +51,21 @@
       if (streakCount) streakCount.textContent = current.streak;
       if (longestCount) longestCount.textContent = current.longest;
       if (lastCheck) lastCheck.textContent = current.lastCheckIn || 'Not checked in yet';
+      const weekTrack = document.querySelector('[data-week-track]');
+      const weekLabel = document.querySelector('[data-week-label]');
+      const rewardCard = document.querySelector('[data-streak-reward]');
+      const progress = current.streak >= 7 ? 7 : current.streak;
+      if (weekLabel) weekLabel.textContent = progress + ' of 7 check-in days';
+      if (weekTrack) weekTrack.innerHTML = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day, index) =>
+        '<div class="streak-day ' + (index < progress ? 'is-done' : '') + (index === progress - 1 && progress ? ' is-latest' : '') + '"><span>' + day + '</span><b>' + (index < progress ? '✓' : (index + 1)) + '</b></div>'
+      ).join('');
+      if (rewardCard) {
+        const unlocked = current.streak >= 7;
+        rewardCard.classList.toggle('is-unlocked', unlocked);
+        rewardCard.innerHTML = unlocked
+          ? '<span class="reward-spark">✦</span><div><small>7-DAY MILESTONE</small><h3>Week One reward unlocked!</h3><p>You earned the DomainScope Week One badge. Keep your streak alive for the next milestone.</p><span class="reward-badge">✧ WEEK ONE · EARNED</span></div>'
+          : '<span class="reward-spark">✧</span><div><small>NEXT MILESTONE</small><h3>7-day consistency reward</h3><p>Complete ' + (7 - current.streak) + ' more daily check-in' + (7 - current.streak === 1 ? '' : 's') + ' to unlock your Week One badge.</p><div class="reward-progress"><i style="width:' + (current.streak / 7 * 100) + '%"></i></div></div>';
+      }
       if (logList) logList.innerHTML = current.logs.length
         ? current.logs.map(item => '<li><span>' + escapeHtml(item.label) + '</span><time>' +
             new Date(item.at).toLocaleString() + '</time></li>').join('')
@@ -71,6 +86,7 @@
       current.longest = Math.max(current.longest, current.streak);
       current.lastCheckIn = today;
       addLog('Daily check-in', current);
+      if (current.streak === 7) addLog('Unlocked Week One streak reward', current);
       render();
     });
     render();

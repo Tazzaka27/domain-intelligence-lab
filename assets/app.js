@@ -40,17 +40,18 @@ if (f) {
         };
       }));
 
+      const totalRecords = rows.reduce((sum, row) => sum + row.answers.length, 0);
+      const activeTypes = rows.filter(row => row.answers.length).length;
       o.innerHTML =
-        '<h2>Public DNS observations</h2>' +
-        '<p>Hostname: ' + esc(d) +
-        ' · Source: Google Public DNS</p>' +
-        rows.map(x =>
-          '<h3>' + x.type + '</h3>' +
-          (x.answers.length
-            ? '<pre>' + x.answers.map(esc).join('\n') + '</pre>'
-            : '<p class="muted">No answer returned.</p>')
-        ).join('') +
-        '<p class="muted">DNS data does not prove legal ownership, registration status, security, or market value.</p>';
+        '<div class="dns-result-head"><div><span class="eyebrow">LIVE PUBLIC DNS LOOKUP</span><h2>' + esc(d) + '</h2><p>Google Public DNS · ' + new Date().toLocaleString() + '</p></div><span class="dns-status-pill">' + (totalRecords ? 'RECORDS FOUND' : 'NO ANSWERS') + '</span></div>' +
+        '<div class="dns-overview-grid"><article><small>RECORDS FOUND</small><strong>' + totalRecords + '</strong></article><article><small>RECORD TYPES</small><strong>' + activeTypes + ' / 6</strong></article><article><small>DNS PROVIDER</small><strong>Google DNS</strong></article></div>' +
+        '<div class="dns-record-grid">' + rows.map(row => '<article class="dns-record-card"><div class="dns-record-title"><h3>' + row.type + '</h3><span>' + row.answers.length + ' answer' + (row.answers.length === 1 ? '' : 's') + '</span></div>' +
+        (row.answers.length ? '<ul>' + row.answers.map(answer => '<li><code>' + esc(answer) + '</code><button type="button" class="dns-copy" data-copy-dns="' + esc(answer) + '">Copy</button></li>').join('') + '</ul>' : '<p class="muted dns-empty">No answer returned for this record type.</p>') + '</article>').join('') + '</div>' +
+        '<p class="dns-disclaimer">Public DNS observations at lookup time. Missing answers do not automatically mean a domain is broken. DNS records do not prove legal ownership, registration status, or security.</p>';
+      o.querySelectorAll('[data-copy-dns]').forEach(button => button.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(button.getAttribute('data-copy-dns')); button.textContent = 'Copied'; }
+        catch (_) { button.textContent = 'Copy unavailable'; }
+      }));
 
     } catch (err) {
       o.textContent = 'DNS lookup unavailable right now. Try again later.';
