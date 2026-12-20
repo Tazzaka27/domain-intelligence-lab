@@ -68,15 +68,15 @@ export default async function handler(req, res) {
       rank: (() => {
         const total = count(data.all);
         if (total === null) return null;
-        if (total >= 100) return { tier: 'S', label: 'Very Active', description: 'Very high indexed activity across Doma.' };
-        if (total >= 25) return { tier: 'A', label: 'Active', description: 'High indexed activity across Doma.' };
-        if (total >= 5) return { tier: 'B', label: 'Moderate', description: 'Moderate indexed activity across Doma.' };
-        if (total >= 1) return { tier: 'C', label: 'Low Activity', description: 'A small amount of indexed activity.' };
-        return { tier: 'D', label: 'No Activity', description: 'No indexed activity was found for this wallet.' };
+        if (total >= 100) return { tier: 'Legend', label: 'Doma Legend', description: 'A highly active wallet with a substantial indexed footprint.' };
+        if (total >= 25) return { tier: 'Pioneer', label: 'Doma Pioneer', description: 'A wallet showing strong and consistent indexed activity.' };
+        if (total >= 5) return { tier: 'Navigator', label: 'Doma Navigator', description: 'A wallet building meaningful activity across Doma.' };
+        if (total >= 1) return { tier: 'Scout', label: 'Doma Scout', description: 'A wallet beginning to explore Doma activity.' };
+        return { tier: 'Rookie', label: 'Doma Rookie', description: 'A wallet at the beginning of its Doma journey.' };
       })(),
       methodology: {
         status: 'PILOT — INTERNAL DOMAINSCOPE ACTIVITY RANK',
-        rank: 'S: 100+; A: 25–99; B: 5–24; C: 1–4; D: 0 indexed userActivities. These are initial heuristic bands and may be recalibrated after observing a representative wallet sample.',
+        rank: 'Doma Legend: 100+; Doma Pioneer: 25–99; Doma Navigator: 5–24; Doma Scout: 1–4; Doma Rookie: 0 indexed userActivities. These are initial heuristic bands and may be recalibrated after observing a representative wallet sample.',
         volume: 'Not verified. No trading-volume value is reported until swap activity fields, token decimals, price source, and wallet attribution are validated.',
         note: 'Rank is based only on the Doma Subgraph userActivities totalCount for the wallet. It is not an official Doma rank, does not use leaderboard points, and does not measure USD volume. DEFI, MARKETPLACE and TRANSFERS are category breakdowns and may be subsets of the total; do not add them to the total. Indexed activity is not guaranteed to equal every raw blockchain transaction or campaign counter.'
       }
