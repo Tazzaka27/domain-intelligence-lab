@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "domainscope-edge-preview",
+ "name": "domain-intelligence-lab",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-20",
   "compatibility_flags": ["nodejs_compat"],
