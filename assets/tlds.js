@@ -30,7 +30,23 @@
         ? (a.manager || '').localeCompare(b.manager || '') || a.name.localeCompare(b.name)
         : a.name.localeCompare(b.name));
     state.page = 1;
+    renderStats();
     renderCards();
+  }
+
+  function renderStats() {
+    const records = state.filtered;
+    $('#tld-total').textContent = records.length.toLocaleString();
+    $('#tld-active').textContent = records.filter(item => item.status === 'active').length.toLocaleString();
+    $('#tld-generic').textContent = records.filter(item => item.type === 'generic').length.toLocaleString();
+    $('#tld-country').textContent = records.filter(item => item.type === 'country-code').length.toLocaleString();
+
+    const term = $('#tld-search').value.trim();
+    const type = $('#tld-type').selectedOptions[0]?.textContent || 'All types';
+    const status = $('#tld-status').selectedOptions[0]?.textContent || 'All statuses';
+    $('#tld-stats-caption').textContent = term || $('#tld-type').value !== 'all' || $('#tld-status').value !== 'active'
+      ? 'LIVE SUMMARY · CURRENT FILTERED RESULTS'
+      : 'LIVE SUMMARY · ALL ACTIVE ROOT-ZONE TLDs';
   }
 
   function renderCards() {
@@ -107,10 +123,6 @@
       const payload=await response.json();
       if(!response.ok||!payload.ok||!Array.isArray(payload.domains)) throw new Error(payload.error||'Could not load IANA registry data.');
       state.all=payload.domains;
-      $('#tld-total').textContent=state.all.length.toLocaleString();
-      $('#tld-active').textContent=state.all.filter(item=>item.status==='active').length.toLocaleString();
-      $('#tld-generic').textContent=state.all.filter(item=>item.type==='generic'&&item.status==='active').length.toLocaleString();
-      $('#tld-country').textContent=state.all.filter(item=>item.type==='country-code'&&item.status==='active').length.toLocaleString();
       $('#tld-source-status').textContent='LIVE IANA DATA';
       $('#tld-data-date').textContent=payload.sourceGeneratedAt?formatDate(payload.sourceGeneratedAt.slice(0,10)):'Not provided';
       $('#tld-retrieved-date').textContent=payload.retrievedAt?new Date(payload.retrievedAt).toLocaleString():'Not provided';

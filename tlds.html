@@ -31,11 +31,15 @@
   <h1>TLD Explorer<span class="tld-title-dot">.</span></h1>
   <p class="lead">Explore the top-level domains delegated in the DNS root zone. Search registry records, inspect delegation details and compare extensions using one consistent source.</p>
 
-  <section class="tld-stats" aria-label="Registry overview">
-    <div><span class="tld-stat-label">LOADED RECORDS</span><strong id="tld-total">—</strong></div>
-    <div><span class="tld-stat-label">ACTIVE</span><strong id="tld-active">—</strong></div>
-    <div><span class="tld-stat-label">GENERIC</span><strong id="tld-generic">—</strong></div>
-    <div><span class="tld-stat-label">COUNTRY CODE</span><strong id="tld-country">—</strong></div>
+  <section class="tld-stats-wrap" aria-label="Current search summary">
+    <p class="tld-stats-caption" id="tld-stats-caption">LIVE SUMMARY · ALL DELEGATED TLD RECORDS</p>
+    <div class="tld-stats">
+      <div><span class="tld-stat-label">MATCHING TLDs</span><strong id="tld-total">—</strong></div>
+      <div><span class="tld-stat-label">ACTIVE</span><strong id="tld-active">—</strong></div>
+      <div><span class="tld-stat-label">GENERIC</span><strong id="tld-generic">—</strong></div>
+      <div><span class="tld-stat-label">COUNTRY CODE</span><strong id="tld-country">—</strong></div>
+    </div>
+    <p class="tld-stats-explainer">These figures update when you search or change filters. They describe the results below, not domain sales or availability.</p>
   </section>
 
   <section class="tld-workspace">
