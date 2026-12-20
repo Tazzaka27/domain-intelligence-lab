@@ -548,9 +548,7 @@ if (domaWalletForm) {
       .rank-pioneer .rank-copy h3,.rank-legend .rank-copy h3{background:linear-gradient(90deg,var(--rank-light),#fff,var(--rank-light));background-clip:text;-webkit-background-clip:text;color:transparent}
       .rank-doma-mark-wrap{position:relative;z-index:2;display:grid;place-items:center;flex:0 0 142px;width:142px;height:142px;transform:rotate(-8deg);animation:domaLogoTurn 34s linear infinite;will-change:transform}
       .rank-doma-mark{position:relative;width:132px;height:132px;background:linear-gradient(115deg,#fff 0%,var(--rank-light) 24%,#fff 38%,var(--rank-edge) 58%,var(--rank-light) 78%,#fff 100%);background-size:240% 240%;-webkit-mask:url('/assets/doma-symbol.svg') center/contain no-repeat;mask:url('/assets/doma-symbol.svg') center/contain no-repeat;filter:drop-shadow(0 0 8px var(--rank-light)) drop-shadow(0 0 20px var(--rank-glow));animation:domaMarkGlow 3.2s ease-in-out infinite,domaMarkShimmer 4.8s linear infinite}
-      .rank-doma-mark-wrap:before{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,var(--rank-light) 0%,var(--rank-glow) 36%,transparent 72%);filter:blur(10px);animation:domaHalo 2.8s ease-in-out infinite}
-      .rank-doma-mark-wrap:after{content:"";position:absolute;inset:-5px;border:1px solid color-mix(in srgb,var(--rank-light) 58%,transparent);border-radius:50%;box-shadow:0 0 12px var(--rank-glow),inset 0 0 12px var(--rank-glow);opacity:.72;animation:domaRingPulse 2.8s ease-in-out infinite,rankOrbit 12s linear infinite}
-      .rank-doma-mark-wrap{filter:drop-shadow(0 0 10px var(--rank-glow))}
+      .rank-doma-mark-wrap{filter:drop-shadow(0 0 12px var(--rank-glow));background:transparent;border:0;outline:0;box-shadow:none}
       .rank-doma-mark-wrap .rank-doma-mark{transform-origin:center}
       .rank-legend .rank-doma-mark{background:linear-gradient(115deg,#fff8df,#ffe0a7 24%,#fff 42%,#d8b4ff 62%,#ffe0a7 82%,#fff);background-size:240% 240%;filter:drop-shadow(0 0 12px #ffe0a7) drop-shadow(0 0 28px rgba(255,190,104,.7)) drop-shadow(0 0 42px rgba(220,150,255,.42))}
       @keyframes domaLogoTurn{from{transform:rotate(-8deg)}to{transform:rotate(352deg)}}
@@ -571,7 +569,7 @@ if (domaWalletForm) {
       @keyframes corePulse{0%,100%{filter:drop-shadow(0 3px 7px rgba(0,0,0,.5)) brightness(1)}50%{filter:drop-shadow(0 3px 10px var(--rank-glow)) brightness(1.3)}}
       @keyframes sparkTwinkle{0%,100%{transform:scale(.75) rotate(0);opacity:.65}50%{transform:scale(1.2) rotate(35deg);opacity:1}}
       @media(max-width:560px){.rank-doma-mark-wrap{flex-basis:82px;width:82px;height:82px}.rank-doma-mark{width:76px;height:76px}.rank-medallion{width:76px;height:76px;flex-basis:76px}.rank-medallion-core{font-size:34px}.rank-medallion-spark{font-size:18px}}
-      @media(prefers-reduced-motion:reduce){.rank-doma-mark-wrap,.rank-doma-mark,.rank-doma-mark-wrap:before,.rank-doma-mark-wrap:after{animation:none!important}}
+      @media(prefers-reduced-motion:reduce){.rank-doma-mark-wrap,.rank-doma-mark{animation:none!important}}
       @media(prefers-reduced-motion:reduce){.wallet-rank-hero,.wallet-rank-hero:before,.wallet-rank-hero:after,.rank-medallion,.rank-medallion:after,.rank-medallion-core,.rank-medallion-spark{animation:none!important}.rank-guide-item{transition:none}}
     `;
     document.head.appendChild(rankStyle);
