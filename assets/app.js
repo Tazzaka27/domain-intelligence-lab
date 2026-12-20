@@ -570,33 +570,41 @@ if (domaWalletForm) {
         (value !== null && value !== undefined && Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : 'Not available') +
         '</strong></div>';
       const rank = payload.rank;
+      const rankClass = rank ? 'rank-' + String(rank.tier).toLowerCase() : 'rank-none';
       const rankMarkup = rank
-        ? '<div class="domain-card-heading"><div><h3>Rank ' + esc(rank.tier) + ' — ' + esc(rank.label) + '</h3><p class="muted">' + esc(rank.description) + '</p></div><span class="badge">' + esc(rank.tier) + '</span></div>'
-        : '<div class="domain-card-heading"><div><h3>Rank unavailable</h3><p class="muted">The indexed activity total was not available, so no rank was assigned.</p></div><span class="badge">NO DATA</span></div>';
+        ? '<div class="wallet-rank-hero ' + rankClass + '"><div class="rank-orbit" aria-hidden="true"></div><div class="rank-copy"><span class="rank-kicker">DOMASCOPE WALLET CLASS</span><h3>' + esc(rank.tier) + '</h3><p>' + esc(rank.label) + '</p><span class="rank-description">' + esc(rank.description) + '</span></div><span class="rank-seal">' + esc(rank.tier === 'Legend' ? '✦' : rank.tier === 'Pioneer' ? '✧' : rank.tier === 'Navigator' ? '⌖' : rank.tier === 'Scout' ? '◈' : '◇') + '</span></div>'
+        : '<div class="wallet-rank-hero rank-none"><div class="rank-copy"><span class="rank-kicker">DOMASCOPE WALLET CLASS</span><h3>Rank unavailable</h3><p>Not enough verified data</p></div></div>';
+      const safeMetric = (label, value, note, icon) =>
+        '<article class="wallet-stat-card"><span class="wallet-stat-icon">' + icon + '</span><span class="detail-label">' + label + '</span><strong>' +
+        (value !== null && value !== undefined && Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : '—') +
+        '</strong><small>' + note + '</small></article>';
       const activityNote = activityResponse.ok && activityPayload?.ok
-        ? '<p class="muted">Detailed records: ' + esc(activityPayload.pagination?.totalCount ?? detailedActivities.length) +
-          ' · Source: ' + esc(activityPayload.source) + '</p>' +
+        ? '<div class="wallet-activity-meta"><span>Recent indexed records</span><strong>' + esc(activityPayload.pagination?.totalCount ?? detailedActivities.length) + '</strong><span class="muted">Source: ' + esc(activityPayload.source) + '</span></div>' +
           renderWalletActivity(detailedActivities)
-        : '<p class="muted">Detailed activity records are temporarily unavailable. Coverage counts above are still returned separately. ' +
-          esc(activityPayload?.error || 'No detail response received.') + '</p>';
+        : '<p class="muted">Detailed activity records are temporarily unavailable. ' + esc(activityPayload?.error || 'No detail response received.') + '</p>';
+      const total = Number(count) || 0;
+      const categorySum = ['defi','marketplace','transfers'].reduce((sum,key)=>sum+(Number(breakdown[key])||0),0);
+      const categoryShare = value => categorySum ? Math.round((Number(value)||0)/categorySum*100) : 0;
       walletOutput.innerHTML =
-        '<article class="research-note" style="margin-top:18px">' +
-          '<p class="eyebrow">DOMA WALLET ACTIVITY · COVERAGE CHECK</p>' +
+        '<article class="wallet-intelligence-panel">' +
+          '<div class="wallet-panel-top"><div><p class="eyebrow">DOMA WALLET INTELLIGENCE</p><h3>Activity profile</h3><p class="muted">An evidence-led snapshot of this wallet on Doma Mainnet.</p></div><span class="wallet-live-pill"><i></i> INDEXED DATA</span></div>' +
           rankMarkup +
-          '<div class="domain-detail-grid">' +
-            metric('All indexed activities', count) +
-            metric('DeFi · swaps & liquidity', breakdown.defi) +
-            metric('Marketplace · listings, offers & purchases', breakdown.marketplace) +
-            metric('Currency transfers', breakdown.transfers) +
-            '<div><span class="detail-label">Trading volume</span><strong>Not verified</strong></div>' +
+          '<div class="wallet-stat-grid">' +
+            safeMetric('Indexed activities',count,'All returned activity records','⌁') +
+            safeMetric('DeFi activity',breakdown.defi,'Swaps & liquidity','◉') +
+            safeMetric('Marketplace activity',breakdown.marketplace,'Listings, offers & purchases','◇') +
+            safeMetric('Transfers',breakdown.transfers,'Currency transfer records','⇄') +
           '</div>' +
-          '<p class="muted">Rank is an internal DomainScope pilot based only on indexed Doma userActivities, not an official Doma rank or leaderboard. Category counts may overlap with the total and must not be added to it. Indexed records may differ from raw blockchain transaction counts.</p>' +
-          '<p class="muted"><strong>Rank bands:</strong> S 100+ · A 25–99 · B 5–24 · C 1–4 · D 0 indexed activities.</p>' +
-          '<p class="muted">Wallet: <code>' + esc(payload.wallet) + '</code></p>' +
-          '<p class="muted">Coverage source: ' + esc(payload.source) + ' · Checked ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p>' +
-          '<p class="muted"><strong>Rank methodology:</strong> ' + esc(payload.methodology.rank) + '</p>' +
-          '<p class="muted"><strong>Volume methodology:</strong> ' + esc(payload.methodology.volume) + '</p>' +
-          '<section class="report-section"><h4>Recent indexed wallet activity</h4>' + activityNote + '</section>' +
+          '<section class="wallet-volume-card"><div><span class="detail-label">TOTAL TRADING VOLUME</span><h4>Awaiting verified valuation</h4><p>We have not yet confirmed token amounts, decimals and a reliable price source. No estimated USD value is shown.</p></div><span class="volume-mark">◌</span></section>' +
+          '<section class="wallet-breakdown"><div class="wallet-section-heading"><div><span class="eyebrow">ACTIVITY MIX</span><h4>Where activity happens</h4></div><span class="muted">' + total.toLocaleString() + ' total indexed</span></div>' +
+            ['defi','marketplace','transfers'].map(key => '<div class="wallet-bar-row"><div><span>' + ({defi:'DeFi',marketplace:'Marketplace',transfers:'Transfers'}[key]) + '</span><strong>' + (breakdown[key] == null ? '—' : Number(breakdown[key]).toLocaleString()) + '</strong></div><div class="wallet-bar-track"><i class="wallet-bar-' + key + '" style="width:' + categoryShare(breakdown[key]) + '%"></i></div></div>').join('') +
+            '<p class="muted">Category counts can overlap and are not added to the total activity count.</p></section>' +
+          '<section class="wallet-rank-guide"><div class="wallet-section-heading"><div><span class="eyebrow">RANK SYSTEM</span><h4>DomainScope classes</h4></div><span class="muted">Pilot thresholds</span></div><div class="rank-guide-grid">' +
+            [['Rookie','0','Getting started'],['Scout','1–4','First on-chain steps'],['Navigator','5–24','Building activity'],['Pioneer','25–99','Strong activity'],['Legend','100+','Very active wallet']].map((item,i)=>'<div class="rank-guide-item rank-guide-'+item[0].toLowerCase()+'"><span>'+(i+1).toString().padStart(2,'0')+'</span><strong>Doma '+item[0]+'</strong><small>'+item[1]+' activities · '+item[2]+'</small></div>').join('') +
+          '</div><p class="muted">Current pilot rank is based on indexed activity count only. The planned final score will combine domain transaction count (50%) and verified trading volume (50%) once volume fields and valuation are validated.</p></section>' +
+          '<div class="wallet-provenance"><span>WALLET</span><code>' + esc(payload.wallet) + '</code><span>SOURCE</span><strong>' + esc(payload.source) + '</strong><span>CHECKED</span><strong>' + esc(new Date(payload.checkedAt).toLocaleString()) + '</strong></div>' +
+          '<section class="wallet-recent"><div class="wallet-section-heading"><div><span class="eyebrow">ON-CHAIN FOOTPRINT</span><h4>Recent indexed activity</h4></div></div>' + activityNote + '</section>' +
+          '<p class="wallet-disclaimer">DomainScope pilot analysis, not an official Doma rank or leaderboard. Indexed activity may differ from raw blockchain transaction counts.</p>' +
         '</article>';
     } catch (error) {
       walletOutput.textContent = error.message;
