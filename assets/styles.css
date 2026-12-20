@@ -951,3 +951,38 @@ filter:blur(7px) drop-shadow(0 0 12px var(--rank-glow));opacity:var(--flame-opac
 .rank-guide-item:hover{transform:translateY(-6px) scale(1.015)}
 @media(max-width:560px){.rank-medallion:before{inset:calc(-1 * var(--rank-flame-size,12px))}.rank-medallion:after{inset:calc(-1 * var(--rank-flame-size,12px) * 1.25)}}
 @media(prefers-reduced-motion:reduce){.hero-visual .visual-symbol,.rank-medallion:before,.rank-medallion:after{transition:none;animation:none!important}}
+
+
+/* Refined motion: rotation without glare, visible flame silhouettes on rank seals */
+.hero-visual{box-shadow:none!important;filter:none!important}
+.hero-visual:hover{border-color:var(--line)!important;box-shadow:none!important;transform:none!important}
+.hero-visual .visual-symbol{filter:none!important;animation:dsAmbientLift 5s ease-in-out infinite}
+.hero-visual:hover .visual-symbol,.hero-visual:focus-within .visual-symbol{filter:none!important;transform:rotate(180deg)}
+.hero-visual:active .visual-symbol{transform:rotate(360deg)}
+.wallet-intelligence-panel .rank-medallion{filter:none!important;box-shadow:none!important}
+.wallet-intelligence-panel .rank-medallion:before,
+.wallet-intelligence-panel .rank-medallion:after{
+  content:"";position:absolute;pointer-events:none;z-index:-2;
+  inset:calc(-1 * var(--rank-flame-size,12px));border-radius:0;
+  clip-path:polygon(50% 0%,58% 20%,72% 7%,70% 29%,91% 18%,82% 43%,100% 50%,82% 59%,94% 82%,70% 72%,64% 100%,49% 78%,34% 98%,30% 73%,7% 83%,18% 59%,0 49%,19% 40%,8% 17%,32% 29%,39% 5%);
+  background:linear-gradient(180deg,#fff0a6 0%,#ffbf4a 22%,#ff762e 54%,#d93820 78%,transparent 100%);
+  filter:none;opacity:var(--flame-opacity,.35);transform-origin:center 72%;
+  animation:dsRealFlame 1.15s ease-in-out infinite alternate;
+}
+.wallet-intelligence-panel .rank-medallion:after{
+  z-index:-3;inset:calc(-1 * var(--rank-flame-size,12px) * 1.35);
+  background:linear-gradient(180deg,#ffe9a1 0%,#ff9b38 34%,#ef4b24 68%,transparent 100%);
+  opacity:calc(var(--flame-opacity,.35) * .58);animation-duration:1.65s;animation-direction:alternate-reverse;
+}
+@keyframes dsRealFlame{
+  0%{transform:scale(.88,.9) rotate(-4deg);clip-path:polygon(50% 0%,58% 20%,72% 7%,70% 29%,91% 18%,82% 43%,100% 50%,82% 59%,94% 82%,70% 72%,64% 100%,49% 78%,34% 98%,30% 73%,7% 83%,18% 59%,0 49%,19% 40%,8% 17%,32% 29%,39% 5%)}
+  100%{transform:scale(1.04,1.14) rotate(4deg);clip-path:polygon(50% 0%,62% 25%,78% 2%,72% 34%,96% 12%,84% 47%,100% 54%,78% 64%,91% 91%,66% 75%,58% 100%,45% 78%,28% 100%,29% 72%,2% 89%,17% 58%,0 45%,22% 38%,12% 10%,36% 27%,42% 0%)}
+}
+.rank-rookie{--rank-flame-size:7px;--flame-opacity:.24}
+.rank-scout{--rank-flame-size:11px;--flame-opacity:.34}
+.rank-navigator{--rank-flame-size:16px;--flame-opacity:.46}
+.rank-pioneer{--rank-flame-size:23px;--flame-opacity:.6}
+.rank-legend{--rank-flame-size:31px;--flame-opacity:.76}
+.rank-guide-item{box-shadow:none!important}
+.rank-guide-item:hover{box-shadow:0 8px 18px rgba(0,0,0,.22)!important}
+@media(prefers-reduced-motion:reduce){.wallet-intelligence-panel .rank-medallion:before,.wallet-intelligence-panel .rank-medallion:after{animation:none!important}}
