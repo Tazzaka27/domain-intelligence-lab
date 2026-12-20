@@ -520,6 +520,13 @@ if (domaWalletForm) {
   const walletButton = document.querySelector('#doma-wallet-button');
   const walletOutput = document.querySelector('#doma-wallet-result');
 
+  if (!document.getElementById('wallet-loading-spinner-style')) {
+    const style = document.createElement('style');
+    style.id = 'wallet-loading-spinner-style';
+    style.textContent = '@keyframes walletSpin{to{transform:rotate(360deg)}}.wallet-loading-spinner{display:inline-block;width:16px;height:16px;margin-right:9px;vertical-align:-2px;border:2px solid rgba(91,214,197,.22);border-top-color:var(--accent);border-radius:50%;animation:walletSpin .8s linear infinite}@media(prefers-reduced-motion:reduce){.wallet-loading-spinner{animation:none}}';
+    document.head.appendChild(style);
+  }
+
   const walletActivityLabel = value =>
     String(value || 'Activity').replace(/Activity$/, '').replace(/([A-Z])/g, ' $1').trim();
 
@@ -556,7 +563,7 @@ if (domaWalletForm) {
       const encoded = encodeURIComponent(address);
       const [coverageResponse, activityResponse] = await Promise.all([
         fetch('/api/doma-wallet?address=' + encoded),
-        fetch('/api/doma-wallet-activity?address=' + encoded + '&take=10&skip=0&summary=true')
+        fetch('/api/doma-wallet-activity?address=' + encoded + '&take=10&skip=0')
       ]);
       const payload = await coverageResponse.json();
       if (!coverageResponse.ok || !payload.ok) throw new Error(payload.error || 'Wallet lookup failed.');
@@ -615,9 +622,7 @@ const formatUsd = value =>
       })
     : 'Not available';
 
-const volumeMarkup = activityResponse.ok &&
-  activityPayload?.ok &&
-  volume?.scope === 'all_indexed_activities'
+const volumeMarkup = volume?.scope === 'all_indexed_activities'
     ? '<section class="wallet-volume-card">' +
         '<div><span class="detail-label">INDEXED SWAP ACTIVITY VOLUME</span>' +
         '<h4>' + formatUsd(volume.combinedActivityVolumeUsd) + '</h4>' +
@@ -628,10 +633,10 @@ const volumeMarkup = activityResponse.ok &&
         '<p class="muted">Based on ' + volume.activityCount +
         ' indexed activities. This is activity volume, not verified wallet-level trading volume.</p>' +
       '</div><span class="volume-mark">◌</span></section>'
-    : '<section class="wallet-volume-card"><div>' +
+    : '<section class="wallet-volume-card" id="wallet-volume-summary"><div>' +
         '<span class="detail-label">INDEXED SWAP ACTIVITY VOLUME</span>' +
-        '<h4>Not available</h4>' +
-        '<p>Full activity summary could not be retrieved.</p>' +
+        '<h4><span class="wallet-loading-spinner" aria-hidden="true"></span> Calculating activity volume…</h4>' +
+        '<p class="muted">Wallet rank and recent activity are ready. Full history is being analyzed separately.</p>' +
       '</div><span class="volume-mark">◌</span></section>';
       const categorySum = ['defi','marketplace','transfers'].reduce((sum,key)=>sum+(Number(breakdown[key])||0),0);
       const categoryShare = value => categorySum ? Math.round((Number(value)||0)/categorySum*100) : 0;
@@ -664,6 +669,40 @@ const volumeMarkup = activityResponse.ok &&
           '<section class="wallet-recent"><div class="wallet-section-heading"><div><span class="eyebrow">ON-CHAIN FOOTPRINT</span><h4>Recent indexed activity</h4></div></div>' + activityNote + '</section>' +
           '<p class="wallet-disclaimer">Wallet level and leaderboard position are based on Doma Subgraph data. Indexed activity counts and swap activity volume are shown separately and are not used as a substitute for Doma points.</p>' +
         '</article>';
+
+      // Fetch the full-history volume summary after the fast wallet view is already visible.
+      const volumePanel = walletOutput.querySelector('#wallet-volume-summary');
+      if (volumePanel) {
+        try {
+          const summaryResponse = await fetch('/api/doma-wallet-activity?' + new URLSearchParams({
+            address,
+            take: '10',
+            skip: '0',
+            summary: 'true'
+          }));
+          const summaryPayload = await summaryResponse.json().catch(() => null);
+          const summary = summaryPayload?.volumeSummary;
+          if (!summaryResponse.ok || !summaryPayload?.ok || summary?.scope !== 'all_indexed_activities') {
+            throw new Error(summaryPayload?.error || 'Full activity summary is unavailable.');
+          }
+          volumePanel.innerHTML =
+            '<div><span class="detail-label">INDEXED SWAP ACTIVITY VOLUME</span>' +
+            '<h4>' + formatUsd(summary.combinedActivityVolumeUsd) + '</h4>' +
+            '<p>Pool Swap: ' + formatUsd(summary.poolSwapActivityVolumeUsd) +
+            ' · ' + summary.poolSwapCount + ' records</p>' +
+            '<p>Launchpad Swap: ' + formatUsd(summary.launchpadSwapActivityVolumeUsd) +
+            ' · ' + summary.launchpadSwapCount + ' records</p>' +
+            '<p class="muted">Based on ' + summary.activityCount +
+            ' indexed activities. This is activity volume, not verified wallet-level trading volume.</p>' +
+            '</div><span class="volume-mark">◌</span>';
+        } catch (summaryError) {
+          volumePanel.innerHTML =
+            '<div><span class="detail-label">INDEXED SWAP ACTIVITY VOLUME</span>' +
+            '<h4>Temporarily unavailable</h4>' +
+            '<p class="muted">The wallet profile loaded, but the full-history volume calculation did not finish. Try refreshing this summary later.</p>' +
+            '</div><span class="volume-mark">◌</span>';
+        }
+      }
     } catch (error) {
       walletOutput.textContent = error.message;
     } finally {
