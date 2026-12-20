@@ -100,7 +100,13 @@
       '<button class="ds-streak-close" type="button" aria-label="Dismiss activity widget">×</button>';
     document.body.appendChild(widget);
     const widgetCount = widget.querySelector('[data-widget-streak]');
-    if (widgetCount) widgetCount.textContent = read().streak;
+    if (widgetCount) {
+      const streakValue = read().streak;
+      widgetCount.textContent = streakValue;
+      const intensity = Math.max(0.12, Math.min(1, streakValue / 30));
+      widget.style.setProperty('--streak-power', intensity.toFixed(2));
+      widget.dataset.streakLevel = String(Math.min(30, streakValue));
+    }
     widget.querySelector('.ds-streak-close').addEventListener('click', () => {
       sessionStorage.setItem('domainscope-streak-widget-dismissed', '1');
       widget.remove();
