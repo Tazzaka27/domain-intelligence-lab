@@ -1,4 +1,56 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Inspect publicly available DNS records for a domain."><title>Domain Research — DIL</title><link rel="stylesheet" href="/assets/styles.css"><script defer src="/assets/app.js"></script></head><body><header class="site-header"><a class="brand" href="/">
-<img class="brand-logo" src="/assets/domainscope-logo-clean.png" alt="DomainScope">
-<span>DomainScope<span class="brand-dot">.</span></span>
-</a><nav><a href="/research.html">Research</a><a href="/tlds.html">TLD Explorer</a><a href="/knowledge.html">Knowledge</a><a href="/about.html">About</a></nav></header><main><p class="eyebrow">DOMAIN TOOL / 01</p><h1>Domain research</h1><p class="lead">Enter a hostname to request public DNS records. This does not verify legal ownership, registration status, or market value.</p><form id="dns-form"><label for="domain">Domain or hostname</label><div class="inputrow"><input id="domain" placeholder="example.com" required><button class="button">Inspect DNS</button></div></form><section id="result"><p class="muted">Results will appear here.</p></section><aside><b>Data limitations</b><p>DNS answers can change and may be cached. A DNS record is not proof of legal ownership. Consult the relevant registry or registrar for registration information.</p></aside></main><footer>© <span id="year"></span> Domain Intelligence Lab · Independent project.</footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Evidence-led domain report covering RDAP registration data, DNS configuration and HTTPS reachability.">
+  <meta name="theme-color" content="#07111b">
+  <title>Domain Report — DomainScope</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/domain-report.css">
+  <script defer src="/assets/domain-report.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo-clean.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav">
+    <a href="/doma.html">Doma Explorer</a>
+    <a href="/research.html" aria-current="page">Domain Report</a>
+    <a href="/tlds.html">TLD Explorer</a>
+    <a href="/knowledge.html">Knowledge</a>
+    <a href="/about.html">About</a>
+  </nav>
+</header>
+<main class="domain-report-main">
+  <section class="domain-report-intro">
+    <p class="eyebrow">DOMAIN INTELLIGENCE / PUBLIC RECORDS</p>
+    <h1>Domain Report<span>.</span></h1>
+    <p class="lead">One place to inspect registration data, DNS configuration and HTTPS reachability. Every result is tied to its source and check time.</p>
+  </section>
+
+  <section class="domain-report-search">
+    <div>
+      <span class="eyebrow">START A NEW REPORT</span>
+      <h2>Inspect a domain</h2>
+      <p class="muted">Enter a domain such as example.com. Do not include a URL path.</p>
+    </div>
+    <form id="domain-report-form">
+      <label for="domain-report-input">Domain name</label>
+      <div class="domain-report-inputrow">
+        <input id="domain-report-input" name="domain" type="text" placeholder="example.com" autocomplete="url" spellcheck="false" required maxlength="253">
+        <button class="button" id="domain-report-button" type="submit">Generate report</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="domain-report-output" class="domain-report-output" aria-live="polite" aria-busy="false">
+    <div class="domain-report-empty"><span class="domain-report-empty-icon">⌕</span><h2>Your report will appear here</h2><p class="muted">The report combines public RDAP, DNS and HTTPS observations. It does not determine whether a domain is safe or legally owned by a particular person.</p></div>
+  </section>
+</main>
+<footer class="site-footer">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo-clean.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <p>© <span id="year"></span> DomainScope. Independent research project.</p>
+  <a href="/about.html">About this project ↗</a>
+</footer>
+</body>
+</html>
