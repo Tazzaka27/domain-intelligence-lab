@@ -556,7 +556,7 @@ if (domaWalletForm) {
       const encoded = encodeURIComponent(address);
       const [coverageResponse, activityResponse] = await Promise.all([
         fetch('/api/doma-wallet?address=' + encoded),
-        fetch('/api/doma-wallet-activity?address=' + encoded + '&take=10&skip=0')
+        fetch('/api/doma-wallet-activity?address=' + encoded + '&take=10&skip=0&summary=true')
       ]);
       const payload = await coverageResponse.json();
       if (!coverageResponse.ok || !payload.ok) throw new Error(payload.error || 'Wallet lookup failed.');
@@ -570,10 +570,32 @@ if (domaWalletForm) {
         (value !== null && value !== undefined && Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : 'Not available') +
         '</strong></div>';
       const rank = payload.rank;
-      const rankClass = rank ? 'rank-' + String(rank.tier).toLowerCase() : 'rank-none';
-      const rankMarkup = rank
-        ? '<div class="wallet-rank-hero ' + rankClass + '"><div class="rank-orbit" aria-hidden="true"></div><div class="rank-copy"><span class="rank-kicker">DOMASCOPE WALLET CLASS</span><h3>' + esc(rank.tier) + '</h3><p>' + esc(rank.label) + '</p><span class="rank-description">' + esc(rank.description) + '</span></div><span class="rank-seal">' + esc(rank.tier === 'Legend' ? '✦' : rank.tier === 'Pioneer' ? '✧' : rank.tier === 'Navigator' ? '⌖' : rank.tier === 'Scout' ? '◈' : '◇') + '</span></div>'
-        : '<div class="wallet-rank-hero rank-none"><div class="rank-copy"><span class="rank-kicker">DOMASCOPE WALLET CLASS</span><h3>Rank unavailable</h3><p>Not enough verified data</p></div></div>';
+      const formatDomaPoints = value =>
+        value !== null && value !== undefined && Number.isFinite(Number(value))
+          ? Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 })
+          : '—';
+      const rankClass = rank?.level ? 'rank-' + String(rank.level).toLowerCase() : 'rank-none';
+      const rankProgress = Math.max(0, Math.min(100, Number(rank?.progressPercent) || 0));
+      const rankMarkup = rank && rank.level
+        ? '<div class="wallet-rank-hero ' + rankClass + '">' +
+            '<div class="rank-orbit" aria-hidden="true"></div>' +
+            '<div class="rank-copy"><span class="rank-kicker">DOMA MAINNET LEVEL</span>' +
+            '<h3>' + esc(rank.levelLabel || rank.level) + '</h3>' +
+            '<p>' + formatDomaPoints(rank.points) + ' Doma points</p>' +
+            '<span class="rank-description">Leaderboard position: ' +
+            (rank.rank != null ? '#' + esc(Number(rank.rank).toLocaleString()) : 'Not available') +
+            (rank.totalEntries != null ? ' of ' + esc(Number(rank.totalEntries).toLocaleString()) + ' wallets' : '') +
+            '</span></div><span class="rank-seal">✦</span></div>' +
+            '<div class="wallet-rank-progress">' +
+              '<div class="wallet-rank-progress-label"><span>Progress to ' +
+              esc(rank.nextLevelLabel || rank.nextLevel || 'next level') +
+              '</span><strong>' + rankProgress.toFixed(1) + '%</strong></div>' +
+              '<div class="wallet-rank-progress-track" style="height:8px;background:rgba(121,184,255,.16);border-radius:999px;overflow:hidden;margin-top:8px"><span style="display:block;width:' + rankProgress +
+              '%;height:100%;background:var(--accent);border-radius:999px"></span></div>' +
+              '<p class="muted">' + formatDomaPoints(rank.pointsToNextLevel) +
+              ' points remaining · Next threshold: ' + formatDomaPoints(rank.nextThreshold) + '</p>' +
+            '</div>'
+        : '<div class="wallet-rank-hero rank-none"><div class="rank-copy"><span class="rank-kicker">DOMA MAINNET LEVEL</span><h3>Level unavailable</h3><p>Doma leaderboard data was not returned for this wallet.</p></div></div>';
       const safeMetric = (label, value, note, icon) =>
         '<article class="wallet-stat-card"><span class="wallet-stat-icon">' + icon + '</span><span class="detail-label">' + label + '</span><strong>' +
         (value !== null && value !== undefined && Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : '—') +
@@ -583,6 +605,34 @@ if (domaWalletForm) {
           renderWalletActivity(detailedActivities)
         : '<p class="muted">Detailed activity records are temporarily unavailable. ' + esc(activityPayload?.error || 'No detail response received.') + '</p>';
       const total = Number(count) || 0;
+      const volume = activityPayload?.volumeSummary;
+
+const formatUsd = value =>
+  Number.isFinite(Number(value))
+    ? '$' + Number(value).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })
+    : 'Not available';
+
+const volumeMarkup = activityResponse.ok &&
+  activityPayload?.ok &&
+  volume?.scope === 'all_indexed_activities'
+    ? '<section class="wallet-volume-card">' +
+        '<div><span class="detail-label">INDEXED SWAP ACTIVITY VOLUME</span>' +
+        '<h4>' + formatUsd(volume.combinedActivityVolumeUsd) + '</h4>' +
+        '<p>Pool Swap: ' + formatUsd(volume.poolSwapActivityVolumeUsd) +
+        ' · ' + volume.poolSwapCount + ' records</p>' +
+        '<p>Launchpad Swap: ' + formatUsd(volume.launchpadSwapActivityVolumeUsd) +
+        ' · ' + volume.launchpadSwapCount + ' records</p>' +
+        '<p class="muted">Based on ' + volume.activityCount +
+        ' indexed activities. This is activity volume, not verified wallet-level trading volume.</p>' +
+      '</div><span class="volume-mark">◌</span></section>'
+    : '<section class="wallet-volume-card"><div>' +
+        '<span class="detail-label">INDEXED SWAP ACTIVITY VOLUME</span>' +
+        '<h4>Not available</h4>' +
+        '<p>Full activity summary could not be retrieved.</p>' +
+      '</div><span class="volume-mark">◌</span></section>';
       const categorySum = ['defi','marketplace','transfers'].reduce((sum,key)=>sum+(Number(breakdown[key])||0),0);
       const categoryShare = value => categorySum ? Math.round((Number(value)||0)/categorySum*100) : 0;
       walletOutput.innerHTML =
@@ -595,16 +645,24 @@ if (domaWalletForm) {
             safeMetric('Marketplace activity',breakdown.marketplace,'Listings, offers & purchases','◇') +
             safeMetric('Transfers',breakdown.transfers,'Currency transfer records','⇄') +
           '</div>' +
-          '<section class="wallet-volume-card"><div><span class="detail-label">TOTAL TRADING VOLUME</span><h4>Awaiting verified valuation</h4><p>We have not yet confirmed token amounts, decimals and a reliable price source. No estimated USD value is shown.</p></div><span class="volume-mark">◌</span></section>' +
+          volumeMarkup +
           '<section class="wallet-breakdown"><div class="wallet-section-heading"><div><span class="eyebrow">ACTIVITY MIX</span><h4>Where activity happens</h4></div><span class="muted">' + total.toLocaleString() + ' total indexed</span></div>' +
             ['defi','marketplace','transfers'].map(key => '<div class="wallet-bar-row"><div><span>' + ({defi:'DeFi',marketplace:'Marketplace',transfers:'Transfers'}[key]) + '</span><strong>' + (breakdown[key] == null ? '—' : Number(breakdown[key]).toLocaleString()) + '</strong></div><div class="wallet-bar-track"><i class="wallet-bar-' + key + '" style="width:' + categoryShare(breakdown[key]) + '%"></i></div></div>').join('') +
             '<p class="muted">Category counts can overlap and are not added to the total activity count.</p></section>' +
-          '<section class="wallet-rank-guide"><div class="wallet-section-heading"><div><span class="eyebrow">RANK SYSTEM</span><h4>DomainScope classes</h4></div><span class="muted">Pilot thresholds</span></div><div class="rank-guide-grid">' +
-            [['Rookie','0','Getting started'],['Scout','1–4','First on-chain steps'],['Navigator','5–24','Building activity'],['Pioneer','25–99','Strong activity'],['Legend','100+','Very active wallet']].map((item,i)=>'<div class="rank-guide-item rank-guide-'+item[0].toLowerCase()+'"><span>'+(i+1).toString().padStart(2,'0')+'</span><strong>Doma '+item[0]+'</strong><small>'+item[1]+' activities · '+item[2]+'</small></div>').join('') +
-          '</div><p class="muted">Current pilot rank is based on indexed activity count only. The planned final score will combine domain transaction count (50%) and verified trading volume (50%) once volume fields and valuation are validated.</p></section>' +
+          '<section class="wallet-rank-guide"><div class="wallet-section-heading"><div><span class="eyebrow">DOMA LEVEL SYSTEM</span><h4>Leaderboard levels</h4></div><span class="muted">Doma Subgraph</span></div><div class="rank-guide-grid">' +
+            (payload.officialLevels || []).map((item, i) => {
+              const isCurrent = rank && item.level === rank.level;
+              return '<div class="rank-guide-item rank-guide-' + esc(String(item.level || '').toLowerCase()) +
+                (isCurrent ? ' rank-guide-current' : '') + '"><span>' + String(i + 1).padStart(2, '0') +
+                '</span><strong>' + esc(item.label || item.level) + '</strong><small>' +
+                formatDomaPoints(item.threshold) + ' points · Bonus: ' +
+                (item.bonusPoints != null ? formatDomaPoints(item.bonusPoints) : '—') +
+                (isCurrent ? ' · Current level' : '') + '</small></div>';
+            }).join('') +
+          '</div><p class="muted">Levels and point thresholds are supplied by the Doma Subgraph. Wallet level and leaderboard position are separate from indexed activity counts shown above.</p></section>' +
           '<div class="wallet-provenance"><span>WALLET</span><code>' + esc(payload.wallet) + '</code><span>SOURCE</span><strong>' + esc(payload.source) + '</strong><span>CHECKED</span><strong>' + esc(new Date(payload.checkedAt).toLocaleString()) + '</strong></div>' +
           '<section class="wallet-recent"><div class="wallet-section-heading"><div><span class="eyebrow">ON-CHAIN FOOTPRINT</span><h4>Recent indexed activity</h4></div></div>' + activityNote + '</section>' +
-          '<p class="wallet-disclaimer">DomainScope pilot analysis, not an official Doma rank or leaderboard. Indexed activity may differ from raw blockchain transaction counts.</p>' +
+          '<p class="wallet-disclaimer">Wallet level and leaderboard position are based on Doma Subgraph data. Indexed activity counts and swap activity volume are shown separately and are not used as a substitute for Doma points.</p>' +
         '</article>';
     } catch (error) {
       walletOutput.textContent = error.message;
