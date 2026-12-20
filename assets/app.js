@@ -901,13 +901,19 @@ if (!window.__domainScopeLogoMotionBound) {
     <div class="ds-player-main">
       <div class="ds-player-art" aria-hidden="true">♫</div>
       <div class="ds-player-track"><strong class="ds-track-name">Deep Space</strong><small class="ds-track-state">Ambient soundscapes</small></div>
+      <button class="ds-player-prev" type="button" aria-label="Previous track">↶</button>
       <button class="ds-player-toggle" type="button" aria-label="Play ambient music">▶</button>
-      <button class="ds-player-next" type="button" aria-label="Next track">↗</button>
+      <button class="ds-player-next" type="button" aria-label="Next track">↷</button>
     </div>
     <div class="ds-player-controls">
+      <label for="ds-player-track">PLAYLIST</label>
+      <select id="ds-player-track" aria-label="Choose ambient track">
+        <option value="0">01 · Deep Space</option>
+        <option value="1">02 · Digital Horizon</option>
+        <option value="2">03 · Beyond the Domain</option>
+      </select>
       <label for="ds-player-volume">VOLUME</label>
       <input id="ds-player-volume" type="range" min="0" max="0.35" step="0.01" value="0.12">
-      <button class="ds-player-track-next" type="button">NEXT TRACK</button>
     </div>`;
   document.body.appendChild(root);
 
@@ -916,6 +922,7 @@ if (!window.__domainScopeLogoMotionBound) {
   const trackName = $('.ds-track-name');
   const state = $('.ds-track-state');
   const volume = $('#ds-player-volume');
+  const trackSelect = $('#ds-player-track');
 
   function stopVoices() {
     voices.forEach(v => {
@@ -987,8 +994,9 @@ if (!window.__domainScopeLogoMotionBound) {
     root.classList.remove('is-playing');
   }
 
-  async function next() {
-    active = (active + 1) % tracks.length;
+  async function selectTrack(index) {
+    active = (index + tracks.length) % tracks.length;
+    trackSelect.value = String(active);
     if (!audio) {
       trackName.textContent = tracks[active].name;
       state.textContent = 'Ready to play';
@@ -999,9 +1007,13 @@ if (!window.__domainScopeLogoMotionBound) {
     else state.textContent = 'Now playing · original ambient';
   }
 
+  const next = () => selectTrack(active + 1);
+  const previous = () => selectTrack(active <= 0 ? tracks.length - 1 : active - 1);
+
   toggle.addEventListener('click', () => playing ? pause() : start());
   $('.ds-player-next').addEventListener('click', next);
-  $('.ds-player-track-next').addEventListener('click', next);
+  $('.ds-player-prev').addEventListener('click', previous);
+  trackSelect.addEventListener('change', () => selectTrack(Number(trackSelect.value)));
   volume.addEventListener('input', () => {
     if (master) master.gain.setTargetAtTime(Number(volume.value), audio.currentTime, 0.08);
   });
