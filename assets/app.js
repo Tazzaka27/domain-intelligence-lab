@@ -701,7 +701,7 @@ if (domaWalletForm) {
             ' · Leaderboard: ' +
             (rank.rank != null ? '#' + esc(Number(rank.rank).toLocaleString()) : 'Not available') +
             (rank.totalEntries != null ? ' of ' + esc(Number(rank.totalEntries).toLocaleString()) + ' wallets' : '') +
-            '</span></div><div class="rank-medallion" aria-label="' + currentDomainRank.name + ' badge"><span class="rank-flame" aria-hidden="true"></span><span class="rank-medallion-orbit"></span><span class="rank-medallion-core">' +
+            '</span></div><div class="rank-medallion" aria-label="' + currentDomainRank.name + ' badge"><span class="rank-medallion-orbit"></span><span class="rank-medallion-core">' +
             (currentDomainRank.name === 'Rookie' ? '◇' : currentDomainRank.name === 'Scout' ? '⌖' : currentDomainRank.name === 'Navigator' ? '✦' : currentDomainRank.name === 'Pioneer' ? '♜' : '♛') +
             '</span><span class="rank-medallion-spark">✧</span></div></div>' +
             '<div class="wallet-rank-progress">' +
