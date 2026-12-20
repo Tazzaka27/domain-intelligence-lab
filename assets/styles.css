@@ -907,3 +907,12 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
 .ds-floating-streak:before{content:"";position:absolute;z-index:-1;inset:-5px -4px;border-radius:16px;pointer-events:none;background:linear-gradient(0deg,rgba(91,214,197,calc(.08 + .3*var(--streak-power))),transparent 72%);filter:blur(calc(5px + 12px*var(--streak-power)));opacity:calc(.35 + .65*var(--streak-power));animation:dsFlameDance 1.8s ease-in-out infinite;transform-origin:center bottom}
 .ds-streak-icon{animation:dsAmbientLift 2.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.hero-visual,.explore-card,.dns-search-panel,.dns-output-wrap,.wallet-stat-card,.report-section,.dns-hero-orbit,.wallet-rank-hero,.ds-floating-streak,.ds-floating-streak:before,.ds-streak-icon{animation:none!important}}
+
+
+/* Rank flame intensity scales with DomainScope class progression */
+.rank-rookie{--rank-flame-size:14px}
+.rank-scout{--rank-flame-size:22px}
+.rank-navigator{--rank-flame-size:32px}
+.rank-pioneer{--rank-flame-size:44px}
+.rank-legend{--rank-flame-size:58px}
+@keyframes dsRankFlare{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 34px rgba(0,0,0,.2),0 0 var(--rank-flame-size) var(--rank-glow)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 38px rgba(0,0,0,.22),0 0 calc(var(--rank-flame-size)*1.5) var(--rank-glow),0 0 calc(var(--rank-flame-size)*2) var(--rank-glow)}}
