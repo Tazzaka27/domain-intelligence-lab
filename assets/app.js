@@ -576,20 +576,40 @@ if (domaWalletForm) {
 
 
 
-      /* Refined collectible-medal motion: rotating engraved rings and a travelling accent */
-      .rank-medallion{overflow:visible!important;isolation:isolate;filter:none!important;animation:medallionFloat 5s ease-in-out infinite,medalTurn 16s linear infinite}
-      .rank-medallion:after{content:"";position:absolute;inset:10px;border:1px dashed var(--rank-light);border-radius:50%;opacity:.55;animation:rankOrbit 14s linear infinite}
-      .rank-medallion:before{z-index:0!important;inset:5px!important;border-radius:50%!important}
-      .rank-medallion-core,.rank-medallion-orbit,.rank-medallion-spark{z-index:4}
-      .rank-medallion-orbit{z-index:3!important;inset:-8px!important;border-color:var(--rank-edge)!important;box-shadow:0 0 8px var(--rank-glow)!important;animation:rankOrbit 9s linear infinite}
-      .rank-rookie .rank-medallion{--medal-motion-speed:20s}
-      .rank-scout .rank-medallion{--medal-motion-speed:17s}
-      .rank-navigator .rank-medallion{--medal-motion-speed:14s}
-      .rank-pioneer .rank-medallion{--medal-motion-speed:11s}
-      .rank-legend .rank-medallion{--medal-motion-speed:8s}
-      .rank-legend .rank-medallion:after{border-width:2px;opacity:.78;inset:7px;box-shadow:0 0 10px var(--rank-glow)}
-      @keyframes medalTurn{from{rotate:0deg}to{rotate:360deg}}
-      @media(prefers-reduced-motion:reduce){.rank-medallion,.rank-medallion:after,.rank-medallion-orbit{animation:none!important}}
+      /* Restore the original compact circular rank badge; keep motion restrained */
+      .rank-medallion{
+        width:116px!important;height:116px!important;flex:0 0 116px!important;
+        border-radius:50%!important;overflow:visible!important;isolation:isolate;
+        background:radial-gradient(circle at center,#07111b 0 57%,transparent 59%)!important;
+        border:2px solid var(--rank-edge)!important;
+        box-shadow:0 0 0 5px rgba(255,255,255,.035),0 0 12px var(--rank-glow),inset 0 0 12px rgba(255,255,255,.08)!important;
+        animation:medallionFloat 5s ease-in-out infinite!important;
+      }
+      .rank-medallion:before{
+        content:""!important;position:absolute!important;inset:7px!important;border-radius:50%!important;
+        background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.08),transparent 45%),#07111b!important;
+        border:1px solid color-mix(in srgb,var(--rank-edge) 65%,transparent)!important;z-index:0!important;
+      }
+      .rank-medallion:after{
+        content:""!important;position:absolute!important;inset:13px!important;border:1px dashed var(--rank-edge)!important;
+        border-radius:50%!important;opacity:.5!important;animation:rankOrbit 24s linear infinite!important;
+      }
+      .rank-medallion-core{
+        position:relative;z-index:2!important;color:var(--rank-light)!important;
+        text-shadow:0 0 8px var(--rank-glow)!important;filter:none!important;
+        animation:corePulse 4s ease-in-out infinite!important;
+      }
+      .rank-medallion-orbit{
+        position:absolute;z-index:3!important;inset:-8px!important;border:1px solid var(--rank-edge)!important;
+        border-radius:50%!important;box-shadow:0 0 8px var(--rank-glow)!important;animation:rankOrbit 18s linear infinite!important;
+      }
+      .rank-medallion-spark{z-index:4!important;text-shadow:0 0 6px var(--rank-light)!important}
+      .rank-scout .rank-medallion,.rank-navigator .rank-medallion,.rank-pioneer .rank-medallion,.rank-legend .rank-medallion{
+        background:radial-gradient(circle at center,#07111b 0 57%,transparent 59%)!important;
+      }
+      .rank-legend .rank-medallion{border-width:3px!important;box-shadow:0 0 0 5px rgba(255,220,150,.05),0 0 16px rgba(255,205,120,.35),inset 0 0 14px rgba(255,220,160,.08)!important}
+      @media(max-width:560px){.rank-medallion{width:76px!important;height:76px!important;flex-basis:76px!important}.rank-medallion-core{font-size:34px!important}}
+      @media(prefers-reduced-motion:reduce){.rank-medallion,.rank-medallion:after,.rank-medallion-orbit,.rank-medallion-core{animation:none!important}}
 
 
     `;
