@@ -916,3 +916,38 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
 .rank-pioneer{--rank-flame-size:44px}
 .rank-legend{--rank-flame-size:58px}
 @keyframes dsRankFlare{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 34px rgba(0,0,0,.2),0 0 var(--rank-flame-size) var(--rank-glow)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 38px rgba(0,0,0,.22),0 0 calc(var(--rank-flame-size)*1.5) var(--rank-glow),0 0 calc(var(--rank-flame-size)*2) var(--rank-glow)}}
+
+
+/* DomainScope interaction + rank flame polish */
+.hero-visual{cursor:pointer;transition:border-color .35s ease,box-shadow .35s ease,transform .35s ease}
+.hero-visual .visual-symbol{display:inline-block;transform-origin:center;transition:transform .85s cubic-bezier(.2,.8,.2,1),filter .45s ease}
+.hero-visual:hover .visual-symbol,.hero-visual:focus-within .visual-symbol{transform:rotate(180deg) scale(1.08);filter:drop-shadow(0 0 10px var(--blue)) drop-shadow(0 0 24px rgba(91,214,197,.45))}
+.hero-visual:active .visual-symbol{transform:rotate(360deg) scale(1.13);transition-duration:.45s}
+.hero-visual:hover{border-color:rgba(121,184,255,.7);box-shadow:0 18px 55px rgba(42,130,190,.18),0 0 28px rgba(91,214,197,.12)}
+.rank-medallion{isolation:isolate;overflow:visible;z-index:2}
+.rank-medallion:before,.rank-medallion:after{content:"";position:absolute;z-index:-2;pointer-events:none;inset:calc(-1 * var(--rank-flame-size,18px));border-radius:48% 52% 44% 56%;background:
+  radial-gradient(ellipse at 50% 100%,var(--rank-light) 0%,transparent 38%),
+  conic-gradient(from 0deg,transparent 0 8%,var(--rank-edge) 12%,transparent 20% 28%,var(--rank-light) 34%,transparent 43% 56%,var(--rank-edge) 64%,transparent 73% 84%,var(--rank-light) 91%,transparent 100%);
+filter:blur(7px) drop-shadow(0 0 12px var(--rank-glow));opacity:var(--flame-opacity,.48);animation:dsBadgeFlame 2.4s ease-in-out infinite;transform-origin:center 72%}
+.rank-medallion:after{z-index:-3;inset:calc(-1 * var(--rank-flame-size,18px) * 1.35);filter:blur(15px);opacity:calc(var(--flame-opacity,.48) * .7);animation:dsBadgeFlame 3.1s ease-in-out infinite reverse}
+@keyframes dsBadgeFlame{0%,100%{transform:scale(.88,.92) rotate(-5deg);opacity:calc(var(--flame-opacity,.48) * .7)}35%{transform:scale(1.04,1.16) rotate(3deg);opacity:var(--flame-opacity,.48)}68%{transform:scale(.96,1.08) rotate(-2deg);opacity:calc(var(--flame-opacity,.48) * .9)}}
+.rank-rookie{--rank-flame-size:9px;--flame-opacity:.22}
+.rank-scout{--rank-flame-size:14px;--flame-opacity:.34}
+.rank-navigator{--rank-flame-size:21px;--flame-opacity:.48}
+.rank-pioneer{--rank-flame-size:30px;--flame-opacity:.64}
+.rank-legend{--rank-flame-size:42px;--flame-opacity:.82}
+.rank-rookie .rank-medallion{filter:drop-shadow(0 0 8px var(--rank-glow))}
+.rank-scout .rank-medallion{filter:drop-shadow(0 0 13px var(--rank-glow))}
+.rank-navigator .rank-medallion{filter:drop-shadow(0 0 19px var(--rank-glow))}
+.rank-pioneer .rank-medallion{filter:drop-shadow(0 0 27px var(--rank-glow))}
+.rank-legend .rank-medallion{filter:drop-shadow(0 0 36px var(--rank-glow)) drop-shadow(0 0 58px rgba(255,164,72,.3))}
+.rank-rookie .rank-medallion:before{background:radial-gradient(ellipse at 50% 100%,#b9cbd9,transparent 42%),conic-gradient(from 0deg,transparent,#7793a8,transparent,#b9cbd9,transparent)}
+.rank-scout .rank-medallion:before{background:radial-gradient(ellipse at 50% 100%,#75e2d1,transparent 42%),conic-gradient(from 0deg,transparent,#4db9aa,transparent,#bafff2,transparent)}
+.rank-navigator .rank-medallion:before{background:radial-gradient(ellipse at 50% 100%,#8bc4ff,transparent 42%),conic-gradient(from 0deg,transparent,#579de8,transparent,#d7edff,transparent)}
+.rank-pioneer .rank-medallion:before{background:radial-gradient(ellipse at 50% 100%,#c8a6ff,transparent 42%),conic-gradient(from 0deg,transparent,#aa83ed,transparent,#f0d7ff,transparent)}
+.rank-legend .rank-medallion:before{background:radial-gradient(ellipse at 50% 100%,#ffe0a7,transparent 42%),conic-gradient(from 0deg,#ff8c42,transparent,#ffe9a8,transparent,#d8b4ff,transparent,#fff0bd)}
+.rank-legend .rank-medallion:after{background:conic-gradient(from 0deg,transparent,#ff9d48,transparent,#ffe6a6,transparent,#d7a5ff,transparent);filter:blur(19px)}
+.rank-guide-item{transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.rank-guide-item:hover{transform:translateY(-6px) scale(1.015)}
+@media(max-width:560px){.rank-medallion:before{inset:calc(-1 * var(--rank-flame-size,12px))}.rank-medallion:after{inset:calc(-1 * var(--rank-flame-size,12px) * 1.25)}}
+@media(prefers-reduced-motion:reduce){.hero-visual .visual-symbol,.rank-medallion:before,.rank-medallion:after{transition:none;animation:none!important}}
