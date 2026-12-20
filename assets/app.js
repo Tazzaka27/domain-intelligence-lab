@@ -574,28 +574,22 @@ if (domaWalletForm) {
       @media(prefers-reduced-motion:reduce){.wallet-rank-hero,.wallet-rank-hero:before,.wallet-rank-hero:after,.rank-medallion,.rank-medallion:after,.rank-medallion-core,.rank-medallion-spark{animation:none!important}.rank-guide-item{transition:none}}
 
 
-      /* Original circular medal + organic ember flames (no starburst spikes) */
-      .wallet-rank-hero{overflow:hidden;isolation:isolate;box-shadow:inset 0 1px rgba(255,255,255,.1),0 10px 28px rgba(0,0,0,.18)!important}
-      .wallet-rank-hero:after{opacity:.2!important;filter:none!important}
-      .rank-medallion{width:116px;height:116px;flex:0 0 116px;border-radius:50%;clip-path:none;background:conic-gradient(from 0deg,var(--rank-edge),rgba(255,255,255,.55),var(--rank-light),var(--rank-edge),transparent,var(--rank-edge))!important;box-shadow:inset 0 0 10px rgba(255,255,255,.16),0 0 13px var(--rank-glow)!important;animation:medallionFloat 4.8s ease-in-out infinite}
-      .rank-medallion:before{inset:5px;border-radius:50%;clip-path:none;background:radial-gradient(circle at 50% 100%,var(--rank-edge),transparent 58%),linear-gradient(145deg,var(--rank-bg),#07111b 78%)!important;opacity:.94;animation:rankEmber 1.6s ease-in-out infinite alternate}
-      .rank-medallion:after{content:"";position:absolute;inset:-15px;border:0;border-radius:50%;clip-path:none;background:
-        radial-gradient(ellipse 13% 34% at 18% 48%,rgba(255,184,91,.78),transparent 72%),
-        radial-gradient(ellipse 12% 38% at 82% 48%,rgba(255,117,55,.72),transparent 72%),
-        radial-gradient(ellipse 17% 40% at 50% 8%,rgba(255,205,120,.62),transparent 72%),
-        radial-gradient(ellipse 14% 35% at 50% 92%,rgba(255,111,48,.65),transparent 72%);
-        filter:blur(7px);opacity:var(--flame-strength,.3);z-index:-1;animation:flameDance .9s ease-in-out infinite alternate}
-      .rank-medallion-core{color:var(--rank-light);text-shadow:0 1px 5px rgba(0,0,0,.42),0 0 8px var(--rank-glow)!important;filter:none!important;animation:corePulse 3.4s ease-in-out infinite}
-      .rank-medallion-spark{display:block;text-shadow:0 1px 4px rgba(0,0,0,.5)!important;animation:sparkTwinkle 3s ease-in-out infinite}
-      .rank-rookie .rank-medallion{--flame-strength:.12}
-      .rank-scout .rank-medallion{--flame-strength:.2}
-      .rank-navigator .rank-medallion{--flame-strength:.3}
-      .rank-pioneer .rank-medallion{--flame-strength:.42}
-      .rank-legend .rank-medallion{--flame-strength:.58}
-      @keyframes rankEmber{from{filter:saturate(.9);opacity:.68}to{filter:saturate(1.12);opacity:.96}}
-      @keyframes flameDance{0%{transform:scale(.94,.9) rotate(-3deg);opacity:calc(var(--flame-strength,.3)*.78)}50%{transform:scale(1.04,1.08) rotate(2deg);opacity:var(--flame-strength,.3)}100%{transform:scale(.98,1.12) rotate(-1deg);opacity:calc(var(--flame-strength,.3)*1.12)}}
-      @media(max-width:560px){.rank-medallion{width:76px;height:76px;flex-basis:76px}}
-      @media(prefers-reduced-motion:reduce){.rank-medallion,.rank-medallion:before,.rank-medallion:after{animation:none!important}}
+
+      /* Flowing flame tongues around the original round medal */
+      .rank-medallion{overflow:visible!important;isolation:isolate;clip-path:none!important;filter:none!important}
+      .rank-medallion:after{content:none!important;display:none!important}
+      .rank-medallion:before{z-index:0!important;inset:5px!important;border-radius:50%!important;clip-path:none!important}
+      .rank-medallion-core,.rank-medallion-orbit,.rank-medallion-spark{z-index:3}
+      .rank-flame{position:absolute;z-index:1;inset:-24px;border-radius:48%;pointer-events:none;opacity:var(--flame-opacity,.35);mix-blend-mode:screen;filter:url(#rankFireDistortion) blur(2px);background:radial-gradient(ellipse 17% 42% at 24% 45%,var(--flame-hot),transparent 72%),radial-gradient(ellipse 16% 48% at 74% 42%,var(--flame-main),transparent 72%),radial-gradient(ellipse 19% 52% at 48% 18%,var(--flame-hot),transparent 70%),radial-gradient(ellipse 18% 45% at 52% 82%,var(--flame-main),transparent 72%);transform-origin:50% 75%;animation:realFlameRise 1.15s ease-in-out infinite alternate}
+      .rank-medallion-orbit{z-index:2!important;inset:-8px!important;border-color:var(--rank-edge)!important;box-shadow:0 0 8px var(--rank-glow)!important}
+      .rank-rookie .rank-medallion{--flame-main:#62b9d7;--flame-hot:#b7f1ff;--flame-opacity:.18}
+      .rank-scout .rank-medallion{--flame-main:#43cbb7;--flame-hot:#b7fff0;--flame-opacity:.28}
+      .rank-navigator .rank-medallion{--flame-main:#399cff;--flame-hot:#b8e4ff;--flame-opacity:.38}
+      .rank-pioneer .rank-medallion{--flame-main:#a36cff;--flame-hot:#ead2ff;--flame-opacity:.5}
+      .rank-legend .rank-medallion{--flame-main:#ff6a24;--flame-hot:#ffe2a0;--flame-opacity:.68}
+      @keyframes realFlameRise{0%{transform:translateY(5px) scaleX(.94) scaleY(.92) rotate(-3deg);opacity:calc(var(--flame-opacity)*.78)}45%{transform:translateY(-5px) scaleX(1.08) scaleY(1.08) rotate(2deg);opacity:var(--flame-opacity)}100%{transform:translateY(-11px) scaleX(.98) scaleY(1.16) rotate(-2deg);opacity:calc(var(--flame-opacity)*1.12)}}
+      @media(max-width:560px){.rank-flame{inset:-18px}}
+      @media(prefers-reduced-motion:reduce){.rank-flame{animation:none!important}}
 
 
     `;
@@ -707,7 +701,7 @@ if (domaWalletForm) {
             ' · Leaderboard: ' +
             (rank.rank != null ? '#' + esc(Number(rank.rank).toLocaleString()) : 'Not available') +
             (rank.totalEntries != null ? ' of ' + esc(Number(rank.totalEntries).toLocaleString()) + ' wallets' : '') +
-            '</span></div><div class="rank-medallion" aria-label="' + currentDomainRank.name + ' badge"><span class="rank-medallion-orbit"></span><span class="rank-medallion-core">' +
+            '</span></div><div class="rank-medallion" aria-label="' + currentDomainRank.name + ' badge"><svg class="rank-fire-filter" aria-hidden="true" width="0" height="0"><filter id="rankFireDistortion" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".018 .075" numOctaves="2" seed="8" result="noise"><animate attributeName="baseFrequency" dur="1.8s" values=".018 .075;.026 .11;.018 .075" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter></svg><span class="rank-flame" aria-hidden="true"></span><span class="rank-medallion-orbit"></span><span class="rank-medallion-core">' +
             (currentDomainRank.name === 'Rookie' ? '◇' : currentDomainRank.name === 'Scout' ? '⌖' : currentDomainRank.name === 'Navigator' ? '✦' : currentDomainRank.name === 'Pioneer' ? '♜' : '♛') +
             '</span><span class="rank-medallion-spark">✧</span></div></div>' +
             '<div class="wallet-rank-progress">' +
