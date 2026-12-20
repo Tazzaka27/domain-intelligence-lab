@@ -223,16 +223,28 @@ h1, h2, h3, .brand {
 }
 
 .visual-symbol {
+  display: inline-block;
+  width: 100%;
   text-align: center;
   font-size: 125px;
   font-family: 'Space Grotesk', sans-serif;
   color: var(--accent);
   opacity: .8;
-  transition: transform .4s ease;
+  transform-origin: 50% 50%;
+  transition: transform .85s cubic-bezier(.2,.75,.25,1);
 }
 
-.hero-visual:hover .visual-symbol {
-  transform: rotate(12deg) scale(1.08);
+.hero-visual:hover .visual-symbol,
+.hero-visual:focus-within .visual-symbol {
+  transform: rotate(360deg) scale(1.04);
+}
+
+.hero-visual:active .visual-symbol {
+  transform: rotate(720deg) scale(1.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-symbol { transition: none; }
 }
 
 .visual-bottom small {
