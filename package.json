@@ -1,7 +1,14 @@
 {
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "mkdir -p dist && cp *.html *.txt *.xml dist/ && cp -R assets dist/assets",
+    "deploy": "wrangler deploy"
+  },
   "dependencies": {
-    "@d3-inc/d3-dna-vercel-middleware": "^0.10.1"
+    "@d3-inc/d3-edge-cloudflare-adapter": "^0.5.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }
