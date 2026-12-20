@@ -5,9 +5,7 @@ export default async function handler(req, res) {
   }
 
   const apiKey = process.env.DOMA_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ ok: false, error: 'DOMA_API_KEY is not configured.' });
-  }
+  if (!apiKey) return res.status(500).json({ ok: false, error: 'DOMA_API_KEY is not configured.' });
 
   const input = typeof req.query.address === 'string' ? req.query.address.trim() : '';
   const plain = /^0x[a-fA-F0-9]{40}$/;
@@ -21,6 +19,7 @@ export default async function handler(req, res) {
   const takeRaw = Number.parseInt(req.query.take, 10);
   const skip = Number.isFinite(skipRaw) ? Math.max(0, skipRaw) : 0;
   const take = Number.isFinite(takeRaw) ? Math.min(50, Math.max(1, takeRaw)) : 20;
+  const wantsSummary = req.query.summary === 'true';
   const endpoint = 'https://api.doma.xyz/graphql';
   const safeName = value => /^[A-Za-z_][A-Za-z0-9_]*$/.test(value || '');
 
@@ -126,16 +125,58 @@ export default async function handler(req, res) {
       }
     `;
 
-    const data = await post(query, { addresses: [address], skip, take });
-    const page = data?.userActivities;
-    if (!page) throw new Error('Doma returned no userActivities response.');
+    const fetchPage = async (pageSkip, pageTake) => {
+      const data = await post(query, { addresses: [address], skip: pageSkip, take: pageTake });
+      const page = data?.userActivities;
+      if (!page) throw new Error('Doma returned no userActivities response.');
+      return page;
+    };
+
+    const page = await fetchPage(skip, take);
+    const items = page.items || [];
+    let volumeSummary = null;
+
+    if (wantsSummary) {
+      const summaryTake = 50;
+      const firstPage = await fetchPage(0, summaryTake);
+      const allItems = [...(firstPage.items || [])];
+      const totalCount = Number(firstPage.totalCount) || allItems.length;
+      const maxPages = Math.min(500, Math.ceil(totalCount / summaryTake));
+
+      for (let pageIndex = 1; pageIndex < maxPages; pageIndex += 1) {
+        const nextPage = await fetchPage(pageIndex * summaryTake, summaryTake);
+        const nextItems = nextPage.items || [];
+        allItems.push(...nextItems);
+        if (!nextPage.hasNextPage && nextItems.length < summaryTake) break;
+      }
+
+      const poolSwaps = allItems.filter(item => item.__typename === 'PoolSwapActivity');
+      const launchpadSwaps = allItems.filter(item => item.__typename === 'LaunchpadSwapActivity');
+      const sumUsd = records => records.reduce((total, item) => {
+        const value = Number(item.amountUsd);
+        return total + (Number.isFinite(value) ? value : 0);
+      }, 0);
+
+      volumeSummary = {
+        scope: 'all_indexed_activities',
+        activityCount: allItems.length,
+        poolSwapCount: poolSwaps.length,
+        poolSwapActivityVolumeUsd: Number(sumUsd(poolSwaps).toFixed(6)),
+        launchpadSwapCount: launchpadSwaps.length,
+        launchpadSwapActivityVolumeUsd: Number(sumUsd(launchpadSwaps).toFixed(6)),
+        combinedActivityVolumeUsd: Number((sumUsd(poolSwaps) + sumUsd(launchpadSwaps)).toFixed(6)),
+        walletTradingVolumeUsd: null,
+        note: 'This is the sum of indexed swap activity amountUsd values. Multi-hop and split-route transactions may be counted across multiple pools. It is not verified wallet-level trading volume.'
+      };
+    }
 
     return res.status(200).json({
       ok: true,
       source: 'Doma Mainnet Subgraph · userActivities',
       checkedAt: new Date().toISOString(),
       wallet: address,
-      activities: page.items || [],
+      activities: items,
+      volumeSummary,
       pagination: {
         totalCount: page.totalCount ?? null,
         pageSize: page.pageSize ?? take,
@@ -145,7 +186,7 @@ export default async function handler(req, res) {
         hasNextPage: page.hasNextPage ?? false
       },
       methodology: {
-        volume: 'Not calculated in this endpoint. Swap amounts, token decimals, USD pricing, and wallet attribution must be validated before reporting trading volume.',
+        volume: 'Activity volume is the sum of indexed swap records. Multi-hop and split-route transactions may be counted across multiple pools. This is not verified wallet-level trading volume.',
         note: 'This endpoint returns indexed Doma userActivities records for the supplied wallet. It does not claim to represent every raw chain transaction.'
       }
     });
