@@ -575,21 +575,25 @@ if (domaWalletForm) {
 
 
 
-      /* Flowing flame tongues around the original round medal */
+
+      /* Distinct, pointed flame tongues — no blur cloud or starburst */
       .rank-medallion{overflow:visible!important;isolation:isolate;clip-path:none!important;filter:none!important}
       .rank-medallion:after{content:none!important;display:none!important}
       .rank-medallion:before{z-index:0!important;inset:5px!important;border-radius:50%!important;clip-path:none!important}
-      .rank-medallion-core,.rank-medallion-orbit,.rank-medallion-spark{z-index:3}
-      .rank-flame{position:absolute;z-index:1;inset:-24px;border-radius:48%;pointer-events:none;opacity:var(--flame-opacity,.35);mix-blend-mode:screen;filter:url(#rankFireDistortion) blur(2px);background:radial-gradient(ellipse 17% 42% at 24% 45%,var(--flame-hot),transparent 72%),radial-gradient(ellipse 16% 48% at 74% 42%,var(--flame-main),transparent 72%),radial-gradient(ellipse 19% 52% at 48% 18%,var(--flame-hot),transparent 70%),radial-gradient(ellipse 18% 45% at 52% 82%,var(--flame-main),transparent 72%);transform-origin:50% 75%;animation:realFlameRise 1.15s ease-in-out infinite alternate}
-      .rank-medallion-orbit{z-index:2!important;inset:-8px!important;border-color:var(--rank-edge)!important;box-shadow:0 0 8px var(--rank-glow)!important}
-      .rank-rookie .rank-medallion{--flame-main:#62b9d7;--flame-hot:#b7f1ff;--flame-opacity:.18}
-      .rank-scout .rank-medallion{--flame-main:#43cbb7;--flame-hot:#b7fff0;--flame-opacity:.28}
-      .rank-navigator .rank-medallion{--flame-main:#399cff;--flame-hot:#b8e4ff;--flame-opacity:.38}
-      .rank-pioneer .rank-medallion{--flame-main:#a36cff;--flame-hot:#ead2ff;--flame-opacity:.5}
-      .rank-legend .rank-medallion{--flame-main:#ff6a24;--flame-hot:#ffe2a0;--flame-opacity:.68}
-      @keyframes realFlameRise{0%{transform:translateY(5px) scaleX(.94) scaleY(.92) rotate(-3deg);opacity:calc(var(--flame-opacity)*.78)}45%{transform:translateY(-5px) scaleX(1.08) scaleY(1.08) rotate(2deg);opacity:var(--flame-opacity)}100%{transform:translateY(-11px) scaleX(.98) scaleY(1.16) rotate(-2deg);opacity:calc(var(--flame-opacity)*1.12)}}
-      @media(max-width:560px){.rank-flame{inset:-18px}}
-      @media(prefers-reduced-motion:reduce){.rank-flame{animation:none!important}}
+      .rank-medallion-core,.rank-medallion-orbit,.rank-medallion-spark{z-index:4}
+      .rank-flame{position:absolute;z-index:1;inset:-38px;border-radius:0;pointer-events:none;opacity:var(--flame-opacity,.35);background:none!important;filter:none!important;mix-blend-mode:screen}
+      .rank-flame:before,.rank-flame:after{content:"";position:absolute;bottom:13%;width:58%;height:94%;clip-path:polygon(50% 100%,34% 83%,22% 88%,27% 67%,8% 55%,27% 57%,16% 38%,39% 50%,38% 19%,52% 43%,68% 8%,67% 48%,91% 31%,76% 61%,96% 69%,72% 78%,65% 100%);background:linear-gradient(0deg,#ff4b16 0%,#ff7b18 27%,#ffc044 55%,#fff0a8 73%,rgba(255,190,90,0) 100%);filter:drop-shadow(0 0 5px var(--flame-main));transform-origin:50% 100%;animation:flameLick 720ms ease-in-out infinite alternate}
+      .rank-flame:before{left:0;transform:rotate(-13deg) scale(.94,1);animation-delay:-260ms}
+      .rank-flame:after{right:0;transform:rotate(13deg) scale(.86,.9);animation-delay:-80ms;background:linear-gradient(0deg,#f04418 0%,var(--flame-main) 42%,var(--flame-hot) 72%,rgba(255,220,140,0) 100%)}
+      .rank-medallion-orbit{z-index:3!important;inset:-8px!important;border-color:var(--rank-edge)!important;box-shadow:0 0 8px var(--rank-glow)!important}
+      .rank-rookie .rank-medallion{--flame-main:#4baacb;--flame-hot:#c4f3ff;--flame-opacity:.25}
+      .rank-scout .rank-medallion{--flame-main:#25bba8;--flame-hot:#c4fff2;--flame-opacity:.38}
+      .rank-navigator .rank-medallion{--flame-main:#238ce8;--flame-hot:#c3e7ff;--flame-opacity:.52}
+      .rank-pioneer .rank-medallion{--flame-main:#9055dc;--flame-hot:#f0d5ff;--flame-opacity:.68}
+      .rank-legend .rank-medallion{--flame-main:#ff5a18;--flame-hot:#fff0b2;--flame-opacity:.88}
+      @keyframes flameLick{0%{transform:translateY(7px) scaleX(.84) scaleY(.78) skewX(-5deg);opacity:calc(var(--flame-opacity)*.72)}35%{transform:translateY(-3px) scaleX(1.08) scaleY(1.02) skewX(4deg);opacity:var(--flame-opacity)}70%{transform:translateY(-12px) scaleX(.92) scaleY(1.15) skewX(-3deg);opacity:calc(var(--flame-opacity)*1.12)}100%{transform:translateY(-4px) scaleX(1.04) scaleY(.96) skewX(5deg);opacity:var(--flame-opacity)}}
+      @media(max-width:560px){.rank-flame{inset:-28px}}
+      @media(prefers-reduced-motion:reduce){.rank-flame:before,.rank-flame:after{animation:none!important}}
 
 
     `;
@@ -701,7 +705,7 @@ if (domaWalletForm) {
             ' · Leaderboard: ' +
             (rank.rank != null ? '#' + esc(Number(rank.rank).toLocaleString()) : 'Not available') +
             (rank.totalEntries != null ? ' of ' + esc(Number(rank.totalEntries).toLocaleString()) + ' wallets' : '') +
-            '</span></div><div class="rank-medallion" aria-label="' + currentDomainRank.name + ' badge"><svg class="rank-fire-filter" aria-hidden="true" width="0" height="0"><filter id="rankFireDistortion" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".018 .075" numOctaves="2" seed="8" result="noise"><animate attributeName="baseFrequency" dur="1.8s" values=".018 .075;.026 .11;.018 .075" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter></svg><span class="rank-flame" aria-hidden="true"></span><span class="rank-medallion-orbit"></span><span class="rank-medallion-core">' +
+            '</span></div><div class="rank-medallion" aria-label="' + currentDomainRank.name + ' badge"><span class="rank-flame" aria-hidden="true"></span><span class="rank-medallion-orbit"></span><span class="rank-medallion-core">' +
             (currentDomainRank.name === 'Rookie' ? '◇' : currentDomainRank.name === 'Scout' ? '⌖' : currentDomainRank.name === 'Navigator' ? '✦' : currentDomainRank.name === 'Pioneer' ? '♜' : '♛') +
             '</span><span class="rank-medallion-spark">✧</span></div></div>' +
             '<div class="wallet-rank-progress">' +
