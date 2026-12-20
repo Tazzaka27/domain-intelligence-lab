@@ -16,19 +16,27 @@ export default async function handler(req, res) {
 
   const address = caip.test(input) ? input : 'eip155:97477:' + input;
   const query = `
-    query DomainScopeWalletCoverage($addresses: [AddressCAIP10!]!) {
-      all: userActivities(addresses: $addresses, take: 1, skip: 0) {
-        totalCount
+    query DomainScopeWalletRank($addresses: [AddressCAIP10!]!, $walletAddress: AddressCAIP10!) {
+      all: userActivities(addresses: $addresses, take: 1, skip: 0) { totalCount }
+      defi: userActivities(addresses: $addresses, categories: [DEFI], take: 1, skip: 0) { totalCount }
+      marketplace: userActivities(addresses: $addresses, categories: [MARKETPLACE], take: 1, skip: 0) { totalCount }
+      transfers: userActivities(addresses: $addresses, categories: [TRANSFERS], take: 1, skip: 0) { totalCount }
+      leaderboard(walletAddress: $walletAddress, scope: SEASON) {
+        walletAddress
+        rank
+        points
+        weeklyPoints
+        seasonPoints
+        totalEntries
+        scope
+        seasonNumber
+        level
+        currentLevelThreshold
+        nextLevel
+        nextThreshold
+        pointsMultiplier
       }
-      defi: userActivities(addresses: $addresses, categories: [DEFI], take: 1, skip: 0) {
-        totalCount
-      }
-      marketplace: userActivities(addresses: $addresses, categories: [MARKETPLACE], take: 1, skip: 0) {
-        totalCount
-      }
-      transfers: userActivities(addresses: $addresses, categories: [TRANSFERS], take: 1, skip: 0) {
-        totalCount
-      }
+      walletLevels { level threshold bonusPoints }
     }
   `;
 
@@ -36,27 +44,56 @@ export default async function handler(req, res) {
     const response = await fetch('https://api.doma.xyz/graphql', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey },
-      body: JSON.stringify({ query, variables: { addresses: [address] } })
+      body: JSON.stringify({ query, variables: { addresses: [address], walletAddress: address } })
     });
     const payload = await response.json().catch(() => null);
 
     if (!response.ok || payload?.errors?.length || !payload?.data?.all) {
       return res.status(502).json({
         ok: false,
-        error: 'Doma wallet activity query failed. Category coverage could not be verified.',
+        error: 'Doma wallet and leaderboard query failed.',
         upstreamStatus: response.status
       });
     }
 
+    const data = payload.data;
     const count = value => {
       if (value?.totalCount === null || value?.totalCount === undefined) return null;
       const parsed = Number(value.totalCount);
       return Number.isFinite(parsed) ? parsed : null;
     };
-    const data = payload.data;
+    const leaderboard = data.leaderboard || null;
+    const labels = {
+      TENANT: 'Tenant',
+      LANDLORD: 'Landlord',
+      DEVELOPER: 'Developer',
+      MOGUL: 'Mogul',
+      TYCOON: 'Tycoon',
+      BARON: 'Baron'
+    };
+    const points = leaderboard?.seasonPoints ?? leaderboard?.points ?? null;
+    const currentThreshold = leaderboard?.currentLevelThreshold ?? null;
+    const nextThreshold = leaderboard?.nextThreshold ?? null;
+    const pointsToNextLevel = points !== null && nextThreshold !== null
+      ? Math.max(0, Number(nextThreshold) - Number(points))
+      : null;
+    const progressPercent = points !== null && currentThreshold !== null && nextThreshold !== null &&
+      Number(nextThreshold) > Number(currentThreshold)
+      ? Math.max(0, Math.min(100,
+          ((Number(points) - Number(currentThreshold)) /
+          (Number(nextThreshold) - Number(currentThreshold))) * 100))
+      : (leaderboard?.level === 'BARON' ? 100 : null);
+
+    const officialLevels = (data.walletLevels || []).map(item => ({
+      level: item.level,
+      label: labels[item.level] || item.level,
+      threshold: item.threshold,
+      bonusPoints: item.bonusPoints
+    }));
+
     return res.status(200).json({
       ok: true,
-      source: 'Doma Mainnet Subgraph · userActivities',
+      source: 'Doma Mainnet Subgraph · userActivities + leaderboard + walletLevels',
       checkedAt: new Date().toISOString(),
       wallet: address,
       indexedActivityCount: count(data.all),
@@ -65,20 +102,29 @@ export default async function handler(req, res) {
         marketplace: count(data.marketplace),
         transfers: count(data.transfers)
       },
-      rank: (() => {
-        const total = count(data.all);
-        if (total === null) return null;
-        if (total >= 100) return { tier: 'Legend', label: 'Doma Legend', description: 'A highly active wallet with a substantial indexed footprint.' };
-        if (total >= 25) return { tier: 'Pioneer', label: 'Doma Pioneer', description: 'A wallet showing strong and consistent indexed activity.' };
-        if (total >= 5) return { tier: 'Navigator', label: 'Doma Navigator', description: 'A wallet building meaningful activity across Doma.' };
-        if (total >= 1) return { tier: 'Scout', label: 'Doma Scout', description: 'A wallet beginning to explore Doma activity.' };
-        return { tier: 'Rookie', label: 'Doma Rookie', description: 'A wallet at the beginning of its Doma journey.' };
-      })(),
+      rank: leaderboard ? {
+        source: 'Doma Subgraph leaderboard',
+        scope: leaderboard.scope,
+        seasonNumber: leaderboard.seasonNumber,
+        rank: leaderboard.rank,
+        totalEntries: leaderboard.totalEntries,
+        points,
+        seasonPoints: leaderboard.seasonPoints,
+        weeklyPoints: leaderboard.weeklyPoints,
+        level: leaderboard.level,
+        levelLabel: labels[leaderboard.level] || leaderboard.level,
+        currentLevelThreshold: currentThreshold,
+        nextLevel: leaderboard.nextLevel,
+        nextLevelLabel: labels[leaderboard.nextLevel] || leaderboard.nextLevel,
+        nextThreshold,
+        pointsToNextLevel,
+        progressPercent,
+        pointsMultiplier: leaderboard.pointsMultiplier
+      } : null,
+      officialLevels,
       methodology: {
-        status: 'PILOT — INTERNAL DOMAINSCOPE ACTIVITY RANK',
-        rank: 'Doma Legend: 100+; Doma Pioneer: 25–99; Doma Navigator: 5–24; Doma Scout: 1–4; Doma Rookie: 0 indexed userActivities. These are initial heuristic bands and may be recalibrated after observing a representative wallet sample.',
-        volume: 'Not verified. No trading-volume value is reported until swap activity fields, token decimals, price source, and wallet attribution are validated.',
-        note: 'Rank is based only on the Doma Subgraph userActivities totalCount for the wallet. It is not an official Doma rank, does not use leaderboard points, and does not measure USD volume. DEFI, MARKETPLACE and TRANSFERS are category breakdowns and may be subsets of the total; do not add them to the total. Indexed activity is not guaranteed to equal every raw blockchain transaction or campaign counter.'
+        rank: 'Doma level and leaderboard position are returned by the Doma Mainnet Subgraph leaderboard query using SEASON scope. Level thresholds and bonus points are returned by walletLevels.',
+        activity: 'Indexed activity counts are separate from Doma leaderboard points and are not used to infer wallet level.'
       }
     });
   } catch {
