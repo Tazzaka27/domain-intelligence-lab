@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
- "name": "domain-intelligence-lab",
+  "name": "domain-intelligence-lab",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-20",
   "compatibility_flags": ["nodejs_compat"],
@@ -11,6 +11,6 @@
   },
   "vars": {
     "POLICY_WORKER_URL": "https://edge-api.d3.com/v1/decision",
-    "ORIGIN_URL": "https://domain-intelligence-lab-44ko.vercel.app"
+    "ORIGIN_URL": "https://domain-intelligence-lab-44ko-npp2ud2co-aleiya-s-projects.vercel.app"
   }
 }
