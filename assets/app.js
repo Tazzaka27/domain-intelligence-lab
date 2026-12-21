@@ -935,51 +935,25 @@ if (!window.__domainScopeLogoMotionBound) {
     audio.load();
     setPlayButton(false);
   }
-  function waitUntilPlayable() {
-    if (audio.readyState >= 3) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const ready = () => { cleanup(); resolve(); };
-      const failed = () => { cleanup(); reject(new Error('Audio could not be loaded')); };
-      const cleanup = () => {
-        audio.removeEventListener('canplay', ready);
-        audio.removeEventListener('error', failed);
-      };
-      audio.addEventListener('canplay', ready, { once: true });
-      audio.addEventListener('error', failed, { once: true });
-      // showTrack() already called load(); do not restart the request here.
-    });
-  }
-  async function play() {
-    try {
-      if (!audio.src) showTrack();
-      loadingMessage = true;
-      $('.ds-radio-artist').textContent = 'Loading audio…';
-      await waitUntilPlayable();
-      if (pendingStartAtZero) {
-        // Wait for metadata so the browser has a valid timeline before seeking.
-        if (audio.readyState < 1) {
-          await new Promise((resolve, reject) => {
-            const ready = () => { cleanup(); resolve(); };
-            const failed = () => { cleanup(); reject(new Error('Audio metadata unavailable')); };
-            const cleanup = () => {
-              audio.removeEventListener('loadedmetadata', ready);
-              audio.removeEventListener('error', failed);
-            };
-            audio.addEventListener('loadedmetadata', ready, { once: true });
-            audio.addEventListener('error', failed, { once: true });
-          });
-        }
-        audio.currentTime = 0;
-        pendingStartAtZero = false;
-      }
-      await audio.play();
-      loadingMessage = false;
-      $('.ds-radio-artist').textContent = audio.muted ? 'Playing muted · tap Play for sound' : tracks[index].artist;
-      setPlayButton(true);
-    } catch (_) {
-      loadingMessage = false;
-      $('.ds-radio-artist').textContent = 'Tap play to retry audio';
-      setPlayButton(false);
+  function play() {
+    if (!audio.src) showTrack();
+    // Start playback directly inside the user's click gesture. Waiting for canplay
+    // before calling play() can lose browser user activation and leave audio silent.
+    audio.muted = false;
+    audio.volume = Number($('.ds-radio-volume').value || 0.65);
+    loadingMessage = true;
+    $('.ds-radio-artist').textContent = 'Loading audio…';
+    const playback = audio.play();
+    if (playback && typeof playback.then === 'function') {
+      playback.then(() => {
+        loadingMessage = false;
+        $('.ds-radio-artist').textContent = tracks[index].artist;
+        setPlayButton(true);
+      }).catch(() => {
+        loadingMessage = false;
+        $('.ds-radio-artist').textContent = 'Audio blocked or unavailable — tap Play to retry';
+        setPlayButton(false);
+      });
     }
   }
   function pause() {
@@ -1057,9 +1031,8 @@ if (!window.__domainScopeLogoMotionBound) {
     setPlayButton(false);
   });
   audio.volume = 0.65;
-  audio.muted = true; // Muted autoplay is permitted by modern mobile browsers.
-  showTrack();
-  play(); // Starts at 00:00 muted; the first Play tap enables sound.
+  audio.muted = false;
+  showTrack(); // Wait for an explicit user tap; never start silently.
 })();
 
 // Mobile navigation: a dedicated expandable menu for narrow screens.
