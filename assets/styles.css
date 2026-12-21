@@ -1014,3 +1014,20 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
 .ds-radio-current{font-size:8px}
 .ds-radio-select{font-size:9px;padding:5px 6px}
 @media(max-width:520px){.ds-mini-radio{left:10px;bottom:10px}.ds-radio-panel{width:min(228px,calc(100vw - 20px))}}
+
+
+/* Final compact radio sizing for small screens */
+.ds-mini-radio{left:12px;bottom:12px;max-width:calc(100vw - 24px)}
+.ds-radio-panel{width:min(210px,calc(100vw - 24px));padding:9px;border-radius:11px}
+.ds-radio-head{font-size:8px;min-height:22px}
+.ds-radio-close{width:24px;height:24px;font-size:17px}
+.ds-radio-info{margin:6px 0;gap:2px}
+.ds-radio-title{font-size:10px}
+.ds-radio-artist{font-size:9px}
+.ds-radio-actions{gap:4px}
+.ds-radio-actions button{width:25px;height:25px;flex-basis:25px;font-size:9px}
+.ds-radio-volume{width:48px}
+.ds-radio-trackline{margin-top:7px;gap:5px}
+.ds-radio-current{font-size:8px}
+.ds-radio-select{font-size:8px;padding:4px 5px}
+@media(max-width:520px){.ds-mini-radio{left:10px;bottom:10px}.ds-radio-panel{width:min(205px,calc(100vw - 20px))}}
