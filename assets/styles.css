@@ -1080,3 +1080,70 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
   header:not(.site-header).ds-mobile-nav-open>nav{display:flex}
   header:not(.site-header)>nav a{display:block;padding:10px;border-top:1px solid rgba(255,255,255,.06)}
 }
+
+
+/* Hotfix: neutralize generic aside/card rules on the fixed radio control */
+.ds-mini-radio{
+  position:fixed!important;
+  left:auto!important;
+  right:14px!important;
+  bottom:14px!important;
+  z-index:1000!important;
+  display:block!important;
+  width:auto!important;
+  max-width:calc(100vw - 28px)!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--text);
+}
+.ds-mini-radio .ds-radio-toggle-panel{
+  display:grid!important;
+  place-items:center!important;
+  width:44px!important;
+  height:44px!important;
+  min-width:44px!important;
+  min-height:44px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid rgba(91,214,197,.55)!important;
+  border-radius:50%!important;
+  background:#0d1c29!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.35)!important;
+}
+.ds-mini-radio .ds-radio-panel{
+  width:min(260px,calc(100vw - 28px))!important;
+  max-width:calc(100vw - 28px)!important;
+  margin:0 0 9px!important;
+  padding:12px!important;
+  border:1px solid rgba(91,214,197,.32)!important;
+  border-radius:14px!important;
+  background:rgba(7,17,27,.98)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.42)!important;
+}
+.ds-mini-radio .ds-radio-panel[hidden]{display:none!important}
+.ds-mini-radio .ds-radio-actions{display:flex!important;align-items:center;gap:7px}
+.ds-mini-radio .ds-radio-actions button{flex:0 0 30px;width:30px;height:30px;padding:0}
+.ds-mini-radio .ds-radio-volume{width:65px;min-width:40px}
+@media(max-width:760px){
+  .ds-mini-radio{right:12px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;left:auto!important}
+  body:has(.wallet-intelligence-panel) .ds-mini-radio{right:12px!important;left:auto!important}
+  .wallet-rank-hero{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:12px!important;
+    padding:22px 16px!important;
+    text-align:center!important;
+  }
+  .wallet-rank-hero .rank-copy{width:100%!important;min-width:0!important;text-align:center!important}
+  .wallet-rank-hero .rank-copy h3{font-size:clamp(30px,9vw,42px)!important;line-height:1.05!important}
+  .wallet-rank-hero .rank-description{max-width:100%;overflow-wrap:anywhere}
+  .wallet-rank-hero .rank-medallion{width:76px!important;height:76px!important;flex:0 0 76px!important;margin:0 auto!important}
+  .wallet-intelligence-panel{overflow:hidden}
+}
