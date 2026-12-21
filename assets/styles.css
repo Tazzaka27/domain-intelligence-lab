@@ -997,3 +997,20 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
     padding-top: 34px !important;
   }
 }
+
+
+/* DomainScope Radio: smaller footprint and clearer close control */
+.ds-mini-radio{left:12px;bottom:12px;max-width:calc(100vw - 24px)}
+.ds-radio-panel{width:min(238px,calc(100vw - 24px));padding:10px;border-radius:12px}
+.ds-radio-head{font-size:9px;min-height:22px}
+.ds-radio-close{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;background:#102536;color:var(--text);font-size:18px;line-height:1}
+.ds-radio-info{margin:7px 0}
+.ds-radio-title{font-size:11px}
+.ds-radio-artist{font-size:9px}
+.ds-radio-actions{gap:5px}
+.ds-radio-actions button{width:27px;height:27px;flex-basis:27px}
+.ds-radio-volume{width:58px}
+.ds-radio-trackline{margin-top:8px;gap:6px}
+.ds-radio-current{font-size:8px}
+.ds-radio-select{font-size:9px;padding:5px 6px}
+@media(max-width:520px){.ds-mini-radio{left:10px;bottom:10px}.ds-radio-panel{width:min(228px,calc(100vw - 20px))}}
