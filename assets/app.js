@@ -239,12 +239,16 @@ if (domaSearchForm) {
         panel.textContent = 'Collecting Doma indexed data and public DNS observations…';
         try {
           const reportCheckedAt = new Date().toISOString();
-          const queryDns = async (name, type, dnssec = false) => {
-            const params = new URLSearchParams({ name, type });
-            if (dnssec) params.set('do', '1');
-            const response = await fetch('https://dns.google/resolve?' + params.toString());
-            if (!response.ok) throw new Error('Public DNS lookup failed.');
-            return response.json();
+          const queryDns = async (name, type) => {
+            const params = new URLSearchParams({ domain: name, types: type });
+            const response = await fetch('/api/dns-lookup?' + params.toString());
+            const payload = await response.json();
+            if (!response.ok || !payload.ok) throw new Error(payload.error || 'Public DNS lookup failed.');
+            const record = (payload.records || []).find(item => item.type === type);
+            return {
+              Answer: (record?.answers || []).map(answer => ({ data: answer.data })),
+              AD: record?.authenticatedData === true
+            };
           };
           const [activityResponse, dnsResults, spfResponse, dmarcResponse, dnssecResponse, httpsResponse] = await Promise.all([
             fetch('/api/doma-activities?' + new URLSearchParams({ name: domain, take: '50', skip: '0' })),
@@ -254,7 +258,7 @@ if (domaSearchForm) {
             })),
             queryDns(domain, 'TXT'),
             queryDns('_dmarc.' + domain, 'TXT'),
-            queryDns(domain, 'DS', true),
+            queryDns(domain, 'DS'),
             fetch('/api/domain-https?' + new URLSearchParams({ domain })).then(response => response.json())
           ]);
           const spfRecords = (spfResponse.Answer || []).map(item => item.data).filter(value => /v=spf1/i.test(value));
