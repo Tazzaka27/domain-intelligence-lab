@@ -940,7 +940,7 @@ if (!window.__domainScopeLogoMotionBound) {
       };
       audio.addEventListener('canplay', ready, { once: true });
       audio.addEventListener('error', failed, { once: true });
-      audio.load();
+      // showTrack() already called load(); do not restart the request here.
     });
   }
   async function play() {
@@ -950,6 +950,19 @@ if (!window.__domainScopeLogoMotionBound) {
       $('.ds-radio-artist').textContent = 'Loading audio…';
       await waitUntilPlayable();
       if (pendingStartAtZero) {
+        // Wait for metadata so the browser has a valid timeline before seeking.
+        if (audio.readyState < 1) {
+          await new Promise((resolve, reject) => {
+            const ready = () => { cleanup(); resolve(); };
+            const failed = () => { cleanup(); reject(new Error('Audio metadata unavailable')); };
+            const cleanup = () => {
+              audio.removeEventListener('loadedmetadata', ready);
+              audio.removeEventListener('error', failed);
+            };
+            audio.addEventListener('loadedmetadata', ready, { once: true });
+            audio.addEventListener('error', failed, { once: true });
+          });
+        }
         audio.currentTime = 0;
         pendingStartAtZero = false;
       }
