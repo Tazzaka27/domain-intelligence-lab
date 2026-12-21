@@ -1009,8 +1009,8 @@ if (!window.__domainScopeLogoMotionBound) {
 
 // Mobile navigation: a dedicated expandable menu for narrow screens.
 (() => {
-  document.querySelectorAll('.site-header').forEach(header => {
-    const nav = header.querySelector('.main-nav');
+  document.querySelectorAll('header').forEach(header => {
+    const nav = header.querySelector('.main-nav, nav');
     if (!nav || header.querySelector('.ds-mobile-menu-button')) return;
     const button = document.createElement('button');
     button.className = 'ds-mobile-menu-button';
