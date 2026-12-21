@@ -1185,3 +1185,15 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
   #doma-wallet-result .wallet-rank-hero{flex-direction:column!important;align-items:center!important;text-align:center!important}
   #doma-wallet-result .wallet-rank-hero .rank-copy{width:100%!important;text-align:center!important}
 }
+
+/* DomainScope Radio timeline controls */
+.ds-mini-radio .ds-radio-seek-row{
+  display:grid;grid-template-columns:34px minmax(70px,1fr) 34px;align-items:center;gap:7px;
+  margin:10px 0 8px;color:var(--muted,#9aabb8);font-size:10px;font-variant-numeric:tabular-nums;
+}
+.ds-mini-radio .ds-radio-seek{
+  width:100%;min-width:0;height:4px;margin:0;accent-color:var(--accent,#5bd6c5);cursor:pointer;
+}
+.ds-mini-radio .ds-radio-seek:disabled{cursor:default;opacity:.45}
+.ds-mini-radio .ds-radio-elapsed{text-align:left}
+.ds-mini-radio .ds-radio-duration{text-align:right}

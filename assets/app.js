@@ -1,3 +1,4 @@
+(() => {
 
 document.querySelectorAll('#year').forEach(e => {
   e.textContent = new Date().getFullYear();
@@ -899,6 +900,11 @@ if (!window.__domainScopeLogoMotionBound) {
         <button type="button" class="ds-radio-next" aria-label="Next track">▶|</button>
         <input class="ds-radio-volume" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="Volume">
       </div>
+      <div class="ds-radio-seek-row">
+        <span class="ds-radio-elapsed">0:00</span>
+        <input class="ds-radio-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek within track">
+        <span class="ds-radio-duration">0:00</span>
+      </div>
       <div class="ds-radio-trackline"><span class="ds-radio-current">01 / 04</span><select class="ds-radio-select" aria-label="Choose song">
         <option value="0">What I Know — Dallerium</option>
         <option value="1">See You Again — Welvish</option>
@@ -929,51 +935,25 @@ if (!window.__domainScopeLogoMotionBound) {
     audio.load();
     setPlayButton(false);
   }
-  function waitUntilPlayable() {
-    if (audio.readyState >= 3) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const ready = () => { cleanup(); resolve(); };
-      const failed = () => { cleanup(); reject(new Error('Audio could not be loaded')); };
-      const cleanup = () => {
-        audio.removeEventListener('canplay', ready);
-        audio.removeEventListener('error', failed);
-      };
-      audio.addEventListener('canplay', ready, { once: true });
-      audio.addEventListener('error', failed, { once: true });
-      // showTrack() already called load(); do not restart the request here.
-    });
-  }
-  async function play() {
-    try {
-      if (!audio.src) showTrack();
-      loadingMessage = true;
-      $('.ds-radio-artist').textContent = 'Loading audio…';
-      await waitUntilPlayable();
-      if (pendingStartAtZero) {
-        // Wait for metadata so the browser has a valid timeline before seeking.
-        if (audio.readyState < 1) {
-          await new Promise((resolve, reject) => {
-            const ready = () => { cleanup(); resolve(); };
-            const failed = () => { cleanup(); reject(new Error('Audio metadata unavailable')); };
-            const cleanup = () => {
-              audio.removeEventListener('loadedmetadata', ready);
-              audio.removeEventListener('error', failed);
-            };
-            audio.addEventListener('loadedmetadata', ready, { once: true });
-            audio.addEventListener('error', failed, { once: true });
-          });
-        }
-        audio.currentTime = 0;
-        pendingStartAtZero = false;
-      }
-      await audio.play();
-      loadingMessage = false;
-      $('.ds-radio-artist').textContent = audio.muted ? 'Playing muted · tap Play for sound' : tracks[index].artist;
-      setPlayButton(true);
-    } catch (_) {
-      loadingMessage = false;
-      $('.ds-radio-artist').textContent = 'Tap play to retry audio';
-      setPlayButton(false);
+  function play() {
+    if (!audio.src) showTrack();
+    // Start playback directly inside the user's click gesture. Waiting for canplay
+    // before calling play() can lose browser user activation and leave audio silent.
+    audio.muted = false;
+    audio.volume = Number($('.ds-radio-volume').value || 0.65);
+    loadingMessage = true;
+    $('.ds-radio-artist').textContent = 'Loading audio…';
+    const playback = audio.play();
+    if (playback && typeof playback.then === 'function') {
+      playback.then(() => {
+        loadingMessage = false;
+        $('.ds-radio-artist').textContent = tracks[index].artist;
+        setPlayButton(true);
+      }).catch(() => {
+        loadingMessage = false;
+        $('.ds-radio-artist').textContent = 'Audio blocked or unavailable — tap Play to retry';
+        setPlayButton(false);
+      });
     }
   }
   function pause() {
@@ -1009,6 +989,32 @@ if (!window.__domainScopeLogoMotionBound) {
   $('.ds-radio-next').addEventListener('click', () => changeTrack(index + 1, true));
   $('.ds-radio-select').addEventListener('change', e => changeTrack(Number(e.target.value), true));
   $('.ds-radio-volume').addEventListener('input', e => audio.volume = Number(e.target.value));
+  const seek = $('.ds-radio-seek');
+  const elapsed = $('.ds-radio-elapsed');
+  const duration = $('.ds-radio-duration');
+  const formatTime = seconds => {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const value = Math.floor(seconds);
+    return Math.floor(value / 60) + ':' + String(value % 60).padStart(2, '0');
+  };
+  const updateTimeline = () => {
+    const total = Number.isFinite(audio.duration) ? audio.duration : 0;
+    const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    seek.max = '1000';
+    seek.value = total > 0 ? String(Math.round(current / total * 1000)) : '0';
+    elapsed.textContent = formatTime(current);
+    duration.textContent = formatTime(total);
+    seek.disabled = total <= 0;
+  };
+  seek.addEventListener('input', () => {
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    const nextTime = Number(seek.value) / 1000 * audio.duration;
+    try { audio.currentTime = nextTime; } catch (_) {}
+  });
+  audio.addEventListener('timeupdate', updateTimeline);
+  audio.addEventListener('durationchange', updateTimeline);
+  audio.addEventListener('loadedmetadata', updateTimeline);
+  audio.addEventListener('seeked', updateTimeline);
   audio.addEventListener('ended', () => changeTrack(index + 1, true));
   audio.addEventListener('waiting', () => {
     loadingMessage = true;
@@ -1025,9 +1031,8 @@ if (!window.__domainScopeLogoMotionBound) {
     setPlayButton(false);
   });
   audio.volume = 0.65;
-  audio.muted = true; // Muted autoplay is permitted by modern mobile browsers.
-  showTrack();
-  play(); // Starts at 00:00 muted; the first Play tap enables sound.
+  audio.muted = false;
+  showTrack(); // Wait for an explicit user tap; never start silently.
 })();
 
 // Mobile navigation: a dedicated expandable menu for narrow screens.
@@ -1053,4 +1058,79 @@ if (!window.__domainScopeLogoMotionBound) {
       button.textContent = '☰ Menu';
     }));
   });
+})();
+
+// Keep one audio element alive while same-origin pages are swapped in.
+(() => {
+  if (window.__domainScopePersistentNavigation) return;
+  window.__domainScopePersistentNavigation = true;
+
+  const isInternalPage = url =>
+    url.origin === location.origin &&
+    (url.pathname === '/' || url.pathname.endsWith('.html'));
+
+  async function loadPage(url, addHistory) {
+    const response = await fetch(url.href, { credentials: 'same-origin' });
+    if (!response.ok) throw new Error('Page request failed');
+    const html = await response.text();
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    if (!parsed.body) throw new Error('Page content unavailable');
+
+    const radio = document.querySelector('.ds-mini-radio');
+    const scripts = Array.from(parsed.body.querySelectorAll('script'));
+    scripts.forEach(script => script.remove());
+
+    document.title = parsed.title || document.title;
+    const description = parsed.querySelector('meta[name="description"]');
+    let currentDescription = document.querySelector('meta[name="description"]');
+    if (description) {
+      if (!currentDescription) {
+        currentDescription = document.createElement('meta');
+        currentDescription.name = 'description';
+        document.head.appendChild(currentDescription);
+      }
+      currentDescription.content = description.content;
+    }
+
+    Array.from(document.body.attributes).forEach(attribute => document.body.removeAttribute(attribute.name));
+    Array.from(parsed.body.attributes).forEach(attribute => document.body.setAttribute(attribute.name, attribute.value));
+    document.body.replaceChildren(...Array.from(parsed.body.childNodes));
+    if (radio) document.body.appendChild(radio);
+
+    if (addHistory) history.pushState({ domainscope: true }, '', url.href);
+    window.scrollTo(0, 0);
+
+    for (const oldScript of scripts) {
+      const script = document.createElement('script');
+      Array.from(oldScript.attributes).forEach(attribute => script.setAttribute(attribute.name, attribute.value));
+      if (oldScript.src) {
+        script.async = false;
+        await new Promise((resolve, reject) => {
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Could not load ' + oldScript.src));
+          document.body.appendChild(script);
+        });
+      } else {
+        script.textContent = oldScript.textContent;
+        document.body.appendChild(script);
+      }
+    }
+  }
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link || link.target || link.hasAttribute('download') || link.relList.contains('external')) return;
+    let url;
+    try { url = new URL(link.href, location.href); } catch (_) { return; }
+    if (!isInternalPage(url) || url.href === location.href || url.hash && url.pathname === location.pathname) return;
+    event.preventDefault();
+    loadPage(url, true).catch(() => { location.href = url.href; });
+  });
+
+  window.addEventListener('popstate', () => {
+    loadPage(new URL(location.href), false).catch(() => { location.reload(); });
+  });
+})();
+
 })();
