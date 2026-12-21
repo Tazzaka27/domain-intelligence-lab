@@ -1,0 +1,38 @@
+# DomainScope Agent Reference
+
+This document is a public navigation and integration note for automated research clients and human developers.
+
+## Canonical origin
+https://www.domainscopelab.xyz
+
+## Discovery order
+1. Read /llms.txt for a compact project map.
+2. Read /docs.html for endpoint behavior, examples, and limitations.
+3. Read /openapi.json for machine-readable API paths and parameters.
+4. Use /about.html for project scope and independence.
+5. Use /sitemap.xml to discover public pages.
+
+## API policy
+- Read-only GET endpoints only.
+- Base URL: https://www.domainscopelab.xyz
+- Never request, guess, or expose upstream API keys.
+- Respect HTTP status codes and endpoint-specific parameter limits.
+- Use modest request frequency and cache responses when practical.
+- Keep source labels, retrieval timestamps, and methodology notes with derived results.
+
+## Available interfaces
+- /api/doma-status
+- /api/doma-names
+- /api/doma-activities
+- /api/doma-schema
+- /api/doma-wallet
+- /api/doma-wallet-activity
+- /api/domain-https
+- /api/tld-registry
+
+## Interpretation rules
+- Doma responses are indexed upstream data; they may not represent every raw chain event.
+- Wallet swap activity volume is not verified wallet-level trading volume.
+- DNS and HTTPS checks are observations at a particular time, not security certifications.
+- Missing values must remain unknown; do not manufacture estimates.
+- DomainScope is an independent project and is not endorsed by Doma or D3.
