@@ -968,7 +968,7 @@ if (!window.__domainScopeLogoMotionBound) {
       }
       await audio.play();
       loadingMessage = false;
-      $('.ds-radio-artist').textContent = tracks[index].artist;
+      $('.ds-radio-artist').textContent = audio.muted ? 'Playing muted · tap Play for sound' : tracks[index].artist;
       setPlayButton(true);
     } catch (_) {
       loadingMessage = false;
@@ -995,7 +995,16 @@ if (!window.__domainScopeLogoMotionBound) {
     $('.ds-radio-panel').hidden = true;
     $('.ds-radio-toggle-panel').setAttribute('aria-expanded', 'false');
   });
-  $('.ds-radio-play').addEventListener('click', () => audio.paused ? play() : pause());
+  $('.ds-radio-play').addEventListener('click', () => {
+    if (audio.muted) {
+      audio.muted = false;
+      $('.ds-radio-artist').textContent = tracks[index].artist;
+      if (audio.paused) play();
+      else setPlayButton(true);
+      return;
+    }
+    audio.paused ? play() : pause();
+  });
   $('.ds-radio-prev').addEventListener('click', () => changeTrack(index - 1, true));
   $('.ds-radio-next').addEventListener('click', () => changeTrack(index + 1, true));
   $('.ds-radio-select').addEventListener('change', e => changeTrack(Number(e.target.value), true));
@@ -1016,8 +1025,9 @@ if (!window.__domainScopeLogoMotionBound) {
     setPlayButton(false);
   });
   audio.volume = 0.65;
+  audio.muted = true; // Muted autoplay is permitted by modern mobile browsers.
   showTrack();
-  play(); // Attempt audible autoplay; browsers may require the visitor to tap Play.
+  play(); // Starts at 00:00 muted; the first Play tap enables sound.
 })();
 
 // Mobile navigation: a dedicated expandable menu for narrow screens.
