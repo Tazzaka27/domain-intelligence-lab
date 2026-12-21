@@ -1014,3 +1014,61 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
 .ds-radio-current{font-size:7px}
 .ds-radio-select{font-size:8px;padding:4px 5px}
 @media(max-width:520px){.ds-mini-radio{left:10px;bottom:10px}.ds-radio-panel{width:min(205px,calc(100vw - 20px));padding:8px}}
+
+
+/* Final responsive system — shared by every DomainScope page */
+.ds-mobile-menu-button{display:none}
+@media (max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body{min-width:0}
+  .site-header{width:100%;max-width:100%;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+  .site-header .brand{min-width:0;font-size:19px}
+  .site-header .brand-logo{width:34px;height:34px}
+  .ds-mobile-menu-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--accent);font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+  .site-header .main-nav{display:none;order:3;width:100%;min-width:0;margin:0;padding:10px 0 4px;flex-direction:column;align-items:stretch;gap:0;overflow:visible;white-space:normal}
+  .site-header.ds-mobile-nav-open .main-nav{display:flex}
+  .site-header .main-nav a{display:block;padding:11px 10px;border-top:1px solid rgba(255,255,255,.06);font-size:14px}
+  .site-header .header-link{display:none}
+  .site-header.ds-mobile-nav-open .header-link{display:inline-flex;order:4;align-self:flex-start;margin:4px 0 2px}
+  main{width:100%;max-width:100%;min-width:0;padding:36px 16px 96px}
+  main>*,section,article,aside,form{min-width:0;max-width:100%}
+  img,svg,video,canvas,iframe{max-width:100%}
+  h1,h2,h3,h4,p,small,strong,code{overflow-wrap:anywhere}
+  .grid,.explore-grid,.dns-record-grid,.dns-explain-grid{grid-template-columns:minmax(0,1fr)}
+  .inputrow{min-width:0}
+  .site-footer{width:100%;padding:22px 16px;flex-wrap:wrap}
+  .ds-mini-radio{left:auto!important;right:12px!important;bottom:14px!important;max-width:calc(100vw - 24px)}
+  .ds-radio-panel{width:min(235px,calc(100vw - 24px))!important}
+  .ds-floating-streak{right:12px;bottom:58px;max-width:calc(100vw - 24px)}
+  body:has(.wallet-intelligence-panel) main{padding:26px 12px 110px}
+  .wallet-intelligence-panel,.wallet-rank-hero,.wallet-volume-card,.wallet-breakdown,.wallet-rank-guide,.wallet-recent{width:100%;max-width:100%;min-width:0}
+  .wallet-intelligence-panel{padding:14px!important}
+  .wallet-panel-top{align-items:flex-start;flex-wrap:wrap;gap:12px}
+  .wallet-rank-hero{grid-template-columns:minmax(0,1fr) 86px!important;gap:12px!important;padding:18px!important}
+  .wallet-rank-hero h2,.wallet-rank-hero h3{font-size:clamp(23px,7vw,34px)!important;overflow-wrap:anywhere}
+  .wallet-rank-hero p{font-size:13px;line-height:1.65}
+  .rank-medallion{width:76px!important;height:76px!important}
+  .wallet-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .wallet-stat-card{min-width:0;padding:12px!important}
+  .wallet-stat-card strong{font-size:clamp(20px,6vw,26px)!important}
+  .wallet-stat-card small{font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+  .wallet-volume-card{padding:15px!important}
+  .wallet-provenance{grid-template-columns:64px minmax(0,1fr)!important;gap:8px}
+  .wallet-provenance code{overflow-wrap:anywhere;word-break:break-word}
+}
+@media(max-width:420px){
+  main{padding-left:12px;padding-right:12px}
+  .site-header{padding-left:12px;padding-right:12px}
+  .wallet-stat-grid{grid-template-columns:minmax(0,1fr)!important}
+  .wallet-rank-hero{grid-template-columns:minmax(0,1fr)!important;text-align:center}
+  .rank-medallion{margin:0 auto}
+  .wallet-rank-hero .rank-copy{text-align:center;min-width:0}
+  .wallet-rank-hero .rank-meta,.wallet-rank-hero .rank-details{justify-content:center;flex-wrap:wrap}
+  .wallet-stat-card{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:10px;align-items:center}
+  .wallet-stat-card .wallet-stat-icon{grid-row:span 3}
+  .wallet-stat-card strong{grid-column:2}
+  .wallet-stat-card small{grid-column:2}
+  .dns-search-panel,.dns-output-wrap{padding:15px}
+  .dns-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .streak-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
