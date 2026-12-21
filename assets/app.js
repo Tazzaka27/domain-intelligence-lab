@@ -1004,6 +1004,7 @@ if (!window.__domainScopeLogoMotionBound) {
   });
   audio.volume = 0.65;
   showTrack();
+  play(); // Attempt audible autoplay; browsers may require the visitor to tap Play.
 })();
 
 // Mobile navigation: a dedicated expandable menu for narrow screens.
