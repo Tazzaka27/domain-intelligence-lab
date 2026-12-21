@@ -1,0 +1,378 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DomainScope Public Research API",
+    "version": "1.0.0",
+    "description": "Read-only public endpoints for Doma domain and wallet research, HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt fields. DomainScope is independent and not affiliated with Doma or D3."
+  },
+  "servers": [
+    {
+      "url": "https://www.domainscopelab.xyz"
+    }
+  ],
+  "paths": {
+    "/api/doma-status": {
+      "get": {
+        "summary": "Check Doma Subgraph connection",
+        "responses": {
+          "200": {
+            "description": "Connection test result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "network": {
+                      "type": "string"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server-side Doma API key is not configured"
+          },
+          "502": {
+            "description": "Upstream connection or GraphQL failure"
+          }
+        }
+      }
+    },
+    "/api/doma-names": {
+      "get": {
+        "summary": "Search or browse indexed Doma domain records",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 10
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated domain records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "totalCount": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid search input"
+          },
+          "502": {
+            "description": "Doma upstream query failed"
+          }
+        }
+      }
+    },
+    "/api/doma-activities": {
+      "get": {
+        "summary": "Read indexed activity for a Doma domain",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activity records and pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid domain name"
+          },
+          "502": {
+            "description": "Doma upstream query failed"
+          }
+        }
+      }
+    },
+    "/api/doma-schema": {
+      "get": {
+        "summary": "Inspect selected Doma GraphQL schema fields",
+        "responses": {
+          "200": {
+            "description": "Schema metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Schema introspection failed"
+          }
+        }
+      }
+    },
+    "/api/doma-wallet": {
+      "get": {
+        "summary": "Read Doma wallet level and leaderboard information",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0x[a-fA-F0-9]{40}|eip155:[0-9]+:0x[a-fA-F0-9]{40})$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet profile, indexed activity and leaderboard data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid wallet address"
+          },
+          "502": {
+            "description": "Doma upstream query failed"
+          }
+        }
+      }
+    },
+    "/api/doma-wallet-activity": {
+      "get": {
+        "summary": "Read indexed Doma wallet activity",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "summary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "description": "When true, computes a summary over indexed activity pages and may take longer."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet activity records and optional volume summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid wallet address"
+          },
+          "502": {
+            "description": "Doma upstream query failed"
+          }
+        }
+      }
+    },
+    "/api/domain-https": {
+      "get": {
+        "summary": "Check HTTPS endpoint reachability for a public hostname",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 253
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reachability observation; false is a valid observation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "httpsReachable": {
+                      "type": "boolean"
+                    },
+                    "httpStatus": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid hostname"
+          }
+        }
+      }
+    },
+    "/api/tld-registry": {
+      "get": {
+        "summary": "Read cached IANA TLD registry data",
+        "responses": {
+          "200": {
+            "description": "IANA registry records and source metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "IANA registry unavailable"
+          }
+        }
+      }
+    }
+  }
+}
