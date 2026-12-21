@@ -17,7 +17,7 @@ https://www.domainscopelab.xyz
 - Base URL: https://www.domainscopelab.xyz
 - Never request, guess, or expose upstream API keys.
 - Respect HTTP status codes and endpoint-specific parameter limits.
-- Use modest request frequency and cache responses when practical.
+- Use modest request frequency and cache responses when practical. Respect HTTP 429 and Retry-After. Current rate limits are best-effort per server instance, not a global quota.
 - Keep source labels, retrieval timestamps, and methodology notes with derived results.
 
 ## Available interfaces
@@ -27,12 +27,13 @@ https://www.domainscopelab.xyz
 - /api/doma-schema
 - /api/doma-wallet
 - /api/doma-wallet-activity
+- /api/dns-lookup
 - /api/domain-https
 - /api/tld-registry
 
 ## Interpretation rules
 - Doma responses are indexed upstream data; they may not represent every raw chain event.
 - Wallet swap activity volume is not verified wallet-level trading volume.
-- DNS and HTTPS checks are observations at a particular time, not security certifications.
+- DNS and HTTPS checks are observations at a particular time, not security certifications. The HTTPS checker only connects to validated public IPv4 addresses and does not follow redirects.
 - Missing values must remain unknown; do not manufacture estimates.
 - DomainScope is an independent project and is not endorsed by Doma or D3.
