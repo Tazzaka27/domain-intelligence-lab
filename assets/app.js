@@ -876,7 +876,7 @@ if (!window.__domainScopeLogoMotionBound) {
 }
 
 
-// DomainScope Radio — compact, user-supplied playlist
+// DomainScope Radio — stable loading and deterministic track starts
 (() => {
   if (window.__domainScopeMiniRadio) return;
   window.__domainScopeMiniRadio = true;
@@ -892,7 +892,7 @@ if (!window.__domainScopeLogoMotionBound) {
     <button class="ds-radio-toggle-panel" type="button" aria-expanded="false" aria-label="Open DomainScope Radio"><span class="ds-radio-orbit" aria-hidden="true"></span></button>
     <section class="ds-radio-panel" hidden>
       <div class="ds-radio-head"><span>DOMAINSCOPE RADIO</span><button class="ds-radio-close" type="button" aria-label="Close radio panel">×</button></div>
-      <div class="ds-radio-info"><strong class="ds-radio-title">What I Know</strong><small class="ds-radio-artist">Dallerium</small></div>
+      <div class="ds-radio-info"><strong class="ds-radio-title">What I Know</strong><small class="ds-radio-artist">Tap play to start</small></div>
       <div class="ds-radio-actions">
         <button type="button" class="ds-radio-prev" aria-label="Previous track">|◀</button>
         <button type="button" class="ds-radio-play" aria-label="Play">▶</button>
@@ -905,39 +905,73 @@ if (!window.__domainScopeLogoMotionBound) {
         <option value="2">As You Fade Away — NEFFEX</option>
         <option value="3">Counting Stars — OneRepublic</option>
       </select></div>
-      <audio class="ds-radio-audio" preload="none"></audio>
+      <audio class="ds-radio-audio" preload="auto" playsinline></audio>
     </section>`;
   document.body.appendChild(player);
   const $ = s => player.querySelector(s);
   const audio = $('.ds-radio-audio');
   let index = 0;
+  let pendingStartAtZero = true;
+  let loadingMessage = false;
+
+  function setPlayButton(playing) {
+    $('.ds-radio-play').textContent = playing ? 'Ⅱ' : '▶';
+    $('.ds-radio-play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
   function showTrack() {
     $('.ds-radio-title').textContent = tracks[index].title;
-    $('.ds-radio-artist').textContent = tracks[index].artist;
+    $('.ds-radio-artist').textContent = 'Tap play to start';
     $('.ds-radio-select').value = String(index);
-    $('.ds-radio-current').textContent = String(index + 1).padStart(2,'0') + ' / 04';
+    $('.ds-radio-current').textContent = String(index + 1).padStart(2, '0') + ' / 04';
+    audio.pause();
+    pendingStartAtZero = true;
     audio.src = tracks[index].src;
+    audio.load();
+    setPlayButton(false);
+  }
+  function waitUntilPlayable() {
+    if (audio.readyState >= 3) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const ready = () => { cleanup(); resolve(); };
+      const failed = () => { cleanup(); reject(new Error('Audio could not be loaded')); };
+      const cleanup = () => {
+        audio.removeEventListener('canplay', ready);
+        audio.removeEventListener('error', failed);
+      };
+      audio.addEventListener('canplay', ready, { once: true });
+      audio.addEventListener('error', failed, { once: true });
+      audio.load();
+    });
   }
   async function play() {
     try {
       if (!audio.src) showTrack();
+      loadingMessage = true;
+      $('.ds-radio-artist').textContent = 'Loading audio…';
+      await waitUntilPlayable();
+      if (pendingStartAtZero) {
+        audio.currentTime = 0;
+        pendingStartAtZero = false;
+      }
       await audio.play();
-      $('.ds-radio-play').textContent = 'Ⅱ';
-      $('.ds-radio-play').setAttribute('aria-label','Pause');
+      loadingMessage = false;
+      $('.ds-radio-artist').textContent = tracks[index].artist;
+      setPlayButton(true);
     } catch (_) {
-      $('.ds-radio-artist').textContent = 'Audio file is missing from hosting';
+      loadingMessage = false;
+      $('.ds-radio-artist').textContent = 'Tap play to retry audio';
+      setPlayButton(false);
     }
   }
   function pause() {
     audio.pause();
-    $('.ds-radio-play').textContent = '▶';
-    $('.ds-radio-play').setAttribute('aria-label','Play');
+    setPlayButton(false);
+    if (!loadingMessage) $('.ds-radio-artist').textContent = tracks[index].artist;
   }
   function changeTrack(n, autoplay) {
     index = (n + tracks.length) % tracks.length;
     showTrack();
     if (autoplay) play();
-    else pause();
   }
   $('.ds-radio-toggle-panel').addEventListener('click', () => {
     const panel = $('.ds-radio-panel');
@@ -946,7 +980,7 @@ if (!window.__domainScopeLogoMotionBound) {
   });
   $('.ds-radio-close').addEventListener('click', () => {
     $('.ds-radio-panel').hidden = true;
-    $('.ds-radio-toggle-panel').setAttribute('aria-expanded','false');
+    $('.ds-radio-toggle-panel').setAttribute('aria-expanded', 'false');
   });
   $('.ds-radio-play').addEventListener('click', () => audio.paused ? play() : pause());
   $('.ds-radio-prev').addEventListener('click', () => changeTrack(index - 1, true));
@@ -954,10 +988,45 @@ if (!window.__domainScopeLogoMotionBound) {
   $('.ds-radio-select').addEventListener('change', e => changeTrack(Number(e.target.value), true));
   $('.ds-radio-volume').addEventListener('input', e => audio.volume = Number(e.target.value));
   audio.addEventListener('ended', () => changeTrack(index + 1, true));
+  audio.addEventListener('waiting', () => {
+    loadingMessage = true;
+    $('.ds-radio-artist').textContent = 'Buffering audio…';
+  });
+  audio.addEventListener('playing', () => {
+    loadingMessage = false;
+    $('.ds-radio-artist').textContent = tracks[index].artist;
+    setPlayButton(true);
+  });
   audio.addEventListener('error', () => {
-    $('.ds-radio-artist').textContent = 'Audio file is missing from hosting';
-    pause();
+    loadingMessage = false;
+    $('.ds-radio-artist').textContent = 'Audio unavailable — tap play to retry';
+    setPlayButton(false);
   });
   audio.volume = 0.65;
   showTrack();
+})();
+
+// Mobile navigation: a dedicated expandable menu for narrow screens.
+(() => {
+  document.querySelectorAll('.site-header').forEach(header => {
+    const nav = header.querySelector('.main-nav');
+    if (!nav || header.querySelector('.ds-mobile-menu-button')) return;
+    const button = document.createElement('button');
+    button.className = 'ds-mobile-menu-button';
+    button.type = 'button';
+    button.textContent = '☰ Menu';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', 'Open site navigation');
+    button.addEventListener('click', () => {
+      const open = header.classList.toggle('ds-mobile-nav-open');
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? '× Close' : '☰ Menu';
+    });
+    nav.parentNode.insertBefore(button, nav);
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      header.classList.remove('ds-mobile-nav-open');
+      button.setAttribute('aria-expanded', 'false');
+      button.textContent = '☰ Menu';
+    }));
+  });
 })();
