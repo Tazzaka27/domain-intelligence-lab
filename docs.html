@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DomainScope technical documentation: public endpoints, data formats, Doma integration, and implementation examples.">
+  <meta name="theme-color" content="#07111b">
+  <title>Documentation — DomainScope</title>
+  <link rel="canonical" href="https://www.domainscopelab.xyz/docs.html">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/activity.js"></script>
+  <style>
+    .docs-page{max-width:1040px;margin:48px auto;padding:0 22px;line-height:1.75}
+    .docs-page h1,.docs-page h2,.docs-page h3{color:#f1f7fb}
+    .docs-page h1{font-size:clamp(32px,6vw,46px);line-height:1.2}
+    .docs-page h2{font-size:23px;margin-top:0}
+    .docs-page p,.docs-page li{color:#b8c8d5}
+    .docs-page a{color:#5bd6c5}
+    .docs-page section{background:#0d1c29;border:1px solid #203647;border-radius:14px;padding:24px;margin:22px 0}
+    .docs-page .eyebrow{color:#5bd6c5;font:12px monospace;letter-spacing:2px;text-transform:uppercase}
+    .docs-page pre{overflow:auto;background:#07111b;border:1px solid #203647;border-radius:10px;padding:16px;color:#b8e4df;font-size:13px;line-height:1.6}
+    .docs-page code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+    .docs-page table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}
+    .docs-page th,.docs-page td{text-align:left;vertical-align:top;padding:11px;border-bottom:1px solid #203647;color:#b8c8d5}
+    .docs-page th{color:#5bd6c5;font:12px monospace;text-transform:uppercase}
+    .docs-page .callout{border-left:3px solid #5bd6c5;padding-left:14px}
+    .docs-page .endpoint{color:#5bd6c5;font-family:monospace;white-space:nowrap}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav"><a href="/doma.html">Doma Explorer</a><a href="/research.html">DNS Research</a><a href="/tlds.html">TLD Explorer</a><a href="/knowledge.html">Knowledge</a><a href="/about.html">About</a></nav>
+  <a class="header-link" href="/openapi.json">OpenAPI ↗</a>
+</header>
+<main class="docs-page">
+  <p class="eyebrow">TECHNICAL REFERENCE / V1</p>
+  <h1>Build with DomainScope.</h1>
+  <p class="lead">A practical map of the site's public tools and data interfaces. Use the examples as a starting point, inspect the live JSON response, and always preserve the source and timestamp returned by each endpoint.</p>
+
+  <section>
+    <h2>01 / System map</h2>
+    <p>DomainScope is a lightweight web research project. Its browser pages are static HTML, while selected lookups run through server-side API routes. Credentials for upstream services stay on the server and must never be placed in browser code.</p>
+    <pre><code>VISITOR / RESEARCH CLIENT
+        |
+        +--> /doma.html -------- Doma domain + wallet interface
+        +--> /research.html ---- public DNS + HTTPS research
+        +--> /tlds.html -------- IANA TLD registry explorer
+        +--> /knowledge.html --- learning material
+        +--> /docs.html -------- this technical reference
+        |
+        v
+PUBLIC READ-ONLY API
+        |
+        +--> /api/doma-* ------- Doma Subgraph (server-side key)
+        +--> /api/domain-https - HTTPS reachability check
+        +--> /api/tld-registry - IANA TLD registry source</code></pre>
+  </section>
+
+  <section>
+    <h2>02 / Public API surface</h2>
+    <p>All endpoints below are read-only GET routes. They return JSON. Query parameters should be URL-encoded. No public endpoint should require a visitor to provide a Doma API key.</p>
+    <table>
+      <thead><tr><th>Endpoint</th><th>Parameters</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td class="endpoint">GET /api/doma-status</td><td>None</td><td>Checks server-side authentication and basic reachability of the Doma Subgraph.</td></tr>
+        <tr><td class="endpoint">GET /api/doma-names</td><td><code>name</code> optional, <code>take</code>, <code>skip</code></td><td>Searches or browses indexed tokenized domain records.</td></tr>
+        <tr><td class="endpoint">GET /api/doma-activities</td><td><code>name</code> required, <code>take</code>, <code>skip</code></td><td>Returns indexed activity history for a domain.</td></tr>
+        <tr><td class="endpoint">GET /api/doma-schema</td><td>None</td><td>Returns selected GraphQL schema metadata used to inspect available Doma fields.</td></tr>
+        <tr><td class="endpoint">GET /api/doma-wallet</td><td><code>address</code> required</td><td>Returns wallet activity counts, Doma leaderboard information, and official wallet-level data when available.</td></tr>
+        <tr><td class="endpoint">GET /api/doma-wallet-activity</td><td><code>address</code> required, <code>take</code>, <code>skip</code>, <code>summary=true</code> optional</td><td>Returns indexed wallet activity. Summary mode calculates indexed swap activity volume and may take longer.</td></tr>
+        <tr><td class="endpoint">GET /api/domain-https</td><td><code>domain</code> required</td><td>Checks whether an HTTPS HEAD request can reach a public hostname.</td></tr>
+        <tr><td class="endpoint">GET /api/tld-registry</td><td>None</td><td>Returns a cached view of IANA's public TLD registry dataset.</td></tr>
+      </tbody>
+    </table>
+    <p class="callout">A successful HTTP response does not mean the upstream dataset is complete. Read the <code>source</code>, <code>checkedAt</code>, <code>methodology</code>, and <code>note</code> fields when present.</p>
+  </section>
+
+  <section>
+    <h2>03 / Request examples</h2>
+    <h3>Browse Doma domain records</h3>
+    <pre><code>curl "https://www.domainscopelab.xyz/api/doma-names?take=10&skip=0"</code></pre>
+    <h3>Search a domain</h3>
+    <pre><code>curl "https://www.domainscopelab.xyz/api/doma-names?name=example&take=10&skip=0"</code></pre>
+    <h3>Read a domain's indexed activity</h3>
+    <pre><code>curl "https://www.domainscopelab.xyz/api/doma-activities?name=example&take=20&skip=0"</code></pre>
+    <h3>Inspect a wallet</h3>
+    <pre><code>curl "https://www.domainscopelab.xyz/api/doma-wallet?address=0x0000000000000000000000000000000000000000"</code></pre>
+    <h3>Check HTTPS reachability</h3>
+    <pre><code>curl "https://www.domainscopelab.xyz/api/domain-https?domain=example.com"</code></pre>
+  </section>
+
+  <section>
+    <h2>04 / Minimal client implementation</h2>
+    <p>This browser example calls only the public read-only endpoint. It does not contain secrets.</p>
+    <pre><code>async function findDomains(term = "") {
+  const params = new URLSearchParams({
+    take: "10",
+    skip: "0"
+  });
+
+  if (term) params.set("name", term);
+
+  const response = await fetch(
+    "https://www.domainscopelab.xyz/api/doma-names?" + params
+  );
+
+  if (!response.ok) {
+    throw new Error("DomainScope request failed: " + response.status);
+  }
+
+  const result = await response.json();
+
+  if (!result.ok) {
+    throw new Error(result.error || "No data returned");
+  }
+
+  return {
+    source: result.source,
+    checkedAt: result.checkedAt,
+    records: result.items || []
+  };
+}</code></pre>
+  </section>
+
+  <section>
+    <h2>05 / Response contract</h2>
+    <p>Successful responses commonly include <code>ok: true</code>, a source label, and a retrieval timestamp. Individual endpoints may return additional fields specific to the data model.</p>
+    <pre><code>{
+  "ok": true,
+  "source": "upstream dataset or provider",
+  "checkedAt": "ISO-8601 timestamp",
+  "items": [],
+  "note": "interpretation and data limitation"
+}</code></pre>
+    <p>Errors use a JSON object with <code>ok: false</code> and an explanatory <code>error</code>. Typical HTTP statuses include 400 for invalid input, 405 for unsupported methods, 500 for missing server configuration, and 502 for upstream failures.</p>
+  </section>
+
+  <section>
+    <h2>06 / Data, methodology & limitations</h2>
+    <ul>
+      <li>Doma records and activity are indexed data returned by the Doma Multi-Chain Subgraph, not a promise of complete raw-chain history.</li>
+      <li>Wallet activity volume is a sum of indexed swap records where available. It is not verified wallet-level trading volume.</li>
+      <li>Leaderboard rank and level are shown only when supplied by the upstream protocol response. DomainScope must not invent missing ranks or values.</li>
+      <li>DNS and HTTPS checks are point-in-time observations. They do not certify ownership, security, or legal status.</li>
+      <li>IANA TLD registry data is attributed to the IANA source URL and may be cached before it is refreshed.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>07 / Machine-readable references</h2>
+    <ul>
+      <li><a href="/openapi.json">OpenAPI 3.1 specification</a> — endpoint paths, parameters, and response content types.</li>
+      <li><a href="/llms.txt">llms.txt</a> — compact project map and primary links.</li>
+      <li><a href="/agents.md">agents.md</a> — structured navigation and usage notes.</li>
+      <li><a href="/sitemap.xml">XML sitemap</a> — public page discovery.</li>
+      <li><a href="/robots.txt">robots.txt</a> — crawler access policy.</li>
+    </ul>
+    <p>These references are public so that developers, search systems, and automated research clients can discover the same documented resources. They do not grant access to private credentials or non-public data.</p>
+  </section>
+
+  <section>
+    <h2>08 / Attribution</h2>
+    <p>DomainScope is an independent project. Doma, D3, IANA, and other third-party names and services remain the property of their respective owners. Consult upstream documentation for authoritative protocol specifications.</p>
+    <ul><li><a href="https://docs.doma.xyz/" target="_blank" rel="noopener noreferrer">Doma documentation</a></li><li><a href="https://data.iana.org/TLD/" target="_blank" rel="noopener noreferrer">IANA TLD data</a></li><li><a href="/about.html">About DomainScope</a></li></ul>
+  </section>
+</main>
+<footer class="site-footer"><a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a><p>© <span id="year"></span> DomainScope. Independent research project.</p><a href="/about.html">About this project ↗</a></footer>
+</body>
+</html>

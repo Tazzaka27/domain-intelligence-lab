@@ -1,5 +1,128 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A beginner-friendly guide to top-level domains."><title>TLD Explorer — DIL</title><link rel="stylesheet" href="/assets/styles.css">  <link rel="canonical" href="https://www.domainscopelab.xyz/tlds.html">
-</head><body><header class="site-header"><a class="brand" href="/">
-<img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope">
-<span>DomainScope<span class="brand-dot">.</span></span>
-</a><nav><a href="/research.html">Research</a><a href="/tlds.html">TLD Explorer</a><a href="/knowledge.html">Knowledge</a><a href="/about.html">About</a></nav></header><main><p class="eyebrow">REFERENCE / 02</p><h1>Top-level domains, explained</h1><p class="lead">A top-level domain (TLD) is the final label in a domain name, such as .com in example.com.</p><section class="grid"><article><h2>Generic TLDs</h2><p>Examples include .com, .org, .net, and many newer extensions.</p></article><article><h2>Country-code TLDs</h2><p>Country-code TLDs are associated with countries or territories, such as .id for Indonesia. Registry policies vary.</p></article><article><h2>Web3-related names</h2><p>Some naming systems connect names to blockchain records or tokenized assets. Resolution, custody, and legal status can differ from conventional DNS.</p></article></section><aside><b>Important</b><p>An extension alone does not establish trust, value, security, or compatibility. Check the registry, technical behavior, and terms.</p></aside></main><footer>© <span id="year"></span> Domain Intelligence Lab · Independent project.</footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore delegated top-level domains using live registry data from IANA's Root Zone Database. Search, filter and compare TLDs.">
+  <meta name="theme-color" content="#07111b">
+  <title>TLD Explorer — DomainScope</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/tlds.css">
+  <script defer src="/assets/tlds.js"></script>
+  <script defer src="/assets/activity.js"></script>
+  <script defer src="/assets/app.js"></script>
+  <link rel="canonical" href="https://www.domainscopelab.xyz/tlds.html">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope">
+    <span>DomainScope<span class="brand-dot">.</span></span>
+  </a>
+  <nav class="main-nav">
+    <a href="/doma.html">Doma Explorer</a>
+    <a href="/research.html">DNS Research</a>
+    <a href="/tlds.html" aria-current="page">TLD Explorer</a>
+    <a href="/knowledge.html">Knowledge</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <a class="header-link" href="/">Home <span>↗</span></a>
+</header>
+
+<main class="tld-main">
+  <p class="eyebrow">REFERENCE / LIVE REGISTRY DATA</p>
+  <h1>TLD Explorer<span class="tld-title-dot">.</span></h1>
+  <p class="lead">Explore the top-level domains delegated in the DNS root zone. Search registry records, inspect delegation details and compare extensions using one consistent source.</p>
+
+  <section class="tld-stats-wrap" aria-label="Current search summary">
+    <p class="tld-stats-caption" id="tld-stats-caption">LIVE SUMMARY · ALL DELEGATED TLD RECORDS</p>
+    <div class="tld-stats">
+      <div><span class="tld-stat-label">MATCHING TLDs</span><strong id="tld-total">—</strong></div>
+      <div><span class="tld-stat-label">ACTIVE</span><strong id="tld-active">—</strong></div>
+      <div><span class="tld-stat-label">GENERIC</span><strong id="tld-generic">—</strong></div>
+      <div><span class="tld-stat-label">COUNTRY CODE</span><strong id="tld-country">—</strong></div>
+    </div>
+    <p class="tld-stats-explainer">These figures update when you search or change filters. They describe the results below, not domain sales or availability.</p>
+  </section>
+
+  <section class="tld-workspace">
+    <div class="tld-section-heading">
+      <div><p class="eyebrow">REGISTRY DIRECTORY</p><h2>Find an extension</h2></div>
+      <span class="tld-source-status" id="tld-source-status">CONNECTING TO IANA…</span>
+    </div>
+    <div class="tld-search-panel">
+      <div class="tld-controls">
+        <label class="tld-search-label" for="tld-search">Search extension or registry manager
+          <input id="tld-search" type="search" placeholder="Type .com, .id, .xyz or registry name…" autocomplete="off">
+          <span class="tld-search-hint">Results update automatically as you type.</span>
+        </label>
+        <label for="tld-type">TLD type
+          <select id="tld-type">
+            <option value="all">All types</option>
+            <option value="generic">Generic</option>
+            <option value="country-code">Country code</option>
+            <option value="special-use">Special use</option>
+            <option value="test">Test</option>
+          </select>
+        </label>
+        <label for="tld-status">Registry status
+          <select id="tld-status">
+            <option value="active">Active only</option>
+            <option value="all">All statuses</option>
+            <option value="retired">Retired</option>
+            <option value="reserved">Reserved</option>
+            <option value="eligible">Eligible</option>
+          </select>
+        </label>
+        <label for="tld-sort">Sort results
+          <select id="tld-sort">
+            <option value="name">Name A–Z</option>
+            <option value="name-desc">Name Z–A</option>
+            <option value="manager">Registry manager</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="tld-directory-layout">
+      <section class="tld-results-panel" aria-label="TLD search results">
+        <div class="tld-results-meta">
+          <div><p class="eyebrow">MATCHING RECORDS</p><span id="tld-result-count" aria-live="polite">Loading registry records…</span></div>
+          <button class="tld-text-button" id="tld-clear" type="button">Reset filters</button>
+        </div>
+        <div id="tld-results" class="tld-results" aria-live="polite">
+          <div class="tld-loading"><span class="tld-spinner"></span><span>Loading official IANA registry data…</span></div>
+        </div>
+        <div class="tld-pagination">
+          <button class="button secondary" id="tld-prev" type="button" disabled>Previous</button>
+          <span id="tld-page-label">Page —</span>
+          <button class="button secondary" id="tld-next" type="button" disabled>Next</button>
+        </div>
+      </section>
+      <aside class="tld-compare-section" id="tld-compare-section">
+        <div class="tld-compare-sticky">
+          <div class="tld-section-heading"><div><p class="eyebrow">SIDE-BY-SIDE</p><h2>Compare</h2></div><span class="tld-compare-count" id="tld-compare-count">0 / 3</span></div>
+          <p class="muted tld-compare-help">Pilih “Add to compare” pada hasil di sebelah kiri. Maksimal tiga ekstensi.</p>
+          <div id="tld-compare" class="tld-compare-empty">Belum ada TLD dipilih. Perbandingan akan muncul di sini.</div>
+          <button class="tld-text-button" id="tld-clear-compare" type="button" hidden>Clear comparison</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="tld-detail-section" id="tld-detail-section" hidden>
+    <div class="tld-section-heading"><div><p class="eyebrow">REGISTRY RECORD</p><h2 id="tld-detail-title">TLD details</h2></div><button class="tld-text-button" id="tld-close-detail" type="button">Close ×</button></div>
+    <div id="tld-detail" class="tld-detail"></div>
+  </section>
+
+  <aside class="tld-methodology">
+    <strong>Data source and limitations</strong>
+    <p>Registry names, status, type, delegation dates, nameservers, DS records and available registry links are sourced from IANA’s machine-readable Root Zone Database. This directory describes DNS root-zone delegation; it does not provide retail registration prices, domain availability, popularity, market value or legal advice. An active TLD does not mean a particular second-level domain is available.</p>
+    <p>Data generated by IANA: <span id="tld-data-date">—</span>. Retrieved by DomainScope: <span id="tld-retrieved-date">—</span>.</p>
+    <a href="https://www.iana.org/domains/root/db" target="_blank" rel="noopener noreferrer">Open IANA Root Zone Database ↗</a>
+    <span class="tld-separator"> · </span>
+    <a href="https://data.iana.org/TLD/v1/tlds.json" target="_blank" rel="noopener noreferrer">Machine-readable source ↗</a>
+  </aside>
+</main>
+<footer>© <span id="year"></span> DomainScope · Independent research project. Not affiliated with IANA or ICANN.</footer>
+</body>
+</html>

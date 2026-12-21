@@ -1,1 +1,44 @@
-# Domain Intelligence Lab\n\n> Independent educational and research project about domain names, DNS, and domain-related technology.\n\n## Main pages\n- https://YOUR-SITE.example/\n- https://YOUR-SITE.example/research.html\n- https://YOUR-SITE.example/tlds.html\n- https://YOUR-SITE.example/knowledge.html\n- https://YOUR-SITE.example/about.html\n\n## Research principles\n- Distinguish observed DNS records from ownership claims.\n- Cite primary sources.\n- Label estimates and opinions.\n- This project is independent and not affiliated with Doma or D3.\n
+# DomainScope
+
+> Independent domain research workspace for public DNS, TLD registry data, Doma tokenized-domain research, and domain infrastructure.
+
+## Canonical website
+- https://www.domainscopelab.xyz/
+
+## Main pages
+- https://www.domainscopelab.xyz/doma.html — Doma tokenized-domain and wallet research
+- https://www.domainscopelab.xyz/research.html — public DNS and domain checks
+- https://www.domainscopelab.xyz/tlds.html — TLD registry explorer
+- https://www.domainscopelab.xyz/knowledge.html — learning resources
+- https://www.domainscopelab.xyz/about.html — project, scope, and independence
+- https://www.domainscopelab.xyz/docs.html — human-readable technical documentation
+
+## Machine-readable references
+- https://www.domainscopelab.xyz/openapi.json
+- https://www.domainscopelab.xyz/agents.md
+- https://www.domainscopelab.xyz/sitemap.xml
+- https://www.domainscopelab.xyz/robots.txt
+
+## Public read-only API
+- GET /api/doma-status
+- GET /api/doma-names
+- GET /api/doma-activities
+- GET /api/doma-schema
+- GET /api/doma-wallet
+- GET /api/doma-wallet-activity
+- GET /api/domain-https
+- GET /api/tld-registry
+
+Base URL: https://www.domainscopelab.xyz
+
+## Usage principles
+- Use only documented GET endpoints; do not send secrets.
+- Preserve source labels and checkedAt timestamps.
+- Treat Doma data as indexed upstream data, not necessarily a complete raw-chain history.
+- Treat DNS and HTTPS results as point-in-time observations, not proof of ownership or security.
+- Do not infer missing fields, ranks, ownership, or financial value.
+- DomainScope is independent and is not affiliated with or endorsed by Doma or D3.
+
+## Primary upstream references
+- https://docs.doma.xyz/
+- https://data.iana.org/TLD/v1/tlds.json

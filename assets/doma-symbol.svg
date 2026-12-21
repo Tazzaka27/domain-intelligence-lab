@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g fill="#fff">
+    <path d="M-17 -98 Q0 -103 17 -98 L17 -57 Q0 -51 -17 -57Z" transform="translate(100 100)"/>
+    <path d="M-17 -98 Q0 -103 17 -98 L17 -57 Q0 -51 -17 -57Z" transform="translate(100 100) rotate(45)"/>
+    <path d="M-17 -98 Q0 -103 17 -98 L17 -57 Q0 -51 -17 -57Z" transform="translate(100 100) rotate(90)"/>
+    <path d="M-17 -98 Q0 -103 17 -98 L17 -57 Q0 -51 -17 -57Z" transform="translate(100 100) rotate(135)"/>
+    <path d="M-17 -98 Q0 -103 17 -98 L17 -57 Q0 -51 -17 -57Z" transform="translate(100 100) rotate(180)"/>
+    <path d="M-17 -98 Q0 -103 17 -98 L17 -57 Q0 -51 -17 -57Z" transform="translate(100 100) rotate(225)"/>
+    <path d="M-17 -98 Q0 -103 17 -98 L17 -57 Q0 -51 -17 -57Z" transform="translate(100 100) rotate(270)"/>
+    <path d="M-17 -98 Q0 -103 17 -98 L17 -57 Q0 -51 -17 -57Z" transform="translate(100 100) rotate(315)"/>
+    <circle cx="100" cy="100" r="18"/>
+  </g>
+</svg>
