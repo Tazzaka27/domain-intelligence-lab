@@ -1044,7 +1044,7 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
   .wallet-intelligence-panel,.wallet-rank-hero,.wallet-volume-card,.wallet-breakdown,.wallet-rank-guide,.wallet-recent{width:100%;max-width:100%;min-width:0}
   .wallet-intelligence-panel{padding:14px!important}
   .wallet-panel-top{align-items:flex-start;flex-wrap:wrap;gap:12px}
-  .wallet-rank-hero{grid-template-columns:minmax(0,1fr) 86px!important;gap:12px!important;padding:18px!important}
+  .wallet-rank-hero{display:flex!important;flex-direction:row;align-items:center;gap:12px!important;padding:18px!important}.wallet-rank-hero .rank-copy{flex:1;min-width:0}
   .wallet-rank-hero h2,.wallet-rank-hero h3{font-size:clamp(23px,7vw,34px)!important;overflow-wrap:anywhere}
   .wallet-rank-hero p{font-size:13px;line-height:1.65}
   .rank-medallion{width:76px!important;height:76px!important}
@@ -1060,7 +1060,7 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
   main{padding-left:12px;padding-right:12px}
   .site-header{padding-left:12px;padding-right:12px}
   .wallet-stat-grid{grid-template-columns:minmax(0,1fr)!important}
-  .wallet-rank-hero{grid-template-columns:minmax(0,1fr)!important;text-align:center}
+  .wallet-rank-hero{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:20px 16px!important}.wallet-rank-hero .rank-copy{width:100%;text-align:center!important}.wallet-rank-hero .rank-description{overflow-wrap:anywhere}
   .rank-medallion{margin:0 auto}
   .wallet-rank-hero .rank-copy{text-align:center;min-width:0}
   .wallet-rank-hero .rank-meta,.wallet-rank-hero .rank-details{justify-content:center;flex-wrap:wrap}
