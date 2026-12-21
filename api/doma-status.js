@@ -1,8 +1,10 @@
+import { enforceRateLimit } from "./_lib/guard.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
+  if (!enforceRateLimit(req, res, { limit: 10, scope: "doma-status" })) return;
 
   const apiKey = process.env.DOMA_API_KEY;
 
