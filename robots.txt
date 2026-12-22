@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /api/
+Disallow: /api/\nAllow: /api/mcp
 
 Sitemap: https://www.domainscopelab.xyz/sitemap.xml
