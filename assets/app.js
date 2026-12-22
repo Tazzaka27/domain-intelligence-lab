@@ -1014,9 +1014,8 @@ if (!window.__domainScopeLogoMotionBound) {
     setPlayButton(false);
   });
   audio.volume = 0.65;
-  audio.muted = true; // Muted autoplay is permitted by modern mobile browsers.
-  showTrack();
-  play(); // Starts at 00:00 muted; the first Play tap enables sound.
+  audio.muted = false;
+  showTrack(); // Playback begins only after the visitor presses Play.
 })();
 
 // Mobile navigation: a dedicated expandable menu for narrow screens.
