@@ -1,11 +1,88 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Open educational notes about domains, DNS, and tokenized domain ecosystems."><meta name="theme-color" content="#07111b"><title>Knowledge — DomainScope</title><link rel="stylesheet" href="/assets/styles.css">  <script defer src="/assets/activity.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Learn how DNS works, how Doma tokenizes traditional domains, and how on-chain domain data differs from the public DNS system.">
+  <meta name="theme-color" content="#07111b">
+  <title>Domain Knowledge: DNS, Doma & Tokenized Domains — DomainScope</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/activity.js"></script>
   <script defer src="/assets/app.js"></script>
   <link rel="canonical" href="https://www.domainscopelab.xyz/knowledge.html">
   <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
   <link rel="apple-touch-icon" href="/assets/domainscope-logo.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta property="og:image" content="https://www.domainscopelab.xyz/assets/domainscope-logo.png">
-</head><body><header class="site-header"><a class="brand" href="/">
-<img class="brand-logo" src="/assets/domainscope-logo-clean.png" alt="DomainScope">
-<span>DomainScope<span class="brand-dot">.</span></span>
-</a><nav class="main-nav"><a href="/doma.html">Doma Explorer</a><a href="/research.html">DNS Research</a><a href="/tlds.html">TLD Explorer</a><a href="/knowledge.html" aria-current="page">Knowledge</a><a href="/docs.html">Docs</a><a href="/about.html">About</a></nav><a class="header-link" href="/docs.html">Documentation ↗</a></header><main><p class="eyebrow">OPEN KNOWLEDGE / 03</p><h1>Domain knowledge</h1><p class="lead">Short, sourced explainers. Each guide should answer a real question and distinguish technical facts from opinion.</p><section class="grid"><article><small>GUIDE 001</small><h2>What is DNS?</h2><p>DNS helps clients find services associated with a domain name. Common record types include A, AAAA, CNAME, MX, and TXT.</p></article><article><small>GUIDE 002</small><h2>What is a domain token?</h2><p>A domain token is a tokenized representation associated with a domain-related asset or right. Exact rights depend on the product, issuer, contracts, and law.</p></article><article><small>GUIDE 003</small><h2>DNS domains vs. onchain names</h2><p>Conventional DNS names and blockchain naming systems may use different registries, resolution paths, renewal rules, and control mechanisms.</p></article></section></main><footer>© <span id="year"></span> DomainScope · Independent research project.</footer></body></html>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand-logo" src="/assets/domainscope-logo-clean.png" alt="DomainScope">
+    <span>DomainScope<span class="brand-dot">.</span></span>
+  </a>
+  <nav class="main-nav">
+    <a href="/doma.html">Doma Explorer</a>
+    <a href="/research.html">DNS Research</a>
+    <a href="/tlds.html">TLD Explorer</a>
+    <a href="/knowledge.html" aria-current="page">Knowledge</a>
+    <a href="/docs.html">Docs</a>
+    <a href="/about.html">About</a>
+  </nav>
+  <a class="header-link" href="/docs.html">Documentation ↗</a>
+</header>
+<main>
+  <p class="eyebrow">OPEN KNOWLEDGE / DOMAIN SYSTEMS</p>
+  <h1>Domain knowledge</h1>
+  <p class="lead">Practical explainers for public DNS, domain tokenization, Doma Protocol, and the data behind DomainScope. Each guide separates observable technical records from assumptions about ownership, control, or value.</p>
+
+  <section class="grid">
+    <article>
+      <small>GUIDE 001 / DNS FUNDAMENTALS</small>
+      <h2>What is DNS?</h2>
+      <p>The Domain Name System (DNS) is the distributed naming system that helps applications find services associated with a domain name. It lets people use names such as <code>example.com</code> instead of remembering an IP address.</p>
+      <p>Different DNS record types answer different questions. An <strong>A</strong> record maps a name to an IPv4 address, while <strong>AAAA</strong> maps it to IPv6. <strong>CNAME</strong> points one name to another name. <strong>MX</strong> identifies mail exchangers, <strong>TXT</strong> stores text used for verification and policy, and <strong>NS</strong> identifies authoritative nameservers.</p>
+      <p>A DNS lookup is a point-in-time observation from a resolver. Results can vary with caching, propagation, delegation, and the resolver being queried. An empty answer for one record type does not automatically mean that a domain is broken.</p>
+      <p><a href="/research.html">Try DNS Research ↗</a></p>
+    </article>
+
+    <article>
+      <small>GUIDE 002 / DOMA PROTOCOL</small>
+      <h2>What is a tokenized domain?</h2>
+      <p>A tokenized domain is a traditional domain name represented by an on-chain asset through a supporting protocol and registrar workflow. The token adds blockchain-based functionality to a domain name; it does not make the public DNS system disappear.</p>
+      <p>Doma describes its protocol as a bridge between traditional registrars and blockchain systems. Its documentation says tokenized domains remain DNS-compliant, while the protocol provides a common integration point for on-chain representations and supported blockchain ecosystems.</p>
+      <p>The exact steps and controls depend on the registrar and the protocol implementation. A token transfer may also involve a separate registrar claim or contact-verification process before the recipient can manage the domain through that registrar. Do not assume that holding a token alone proves every off-chain right or completes every registrar requirement.</p>
+      <p><a href="https://docs.doma.xyz/" target="_blank" rel="noopener noreferrer">Read the Doma Protocol documentation ↗</a> · <a href="https://docs.doma.xyz/getting-started" target="_blank" rel="noopener noreferrer">Tokenization guide ↗</a></p>
+      <p><a href="/doma.html">Explore Doma data in DomainScope ↗</a></p>
+    </article>
+
+    <article>
+      <small>GUIDE 003 / COMPARISON</small>
+      <h2>DNS domains vs. on-chain names</h2>
+      <p>Traditional DNS names and blockchain naming systems can use different registries, resolution paths, renewal processes, and control mechanisms. They may look similar to a user, but they should not be treated as interchangeable without checking how each system works.</p>
+      <p>For a conventional DNS domain, registration and many operational changes are handled through registrars and registry infrastructure. Blockchain naming systems may use smart contracts, wallet addresses, and chain-specific resolution logic. A tokenized DNS domain is a bridge between these worlds: it connects an existing domain workflow with an on-chain representation while the registrar and DNS infrastructure still matter.</p>
+      <p>When comparing systems, check the authoritative source for each layer: registrar records for registration and contact workflows, DNS responses for current public records, and blockchain or protocol data for token identifiers and indexed on-chain activity.</p>
+      <p><a href="/tlds.html">Explore the delegated DNS root zone ↗</a> · <a href="https://www.iana.org/domains/root/db" target="_blank" rel="noopener noreferrer">IANA Root Zone Database ↗</a></p>
+    </article>
+
+    <article>
+      <small>GUIDE 004 / RESEARCH METHOD</small>
+      <h2>How to read domain intelligence</h2>
+      <p>Domain research often combines several systems. A DNS answer shows what a resolver returned at a particular time. A registry directory shows information about delegated top-level domains. A protocol indexer exposes the records and events it has indexed. These sources describe different layers and should be cited separately.</p>
+      <p>Check the source, retrieval time, network, and fields returned with each result. An indexer may lag the chain or expose only selected event types. A missing field should remain unknown rather than being filled with a guess. A wallet activity count is not automatically a verified trading-volume figure.</p>
+      <p>Likewise, DNS records do not establish legal ownership, registrar account access, website safety, or market value. Token metadata does not on its own establish the full scope of off-chain rights. For consequential decisions, verify each claim with the relevant registrar, registry, protocol documentation, and legal terms.</p>
+      <p>DomainScope follows an evidence-first approach: public technical observations, third-party information, and editorial interpretation are kept distinct. See the <a href="/docs.html">API documentation</a> for endpoint behavior and known limitations.</p>
+    </article>
+  </section>
+</main>
+<footer class="site-footer">
+  <a class="brand" href="/">
+    <img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope">
+    <span>DomainScope<span class="brand-dot">.</span></span>
+  </a>
+  <p>© <span id="year"></span> DomainScope. Independent research project.</p>
+  <a href="/docs.html">Documentation ↗</a>
+  <a href="/about.html">About this project ↗</a>
+</footer>
+</body>
+</html>
