@@ -1,3 +1,6 @@
+/* Re-runnable page bootstrap: persistent navigation evaluates this shared script
+   after each internal page transition. Keep page-scoped declarations local. */
+(() => {
 
 document.querySelectorAll('#year').forEach(e => {
   e.textContent = new Date().getFullYear();
@@ -1145,4 +1148,6 @@ if (!window.__domainScopeLogoMotionBound) {
   window.addEventListener("popstate", () => {
     navigate(new URL(location.href), false).catch(() => location.reload());
   });
+})();
+
 })();
