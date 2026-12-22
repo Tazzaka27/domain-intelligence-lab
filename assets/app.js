@@ -1043,3 +1043,107 @@ if (!window.__domainScopeLogoMotionBound) {
     }));
   });
 })();
+
+// Preserve the single radio player while navigating between internal pages.
+// The player node (including its live audio element) is moved, never recreated.
+(() => {
+  if (window.__domainScopePersistentNavigation) return;
+  window.__domainScopePersistentNavigation = true;
+
+  const internalPage = url =>
+    url.origin === location.origin &&
+    (url.pathname === "/" || url.pathname.endsWith(".html"));
+
+  async function navigate(url, pushState) {
+    const response = await fetch(url.href, { credentials: "same-origin" });
+    if (!response.ok) throw new Error("Page request failed: " + response.status);
+    const next = new DOMParser().parseFromString(await response.text(), "text/html");
+    if (!next.body) throw new Error("Page content unavailable");
+
+    const radio = document.querySelector(".ds-mini-radio");
+    const nextScripts = [
+      ...Array.from(next.head.querySelectorAll("script")),
+      ...Array.from(next.body.querySelectorAll("script"))
+    ];
+    nextScripts.forEach(node => node.remove());
+
+    document.title = next.title || document.title;
+
+    // Refresh page metadata and canonical URL without a full document reload.
+    const managedMeta = ['description', 'theme-color', 'og:title', 'og:description', 'og:image'];
+    managedMeta.forEach(name => {
+      const selector = name.startsWith("og:") ? 'meta[property="' + name + '"]' : 'meta[name="' + name + '"]';
+      const incoming = next.head.querySelector(selector);
+      const current = document.head.querySelector(selector);
+      if (incoming) {
+        const clone = incoming.cloneNode(true);
+        if (current) current.replaceWith(clone);
+        else document.head.appendChild(clone);
+      } else if (current && name !== "theme-color") current.remove();
+    });
+    const canonical = next.head.querySelector('link[rel="canonical"]');
+    const currentCanonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      const clone = canonical.cloneNode(true);
+      if (currentCanonical) currentCanonical.replaceWith(clone);
+      else document.head.appendChild(clone);
+    }
+
+    // Page-specific stylesheets (for example TLD Explorer) follow the new page.
+    const nextStyles = Array.from(next.head.querySelectorAll('link[rel="stylesheet"]'));
+    document.querySelectorAll('link[rel="stylesheet"][data-page-style="true"]').forEach(node => node.remove());
+    nextStyles.forEach(link => {
+      const href = new URL(link.href, location.href);
+      if (href.pathname === "/assets/styles.css") return;
+      const clone = link.cloneNode(true);
+      clone.dataset.pageStyle = "true";
+      document.head.appendChild(clone);
+    });
+
+    const bodyAttributes = Array.from(next.body.attributes);
+    Array.from(document.body.attributes).forEach(attr => document.body.removeAttribute(attr.name));
+    bodyAttributes.forEach(attr => document.body.setAttribute(attr.name, attr.value));
+    document.body.replaceChildren(...Array.from(next.body.childNodes));
+    if (radio) document.body.appendChild(radio);
+
+    if (pushState) history.pushState({ domainscope: true }, "", url.href);
+    window.scrollTo(0, 0);
+
+    // Re-run page scripts in their authored order so page-specific tools initialize.
+    for (const oldScript of nextScripts) {
+      const script = document.createElement("script");
+      Array.from(oldScript.attributes).forEach(attr => script.setAttribute(attr.name, attr.value));
+      if (oldScript.src) {
+        script.async = false;
+        await new Promise((resolve, reject) => {
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Could not load " + oldScript.src));
+          document.body.appendChild(script);
+        });
+      } else {
+        script.textContent = oldScript.textContent;
+        document.body.appendChild(script);
+      }
+    }
+
+    document.dispatchEvent(new CustomEvent("domainscope:pagechange", { detail: { url: url.href } }));
+  }
+
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[href]");
+    if (!link || link.target || link.hasAttribute("download") ||
+        link.relList.contains("external")) return;
+    let url;
+    try { url = new URL(link.href, location.href); } catch (_) { return; }
+    if (!internalPage(url) || url.href === location.href ||
+        (url.hash && url.pathname === location.pathname)) return;
+    event.preventDefault();
+    navigate(url, true).catch(() => { location.href = url.href; });
+  });
+
+  window.addEventListener("popstate", () => {
+    navigate(new URL(location.href), false).catch(() => location.reload());
+  });
+})();
