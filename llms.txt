@@ -26,6 +26,7 @@
 - GET /api/doma-schema
 - GET /api/doma-wallet
 - GET /api/doma-wallet-activity
+- GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records
 - GET /api/domain-https
 - GET /api/tld-registry
 
@@ -35,7 +36,7 @@ Base URL: https://www.domainscopelab.xyz
 - Use only documented GET endpoints; do not send secrets.
 - Preserve source labels and checkedAt timestamps.
 - Treat Doma data as indexed upstream data, not necessarily a complete raw-chain history.
-- Treat DNS and HTTPS results as point-in-time observations, not proof of ownership or security.
+- Treat DNS and HTTPS results as point-in-time observations, not proof of ownership or security. The HTTPS check only connects to validated public IPv4 addresses and does not follow redirects. API rate limits are best-effort per server instance.
 - Do not infer missing fields, ranks, ownership, or financial value.
 - DomainScope is independent and is not affiliated with or endorsed by Doma or D3.
 

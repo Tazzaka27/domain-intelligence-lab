@@ -18,3 +18,14 @@ Start at https://ai.d3.com/docs/getting-started and use the install plan for the
 - The wallet endpoint does not calculate trading volume. Volume must be derived only after swap amounts, token decimals, pricing, and wallet attribution are verified.
 
 The project is independent and not affiliated with Doma or D3.
+
+
+## Launch hardening (v1.1)
+
+- Public DNS lookups are served through `/api/dns-lookup`; supported record types are A, AAAA, CNAME, MX, TXT and NS.
+- The HTTPS reachability check connects only to hostnames that resolve exclusively to public IPv4 addresses. It pins the selected address for the request and does not follow redirects.
+- API routes use best-effort per-instance request limits. This is not a global distributed quota; add a shared rate-limit store before scaling high-volume or paid upstream operations.
+- Keep `DOMA_API_KEY` in Vercel Project Settings → Environment Variables. Never commit it or expose it in browser JavaScript.
+- Run `npm run check` before creating a Preview deployment. It checks key JavaScript syntax and core crawler/API/documentation wiring.
+- On Preview, manually test Doma connection, domain search, wallet lookup, DNS lookup, TLD registry, mobile navigation, radio playback, canonical redirects, robots.txt and sitemap.xml.
+- Do not deploy to production until the Preview checks pass.

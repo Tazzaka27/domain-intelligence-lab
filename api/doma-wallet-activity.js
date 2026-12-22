@@ -1,8 +1,10 @@
+import { enforceRateLimit } from "./_lib/guard.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
+  if (!enforceRateLimit(req, res, { limit: 5, scope: "doma-wallet-activity" })) return;
 
   const apiKey = process.env.DOMA_API_KEY;
   if (!apiKey) return res.status(500).json({ ok: false, error: 'DOMA_API_KEY is not configured.' });

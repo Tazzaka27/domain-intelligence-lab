@@ -1,3 +1,4 @@
+import { enforceRateLimit } from "./_lib/guard.js";
 let cache = null;
 let cacheUntil = 0;
 
@@ -6,6 +7,7 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
+  if (!enforceRateLimit(req, res, { limit: 30, scope: "tld-registry" })) return;
 
   res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=86400');
 

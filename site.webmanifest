@@ -1,0 +1,18 @@
+{
+  "name": "DomainScope",
+  "short_name": "DomainScope",
+  "description": "Independent domain research, DNS exploration and domain intelligence.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07111b",
+  "theme_color": "#07111b",
+  "icons": [
+    {
+      "src": "/assets/domainscope-logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

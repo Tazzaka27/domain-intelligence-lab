@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 :root{--bg:#07111b;--panel:#0d1c29;--line:#1d3446;--text:#e8f0f6;--muted:#9db0bf;--accent:#5bd6c5;--blue:#79b8ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#173247 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{max-width:1100px;margin:auto;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.brand{
   display:flex;
   align-items:center;
@@ -19,7 +21,7 @@
    DOMAINSCOPE — VISUAL IDENTITY
 ================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 
 :root {
   --bg: #07111b;

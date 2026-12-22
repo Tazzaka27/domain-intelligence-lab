@@ -27,6 +27,10 @@
     .docs-page .callout{border-left:3px solid #5bd6c5;padding-left:14px}
     .docs-page .endpoint{color:#5bd6c5;font-family:monospace;white-space:nowrap}
   </style>
+  <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
+  <link rel="apple-touch-icon" href="/assets/domainscope-logo.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:image" content="https://www.domainscopelab.xyz/assets/domainscope-logo.png">
 </head>
 <body>
 <header class="site-header">
@@ -54,7 +58,8 @@
 PUBLIC READ-ONLY API
         |
         +--> /api/doma-* ------- Doma Subgraph (server-side key)
-        +--> /api/domain-https - HTTPS reachability check
+        +--> /api/dns-lookup --- public DNS record lookup
+        +--> /api/domain-https - guarded HTTPS reachability check
         +--> /api/tld-registry - IANA TLD registry source</code></pre>
   </section>
 
@@ -70,6 +75,7 @@ PUBLIC READ-ONLY API
         <tr><td class="endpoint">GET /api/doma-schema</td><td>None</td><td>Returns selected GraphQL schema metadata used to inspect available Doma fields.</td></tr>
         <tr><td class="endpoint">GET /api/doma-wallet</td><td><code>address</code> required</td><td>Returns wallet activity counts, Doma leaderboard information, and official wallet-level data when available.</td></tr>
         <tr><td class="endpoint">GET /api/doma-wallet-activity</td><td><code>address</code> required, <code>take</code>, <code>skip</code>, <code>summary=true</code> optional</td><td>Returns indexed wallet activity. Summary mode calculates indexed swap activity volume and may take longer.</td></tr>
+        <tr><td class="endpoint">GET /api/dns-lookup</td><td><code>domain</code> required, <code>types</code> optional</td><td>Queries public A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS.</td></tr>
         <tr><td class="endpoint">GET /api/domain-https</td><td><code>domain</code> required</td><td>Checks whether an HTTPS HEAD request can reach a public hostname.</td></tr>
         <tr><td class="endpoint">GET /api/tld-registry</td><td>None</td><td>Returns a cached view of IANA's public TLD registry dataset.</td></tr>
       </tbody>
@@ -87,6 +93,8 @@ PUBLIC READ-ONLY API
     <pre><code>curl "https://www.domainscopelab.xyz/api/doma-activities?name=example&take=20&skip=0"</code></pre>
     <h3>Inspect a wallet</h3>
     <pre><code>curl "https://www.domainscopelab.xyz/api/doma-wallet?address=0x0000000000000000000000000000000000000000"</code></pre>
+    <h3>Inspect public DNS records</h3>
+    <pre><code>curl "https://www.domainscopelab.xyz/api/dns-lookup?domain=example.com"</code></pre>
     <h3>Check HTTPS reachability</h3>
     <pre><code>curl "https://www.domainscopelab.xyz/api/domain-https?domain=example.com"</code></pre>
   </section>
@@ -134,7 +142,7 @@ PUBLIC READ-ONLY API
   "items": [],
   "note": "interpretation and data limitation"
 }</code></pre>
-    <p>Errors use a JSON object with <code>ok: false</code> and an explanatory <code>error</code>. Typical HTTP statuses include 400 for invalid input, 405 for unsupported methods, 500 for missing server configuration, and 502 for upstream failures.</p>
+    <p>Errors use a JSON object with <code>ok: false</code> and an explanatory <code>error</code>. Typical HTTP statuses include 400 for invalid input, 405 for unsupported methods, 429 for best-effort per-instance rate limits, 500 for missing server configuration, and 502 for upstream failures. A shared store is required for a global quota.</p>
   </section>
 
   <section>
@@ -143,7 +151,7 @@ PUBLIC READ-ONLY API
       <li>Doma records and activity are indexed data returned by the Doma Multi-Chain Subgraph, not a promise of complete raw-chain history.</li>
       <li>Wallet activity volume is a sum of indexed swap records where available. It is not verified wallet-level trading volume.</li>
       <li>Leaderboard rank and level are shown only when supplied by the upstream protocol response. DomainScope must not invent missing ranks or values.</li>
-      <li>DNS and HTTPS checks are point-in-time observations. They do not certify ownership, security, or legal status.</li>
+      <li>DNS and HTTPS checks are point-in-time observations. They do not certify ownership, security, or legal status. The HTTPS checker only connects to validated public IPv4 addresses, pins the selected address, and does not follow redirects.</li>
       <li>IANA TLD registry data is attributed to the IANA source URL and may be cached before it is refreshed.</li>
     </ul>
   </section>

@@ -22,39 +22,24 @@ if (f) {
     o.textContent = 'Looking up public DNS records…';
 
     try {
-      const types = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS'];
-
-      const rows = await Promise.all(types.map(async t => {
-        const r = await fetch(
-          'https://dns.google/resolve?name=' +
-          encodeURIComponent(d) + '&type=' + t
-        );
-
-        if (!r.ok) throw new Error('DNS request failed');
-
-        const j = await r.json();
-
-        return {
-          type: t,
-          answers: (j.Answer || []).map(x => x.data)
-        };
-      }));
-
-      const totalRecords = rows.reduce((sum, row) => sum + row.answers.length, 0);
-      const activeTypes = rows.filter(row => row.answers.length).length;
+      const response = await fetch('/api/dns-lookup?domain=' + encodeURIComponent(d));
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || 'DNS lookup failed.');
+      const rows = payload.records || [];
+      const totalRecords = payload.summary?.answerCount ?? rows.reduce((sum, row) => sum + (row.answers || []).length, 0);
+      const activeTypes = payload.summary?.recordTypesWithAnswers ?? rows.filter(row => row.answers?.length).length;
       o.innerHTML =
-        '<div class="dns-result-head"><div><span class="eyebrow">LIVE PUBLIC DNS LOOKUP</span><h2>' + esc(d) + '</h2><p>Google Public DNS · ' + new Date().toLocaleString() + '</p></div><span class="dns-status-pill">' + (totalRecords ? 'RECORDS FOUND' : 'NO ANSWERS') + '</span></div>' +
-        '<div class="dns-overview-grid"><article><small>RECORDS FOUND</small><strong>' + totalRecords + '</strong></article><article><small>RECORD TYPES</small><strong>' + activeTypes + ' / 6</strong></article><article><small>DNS PROVIDER</small><strong>Google DNS</strong></article></div>' +
-        '<div class="dns-record-grid">' + rows.map(row => '<article class="dns-record-card"><div class="dns-record-title"><h3>' + row.type + '</h3><span>' + row.answers.length + ' answer' + (row.answers.length === 1 ? '' : 's') + '</span></div>' +
-        (row.answers.length ? '<ul>' + row.answers.map(answer => '<li><code>' + esc(answer) + '</code><button type="button" class="dns-copy" data-copy-dns="' + esc(answer) + '">Copy</button></li>').join('') + '</ul>' : '<p class="muted dns-empty">No answer returned for this record type.</p>') + '</article>').join('') + '</div>' +
-        '<p class="dns-disclaimer">Public DNS observations at lookup time. Missing answers do not automatically mean a domain is broken. DNS records do not prove legal ownership, registration status, or security.</p>';
+        '<div class="dns-result-head"><div><span class="eyebrow">LIVE PUBLIC DNS LOOKUP</span><h2>' + esc(d) + '</h2><p>' + esc(payload.source || 'Public DNS') + ' · ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p></div><span class="dns-status-pill">' + (totalRecords ? 'RECORDS FOUND' : 'NO ANSWERS') + '</span></div>' +
+        '<div class="dns-overview-grid"><article><small>RECORDS FOUND</small><strong>' + totalRecords + '</strong></article><article><small>RECORD TYPES</small><strong>' + activeTypes + ' / ' + rows.length + '</strong></article><article><small>DNS PROVIDER</small><strong>Google DNS</strong></article></div>' +
+        '<div class="dns-record-grid">' + rows.map(row => '<article class="dns-record-card"><div class="dns-record-title"><h3>' + esc(row.type) + '</h3><span>' + (row.answers || []).length + ' answer' + (row.answers?.length === 1 ? '' : 's') + '</span></div>' +
+        (row.answers?.length ? '<ul>' + row.answers.map(answer => '<li><code>' + esc(answer.data) + '</code><button type="button" class="dns-copy" data-copy-dns="' + esc(answer.data) + '">Copy</button></li>').join('') + '</ul>' : '<p class="muted dns-empty">No answer returned for this record type.</p>') + '</article>').join('') + '</div>' +
+        '<p class="dns-disclaimer">' + esc(payload.methodology || 'Public DNS observations at lookup time. DNS records do not prove legal ownership, registration status, or security.') + '</p>';
       o.querySelectorAll('[data-copy-dns]').forEach(button => button.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(button.getAttribute('data-copy-dns')); button.textContent = 'Copied'; }
         catch (_) { button.textContent = 'Copy unavailable'; }
       }));
-
     } catch (err) {
-      o.textContent = 'DNS lookup unavailable right now. Try again later.';
+      o.textContent = err.message || 'DNS lookup unavailable right now. Try again later.';
     }
   });
 }
@@ -254,12 +239,16 @@ if (domaSearchForm) {
         panel.textContent = 'Collecting Doma indexed data and public DNS observations…';
         try {
           const reportCheckedAt = new Date().toISOString();
-          const queryDns = async (name, type, dnssec = false) => {
-            const params = new URLSearchParams({ name, type });
-            if (dnssec) params.set('do', '1');
-            const response = await fetch('https://dns.google/resolve?' + params.toString());
-            if (!response.ok) throw new Error('Public DNS lookup failed.');
-            return response.json();
+          const queryDns = async (name, type) => {
+            const params = new URLSearchParams({ domain: name, types: type });
+            const response = await fetch('/api/dns-lookup?' + params.toString());
+            const payload = await response.json();
+            if (!response.ok || !payload.ok) throw new Error(payload.error || 'Public DNS lookup failed.');
+            const record = (payload.records || []).find(item => item.type === type);
+            return {
+              Answer: (record?.answers || []).map(answer => ({ data: answer.data })),
+              AD: record?.authenticatedData === true
+            };
           };
           const [activityResponse, dnsResults, spfResponse, dmarcResponse, dnssecResponse, httpsResponse] = await Promise.all([
             fetch('/api/doma-activities?' + new URLSearchParams({ name: domain, take: '50', skip: '0' })),
@@ -269,7 +258,7 @@ if (domaSearchForm) {
             })),
             queryDns(domain, 'TXT'),
             queryDns('_dmarc.' + domain, 'TXT'),
-            queryDns(domain, 'DS', true),
+            queryDns(domain, 'DS'),
             fetch('/api/domain-https?' + new URLSearchParams({ domain })).then(response => response.json())
           ]);
           const spfRecords = (spfResponse.Answer || []).map(item => item.data).filter(value => /v=spf1/i.test(value));
@@ -1025,9 +1014,8 @@ if (!window.__domainScopeLogoMotionBound) {
     setPlayButton(false);
   });
   audio.volume = 0.65;
-  audio.muted = true; // Muted autoplay is permitted by modern mobile browsers.
-  showTrack();
-  play(); // Starts at 00:00 muted; the first Play tap enables sound.
+  audio.muted = false;
+  showTrack(); // Playback begins only after the visitor presses Play.
 })();
 
 // Mobile navigation: a dedicated expandable menu for narrow screens.
@@ -1052,5 +1040,109 @@ if (!window.__domainScopeLogoMotionBound) {
       button.setAttribute('aria-expanded', 'false');
       button.textContent = '☰ Menu';
     }));
+  });
+})();
+
+// Preserve the single radio player while navigating between internal pages.
+// The player node (including its live audio element) is moved, never recreated.
+(() => {
+  if (window.__domainScopePersistentNavigation) return;
+  window.__domainScopePersistentNavigation = true;
+
+  const internalPage = url =>
+    url.origin === location.origin &&
+    (url.pathname === "/" || url.pathname.endsWith(".html"));
+
+  async function navigate(url, pushState) {
+    const response = await fetch(url.href, { credentials: "same-origin" });
+    if (!response.ok) throw new Error("Page request failed: " + response.status);
+    const next = new DOMParser().parseFromString(await response.text(), "text/html");
+    if (!next.body) throw new Error("Page content unavailable");
+
+    const radio = document.querySelector(".ds-mini-radio");
+    const nextScripts = [
+      ...Array.from(next.head.querySelectorAll("script")),
+      ...Array.from(next.body.querySelectorAll("script"))
+    ];
+    nextScripts.forEach(node => node.remove());
+
+    document.title = next.title || document.title;
+
+    // Refresh page metadata and canonical URL without a full document reload.
+    const managedMeta = ['description', 'theme-color', 'og:title', 'og:description', 'og:image'];
+    managedMeta.forEach(name => {
+      const selector = name.startsWith("og:") ? 'meta[property="' + name + '"]' : 'meta[name="' + name + '"]';
+      const incoming = next.head.querySelector(selector);
+      const current = document.head.querySelector(selector);
+      if (incoming) {
+        const clone = incoming.cloneNode(true);
+        if (current) current.replaceWith(clone);
+        else document.head.appendChild(clone);
+      } else if (current && name !== "theme-color") current.remove();
+    });
+    const canonical = next.head.querySelector('link[rel="canonical"]');
+    const currentCanonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      const clone = canonical.cloneNode(true);
+      if (currentCanonical) currentCanonical.replaceWith(clone);
+      else document.head.appendChild(clone);
+    }
+
+    // Page-specific stylesheets (for example TLD Explorer) follow the new page.
+    const nextStyles = Array.from(next.head.querySelectorAll('link[rel="stylesheet"]'));
+    document.querySelectorAll('link[rel="stylesheet"][data-page-style="true"]').forEach(node => node.remove());
+    nextStyles.forEach(link => {
+      const href = new URL(link.href, location.href);
+      if (href.pathname === "/assets/styles.css") return;
+      const clone = link.cloneNode(true);
+      clone.dataset.pageStyle = "true";
+      document.head.appendChild(clone);
+    });
+
+    const bodyAttributes = Array.from(next.body.attributes);
+    Array.from(document.body.attributes).forEach(attr => document.body.removeAttribute(attr.name));
+    bodyAttributes.forEach(attr => document.body.setAttribute(attr.name, attr.value));
+    document.body.replaceChildren(...Array.from(next.body.childNodes));
+    if (radio) document.body.appendChild(radio);
+
+    if (pushState) history.pushState({ domainscope: true }, "", url.href);
+    window.scrollTo(0, 0);
+
+    // Re-run page scripts in their authored order so page-specific tools initialize.
+    for (const oldScript of nextScripts) {
+      const script = document.createElement("script");
+      Array.from(oldScript.attributes).forEach(attr => script.setAttribute(attr.name, attr.value));
+      if (oldScript.src) {
+        script.async = false;
+        await new Promise((resolve, reject) => {
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Could not load " + oldScript.src));
+          document.body.appendChild(script);
+        });
+      } else {
+        script.textContent = oldScript.textContent;
+        document.body.appendChild(script);
+      }
+    }
+
+    document.dispatchEvent(new CustomEvent("domainscope:pagechange", { detail: { url: url.href } }));
+  }
+
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[href]");
+    if (!link || link.target || link.hasAttribute("download") ||
+        link.relList.contains("external")) return;
+    let url;
+    try { url = new URL(link.href, location.href); } catch (_) { return; }
+    if (!internalPage(url) || url.href === location.href ||
+        (url.hash && url.pathname === location.pathname)) return;
+    event.preventDefault();
+    navigate(url, true).catch(() => { location.href = url.href; });
+  });
+
+  window.addEventListener("popstate", () => {
+    navigate(new URL(location.href), false).catch(() => location.reload());
   });
 })();
