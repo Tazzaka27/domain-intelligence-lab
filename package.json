@@ -13,4 +13,4 @@
     "check": "npm run check:syntax && npm run test:smoke",
     "build": "npm run check"
   }
-}\n
+}
