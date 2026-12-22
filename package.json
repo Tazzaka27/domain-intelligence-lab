@@ -2,11 +2,15 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@d3-inc/d3-dna-vercel-middleware": "^0.10.1"
+    "@d3-inc/d3-dna-vercel-middleware": "^0.10.1",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "mcp-handler": "^2.0.0",
+    "zod": "^4.0.0"
   },
   "scripts": {
     "check:syntax": "node --check api/dns-lookup.js && node --check api/domain-https.js && node --check assets/app.js",
     "test:smoke": "node scripts/smoke-check.mjs",
-    "check": "npm run check:syntax && npm run test:smoke"
+    "check": "npm run check:syntax && npm run test:smoke",
+    "build": "npm run check"
   }
-}
+}\n
