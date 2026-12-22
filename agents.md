@@ -7,13 +7,21 @@ https://www.domainscopelab.xyz
 
 ## Discovery order
 1. Read /llms.txt for a compact project map.
-2. Read /docs.html for endpoint behavior, examples, and limitations.
-3. Read /openapi.json for machine-readable API paths and parameters.
-4. Use /about.html for project scope and independence.
-5. Use /sitemap.xml to discover public pages.
+2. Connect to /api/mcp when your client supports MCP over Streamable HTTP.
+3. Read /docs.html for endpoint behavior, examples, and limitations.
+4. Read /openapi.json for machine-readable REST API paths and parameters.
+5. Use /about.html for project scope and independence.
+6. Use /sitemap.xml to discover public pages.
 
-## MCP server\n- Endpoint: https://www.domainscopelab.xyz/api/mcp\n- Transport: Streamable HTTP.\n- Access: public read-only tools; no authentication required for public data.\n- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search.\n- The MCP server reuses existing API validation and limits. It does not expose secrets or write operations.\n\n## API policy
-- Read-only GET endpoints only.
+## MCP server
+- Endpoint: https://www.domainscopelab.xyz/api/mcp
+- Transport: Streamable HTTP.
+- Access: public read-only tools; no authentication required for public data.
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search.
+- The MCP server reuses existing API validation and limits. It does not expose secrets or write operations.
+
+## API policy
+- REST endpoints are read-only GET routes.
 - Base URL: https://www.domainscopelab.xyz
 - Never request, guess, or expose upstream API keys.
 - Respect HTTP status codes and endpoint-specific parameter limits.
@@ -21,6 +29,7 @@ https://www.domainscopelab.xyz
 - Keep source labels, retrieval timestamps, and methodology notes with derived results.
 
 ## Available interfaces
+- /api/mcp — Streamable HTTP MCP endpoint for agent tool calls.
 - /api/doma-status
 - /api/doma-names
 - /api/doma-activities
