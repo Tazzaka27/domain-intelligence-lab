@@ -14,12 +14,12 @@
 - https://www.domainscopelab.xyz/docs.html — human-readable technical documentation
 
 ## Machine-readable references
-- https://www.domainscopelab.xyz/openapi.json
+- https://www.domainscopelab.xyz/api/mcp — public read-only MCP server over Streamable HTTP\n- https://www.domainscopelab.xyz/openapi.json
 - https://www.domainscopelab.xyz/agents.md
 - https://www.domainscopelab.xyz/sitemap.xml
 - https://www.domainscopelab.xyz/robots.txt
 
-## Public read-only API
+## Model Context Protocol (MCP)\n- Endpoint: https://www.domainscopelab.xyz/api/mcp\n- Transport: Streamable HTTP\n- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search\n- Public read-only access; Doma credentials remain server-side.\n\n## Public read-only API
 - GET /api/doma-status
 - GET /api/doma-names
 - GET /api/doma-activities
