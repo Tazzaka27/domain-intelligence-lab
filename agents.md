@@ -12,7 +12,7 @@ https://www.domainscopelab.xyz
 4. Use /about.html for project scope and independence.
 5. Use /sitemap.xml to discover public pages.
 
-## API policy
+## MCP server\n- Endpoint: https://www.domainscopelab.xyz/api/mcp\n- Transport: Streamable HTTP.\n- Access: public read-only tools; no authentication required for public data.\n- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search.\n- The MCP server reuses existing API validation and limits. It does not expose secrets or write operations.\n\n## API policy
 - Read-only GET endpoints only.
 - Base URL: https://www.domainscopelab.xyz
 - Never request, guess, or expose upstream API keys.
