@@ -71,7 +71,7 @@ PUBLIC READ-ONLY API
         <tr><td class="endpoint">GET /api/doma-schema</td><td>None</td><td>Returns selected GraphQL schema metadata used to inspect available Doma fields.</td></tr>
         <tr><td class="endpoint">GET /api/doma-wallet</td><td><code>address</code> required</td><td>Returns wallet activity counts, Doma leaderboard information, and official wallet-level data when available.</td></tr>
         <tr><td class="endpoint">GET /api/doma-wallet-activity</td><td><code>address</code> required, <code>take</code>, <code>skip</code>, <code>summary=true</code> optional</td><td>Returns indexed wallet activity. Summary mode calculates indexed swap activity volume and may take longer.</td></tr>
-        <tr><td class="endpoint">GET /api/dns-lookup</td><td><code>domain</code> required, <code>types</code> optional</td><td>Queries public A, AAAA, CNAME, MX, TXT and NS records through Google Public DNS-over-HTTPS.</td></tr>
+        <tr><td class="endpoint">GET /api/dns-lookup</td><td><code>domain</code> required, <code>types</code> optional</td><td>Queries public A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS.</td></tr>
         <tr><td class="endpoint">GET /api/domain-https</td><td><code>domain</code> required</td><td>Checks whether an HTTPS HEAD request can reach a public hostname.</td></tr>
         <tr><td class="endpoint">GET /api/tld-registry</td><td>None</td><td>Returns a cached view of IANA's public TLD registry dataset.</td></tr>
       </tbody>

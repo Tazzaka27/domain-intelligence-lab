@@ -27,7 +27,7 @@ https://www.domainscopelab.xyz
 - /api/doma-schema
 - /api/doma-wallet
 - /api/doma-wallet-activity
-- /api/dns-lookup
+- /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records.
 - /api/domain-https
 - /api/tld-registry
 
