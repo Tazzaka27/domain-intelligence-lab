@@ -2,6 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "domain-intelligence-lab-44ko\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://www.domainscopelab.xyz/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
