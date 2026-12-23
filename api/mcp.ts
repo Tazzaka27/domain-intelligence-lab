@@ -89,7 +89,7 @@ async function invokeApi(apiHandler, query = {}) {
 
 function resultForMcp(result) {
   return {
-    content: [{ type: "text", text: JSON.stringify(result.data) }],
+    content: [{ type: "text" as const, text: JSON.stringify(result.data) }],
     ...(result.statusCode >= 400 ? { isError: true } : {})
   };
 }
