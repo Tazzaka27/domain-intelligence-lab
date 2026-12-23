@@ -11,7 +11,7 @@ import dnsLookupHandler from "./dns-lookup.js";
 import domainHttpsHandler from "./domain-https.js";
 import tldRegistryHandler from "./tld-registry.js";
 
-const requestContext = new AsyncLocalStorage();
+const requestContext = new AsyncLocalStorage<{ ip: string }>();
 const requestBuckets = new Map();
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMIT = 30;
