@@ -12,5 +12,8 @@
     "test:smoke": "node scripts/smoke-check.mjs",
     "check": "npm run check:syntax && npm run test:smoke",
     "build": "npm run check"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0"
   }
 }
