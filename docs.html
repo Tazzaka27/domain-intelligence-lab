@@ -157,7 +157,28 @@ PUBLIC READ-ONLY API
   </section>
 
   <section>
-    <h2>07 / Machine-readable references</h2>
+    <h2>07 / Model Context Protocol (MCP)</h2>
+    <p>DomainScope provides a public, read-only MCP server over Streamable HTTP. Connect an MCP-compatible assistant directly to the endpoint below; the server exposes tools for Doma domain records and activity, Doma wallet profiles and bounded activity pages, public DNS lookups, HTTPS reachability checks, and IANA TLD registry searches.</p>
+    <pre><code>https://www.domainscopelab.xyz/api/mcp</code></pre>
+    <p><strong>Transport:</strong> Streamable HTTP · <strong>Access:</strong> public read-only tools · <strong>Authentication:</strong> not required for the documented public data tools.</p>
+    <h3>Available MCP tools</h3>
+    <ul>
+      <li><code>domainscope_health</code> — check the Doma Subgraph connection without revealing credentials.</li>
+      <li><code>doma_search_domains</code> — search or browse paginated Doma domain records.</li>
+      <li><code>doma_get_domain_activity</code> — read indexed activity history for a domain.</li>
+      <li><code>doma_get_wallet_profile</code> — read wallet level, indexed activity counts, and leaderboard information.</li>
+      <li><code>doma_get_wallet_activity</code> — read one bounded page of wallet activities; all-history summaries are not run by MCP.</li>
+      <li><code>dns_lookup</code> — query public DNS record types.</li>
+      <li><code>https_reachability_check</code> — perform a guarded public HTTPS reachability check.</li>
+      <li><code>tld_registry_search</code> — search IANA TLD registry records.</li>
+    </ul>
+    <p class="callout">The MCP tools reuse DomainScope's existing server-side API handlers and their input validation and rate limits. Doma credentials remain server-side. No write, token transfer, DNS modification, or other account-changing tool is exposed. Preserve every source and retrieval timestamp returned by the tools.</p>
+    <pre><code>claude mcp add --transport http domainscope https://www.domainscopelab.xyz/api/mcp</code></pre>
+    <p>Other MCP clients can connect by adding the same endpoint as a remote Streamable HTTP server.</p>
+  </section>
+
+  <section>
+    <h2>08 / Machine-readable references</h2>
     <ul>
       <li><a href="/openapi.json">OpenAPI 3.1 specification</a> — endpoint paths, parameters, and response content types.</li>
       <li><a href="/llms.txt">llms.txt</a> — compact project map and primary links.</li>
@@ -169,7 +190,7 @@ PUBLIC READ-ONLY API
   </section>
 
   <section>
-    <h2>08 / Attribution</h2>
+    <h2>09 / Attribution</h2>
     <p>DomainScope is an independent project. Doma, D3, IANA, and other third-party names and services remain the property of their respective owners. Consult upstream documentation for authoritative protocol specifications.</p>
     <ul><li><a href="https://docs.doma.xyz/" target="_blank" rel="noopener noreferrer">Doma documentation</a></li><li><a href="https://data.iana.org/TLD/" target="_blank" rel="noopener noreferrer">IANA TLD data</a></li><li><a href="/about.html">About DomainScope</a></li></ul>
   </section>

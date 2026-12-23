@@ -1,0 +1,41 @@
+name: DomainScope Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+      - feature/domainscope-mcp-server
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate site and MCP server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies and reconcile lockfile
+        run: npm install --no-audit --no-fund
+
+      - name: Parse and bundle the MCP entrypoint
+        run: |
+          npx --yes esbuild api/mcp.ts --bundle --platform=node --format=esm --packages=external --outfile=/tmp/domainscope-mcp-check.mjs
+          node --check /tmp/domainscope-mcp-check.mjs
+
+      - name: Run MCP protocol smoke test
+        run: node --experimental-strip-types scripts/mcp-protocol-smoke.mjs
+
+      - name: Run repository checks
+        run: npm run check

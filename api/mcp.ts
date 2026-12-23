@@ -1,0 +1,279 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import { createMcpHandler } from "mcp-handler";
+import { z } from "zod";
+
+import domaStatusHandler from "./doma-status.js";
+import domaNamesHandler from "./doma-names.js";
+import domaActivitiesHandler from "./doma-activities.js";
+import domaWalletHandler from "./doma-wallet.js";
+import domaWalletActivityHandler from "./doma-wallet-activity.js";
+import dnsLookupHandler from "./dns-lookup.js";
+import domainHttpsHandler from "./domain-https.js";
+import tldRegistryHandler from "./tld-registry.js";
+
+const requestContext = new AsyncLocalStorage<{ ip: string }>();
+const requestBuckets = new Map();
+const RATE_WINDOW_MS = 60_000;
+const RATE_LIMIT = 30;
+
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+const WALLET = /^(?:0x[a-fA-F0-9]{40}|eip155:[0-9]+:0x[a-fA-F0-9]{40})$/;
+const DNS_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "DS"];
+
+function clientIp(request) {
+  const forwarded = request.headers.get("x-forwarded-for") || "";
+  return forwarded.split(",")[0].trim() || "unknown";
+}
+
+function checkRequestLimit(ip) {
+  const now = Date.now();
+  let bucket = requestBuckets.get(ip);
+
+  if (!bucket || now >= bucket.resetAt) {
+    bucket = { count: 0, resetAt: now + RATE_WINDOW_MS };
+  }
+
+  bucket.count += 1;
+  requestBuckets.set(ip, bucket);
+
+  if (requestBuckets.size > 5000) {
+    for (const [key, value] of requestBuckets) {
+      if (now >= value.resetAt) requestBuckets.delete(key);
+    }
+  }
+
+  return {
+    allowed: bucket.count <= RATE_LIMIT,
+    retryAfter: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000))
+  };
+}
+
+async function invokeApi(apiHandler, query = {}) {
+  const ip = requestContext.getStore()?.ip || "unknown";
+  const response = {
+    statusCode: 200,
+    body: undefined,
+    setHeader() {
+      return this;
+    },
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    }
+  };
+
+  const req = {
+    method: "GET",
+    query,
+    headers: { "x-forwarded-for": ip },
+    socket: { remoteAddress: ip }
+  };
+
+  try {
+    await apiHandler(req, response);
+    return {
+      statusCode: response.statusCode,
+      data: response.body ?? { ok: false, error: "The API returned an empty response." }
+    };
+  } catch {
+    return {
+      statusCode: 502,
+      data: { ok: false, error: "The requested DomainScope data source is temporarily unavailable." }
+    };
+  }
+}
+
+function resultForMcp(result) {
+  return {
+    content: [{ type: "text" as const, text: JSON.stringify(result.data) }],
+    ...(result.statusCode >= 400 ? { isError: true } : {})
+  };
+}
+
+const handler = createMcpHandler((server) => {
+  server.registerTool(
+    "domainscope_health",
+    {
+      description: "Check whether DomainScope can authenticate to the Doma Mainnet Subgraph. Returns the source and check timestamp; does not reveal credentials.",
+      inputSchema: z.object({})
+    },
+    async () => resultForMcp(await invokeApi(domaStatusHandler))
+  );
+
+  server.registerTool(
+    "doma_search_domains",
+    {
+      description: "Search or browse indexed tokenized-domain records from the Doma Mainnet Subgraph. Returns source, checkedAt, records, and pagination.",
+      inputSchema: z.object({
+        name: z.string().trim().max(100).optional().describe("Optional domain search term. Omit to browse recent indexed records."),
+        take: z.number().int().min(1).max(25).default(10).describe("Number of records to return, maximum 25."),
+        skip: z.number().int().min(0).max(10000).default(0).describe("Pagination offset.")
+      })
+    },
+    async ({ name, take, skip }) => resultForMcp(await invokeApi(domaNamesHandler, {
+      ...(name ? { name } : {}),
+      take: String(take),
+      skip: String(skip)
+    }))
+  );
+
+  server.registerTool(
+    "doma_get_domain_activity",
+    {
+      description: "Read indexed activity history for one domain in the Doma Mainnet Subgraph. Results are indexed upstream data, not guaranteed complete raw-chain history.",
+      inputSchema: z.object({
+        name: z.string().trim().min(1).max(100).describe("Domain name to inspect."),
+        take: z.number().int().min(1).max(50).default(20),
+        skip: z.number().int().min(0).max(10000).default(0)
+      })
+    },
+    async ({ name, take, skip }) => resultForMcp(await invokeApi(domaActivitiesHandler, {
+      name,
+      take: String(take),
+      skip: String(skip)
+    }))
+  );
+
+  server.registerTool(
+    "doma_get_wallet_profile",
+    {
+      description: "Read a Doma wallet's indexed activity counts, season leaderboard information, level, and official thresholds when available.",
+      inputSchema: z.object({
+        address: z.string().regex(WALLET).describe("EVM wallet address or Doma CAIP-10 address.")
+      })
+    },
+    async ({ address }) => resultForMcp(await invokeApi(domaWalletHandler, { address }))
+  );
+
+  server.registerTool(
+    "doma_get_wallet_activity",
+    {
+      description: "Read one bounded page of indexed Doma wallet activities. This tool does not run the expensive all-history volume summary.",
+      inputSchema: z.object({
+        address: z.string().regex(WALLET).describe("EVM wallet address or Doma CAIP-10 address."),
+        take: z.number().int().min(1).max(50).default(20),
+        skip: z.number().int().min(0).max(10000).default(0)
+      })
+    },
+    async ({ address, take, skip }) => resultForMcp(await invokeApi(domaWalletActivityHandler, {
+      address,
+      take: String(take),
+      skip: String(skip),
+      summary: "false"
+    }))
+  );
+
+  server.registerTool(
+    "dns_lookup",
+    {
+      description: "Look up public A, AAAA, CNAME, MX, TXT, NS, or DS records using Google Public DNS-over-HTTPS. Results are point-in-time observations, not proof of ownership or security.",
+      inputSchema: z.object({
+        domain: z.string().trim().min(3).max(253).regex(HOSTNAME).describe("Public DNS hostname, such as example.com."),
+        types: z.array(z.enum(DNS_TYPES)).min(1).max(7).default(DNS_TYPES).describe("Record types to query. Defaults to all supported types.")
+      })
+    },
+    async ({ domain, types }) => resultForMcp(await invokeApi(dnsLookupHandler, {
+      domain,
+      types: types.join(",")
+    }))
+  );
+
+  server.registerTool(
+    "https_reachability_check",
+    {
+      description: "Check whether HTTPS HEAD requests can reach a public hostname. The existing API rejects private/reserved IP destinations, pins the validated public IPv4 address, and does not follow redirects. This is not a full TLS or security audit.",
+      inputSchema: z.object({
+        domain: z.string().trim().min(3).max(253).regex(HOSTNAME).describe("Public hostname to check.")
+      })
+    },
+    async ({ domain }) => resultForMcp(await invokeApi(domainHttpsHandler, { domain }))
+  );
+
+  server.registerTool(
+    "tld_registry_search",
+    {
+      description: "Search the cached IANA Root Zone TLD registry by extension name, registry type, or status. Returns a bounded result set with source metadata.",
+      inputSchema: z.object({
+        query: z.string().trim().max(80).optional().describe("Optional TLD name or registry manager search."),
+        type: z.string().trim().max(40).optional().describe("Optional exact TLD type filter, as returned by IANA."),
+        status: z.string().trim().max(40).optional().describe("Optional exact registry status filter, as returned by IANA."),
+        limit: z.number().int().min(1).max(50).default(20)
+      })
+    },
+    async ({ query, type, status, limit }) => {
+      const upstream = await invokeApi(tldRegistryHandler);
+      if (upstream.statusCode >= 400) return resultForMcp(upstream);
+
+      const all = Array.isArray(upstream.data?.domains) ? upstream.data.domains : [];
+      const needle = query?.toLowerCase();
+      const matches = all.filter((item) => {
+        const nameMatch = !needle ||
+          String(item.name || "").toLowerCase().includes(needle) ||
+          String(item.manager || "").toLowerCase().includes(needle);
+        const typeMatch = !type || String(item.type || "").toLowerCase() === type.toLowerCase();
+        const statusMatch = !status || String(item.status || "").toLowerCase() === status.toLowerCase();
+        return nameMatch && typeMatch && statusMatch;
+      });
+
+      return resultForMcp({
+        statusCode: 200,
+        data: {
+          ok: true,
+          source: upstream.data?.sourceUrl || "IANA Root Zone Database",
+          sourceGeneratedAt: upstream.data?.sourceGeneratedAt || null,
+          retrievedAt: upstream.data?.retrievedAt || null,
+          totalRecords: all.length,
+          matchingRecords: matches.length,
+          returned: Math.min(matches.length, limit),
+          items: matches.slice(0, limit)
+        }
+      });
+    }
+  );
+});
+
+function withCors(response) {
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", "*");
+  headers.set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID");
+  headers.set("Access-Control-Expose-Headers", "Mcp-Session-Id, Mcp-Protocol-Version");
+  headers.set("Cache-Control", "no-store");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+export default {
+  async fetch(request) {
+    if (request.method === "OPTIONS") {
+      return withCors(new Response(null, { status: 204 }));
+    }
+
+    const ip = clientIp(request);
+    if (request.method === "POST") {
+      const limit = checkRequestLimit(ip);
+      if (!limit.allowed) {
+        return withCors(new Response(
+          JSON.stringify({ error: "Too many MCP requests. Please wait before trying again." }),
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json",
+              "Retry-After": String(limit.retryAfter)
+            }
+          }
+        ));
+      }
+    }
+
+    const response = await requestContext.run({ ip }, () => handler(request));
+    return withCors(response);
+  }
+};

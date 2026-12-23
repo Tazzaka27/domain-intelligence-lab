@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import domainscopeMcp from "../api/mcp.ts";
+
+const endpoint = "https://domainscope-ci.local/api/mcp";
+const protocolVersion = "2025-03-26";
+
+function decodeRpcBody(body, contentType = "") {
+  if (contentType.includes("text/event-stream") || body.startsWith("event:")) {
+    const dataLine = body.split(/\r?\n/).find(line => line.startsWith("data:"));
+    assert.ok(dataLine, "MCP SSE response must contain a data event.");
+    return JSON.parse(dataLine.slice(5).trim());
+  }
+  return JSON.parse(body);
+}
+
+async function rpc(method, id, params = {}, sessionId = null) {
+  const headers = {
+    "content-type": "application/json",
+    accept: "application/json, text/event-stream",
+    "x-forwarded-for": "203.0.113.10"
+  };
+  if (sessionId) headers["mcp-session-id"] = sessionId;
+  if (method !== "initialize") headers["mcp-protocol-version"] = protocolVersion;
+
+  const response = await domainscopeMcp.fetch(new Request(endpoint, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      ...(id === null ? {} : { id }),
+      method,
+      ...(Object.keys(params).length ? { params } : {})
+    })
+  }));
+
+  const text = await response.text();
+  assert.ok(
+    response.status >= 200 && response.status < 300,
+    `MCP ${method} returned HTTP ${response.status}: ${text.slice(0, 600)}`
+  );
+
+  if (id === null || response.status === 202 || !text.trim()) {
+    return { response, result: null };
+  }
+
+  const message = decodeRpcBody(text, response.headers.get("content-type") || "");
+  assert.equal(message.jsonrpc, "2.0", "MCP response must use JSON-RPC 2.0.");
+  assert.equal(message.id, id, "MCP response ID must match request ID.");
+  assert.ok(!message.error, `MCP ${method} returned an RPC error: ${JSON.stringify(message.error)}`);
+  return { response, result: message.result };
+}
+
+const initialized = await rpc("initialize", 1, {
+  protocolVersion,
+  capabilities: {},
+  clientInfo: { name: "domainscope-ci", version: "1.0.0" }
+});
+assert.ok(initialized.result?.serverInfo, "MCP initialize must return serverInfo.");
+assert.ok(initialized.result?.capabilities, "MCP initialize must return capabilities.");
+
+const sessionId = initialized.response.headers.get("mcp-session-id");
+await rpc("notifications/initialized", null, {}, sessionId);
+
+const listed = await rpc("tools/list", 2, {}, sessionId);
+const tools = listed.result?.tools || [];
+const expectedTools = [
+  "domainscope_health",
+  "doma_search_domains",
+  "doma_get_domain_activity",
+  "doma_get_wallet_profile",
+  "doma_get_wallet_activity",
+  "dns_lookup",
+  "https_reachability_check",
+  "tld_registry_search"
+];
+for (const name of expectedTools) {
+  assert.ok(tools.some(tool => tool.name === name), `MCP tool missing: ${name}`);
+}
+
+const called = await rpc("tools/call", 3, {
+  name: "dns_lookup",
+  arguments: { domain: "example.com", types: ["A"] }
+}, sessionId);
+assert.ok(Array.isArray(called.result?.content), "MCP tool call must return content.");
+assert.equal(called.result.isError, undefined, "DNS tool call must succeed.");
+const payload = JSON.parse(called.result.content[0].text);
+assert.equal(payload.ok, true, "DNS tool must return a successful public DNS observation.");
+assert.equal(payload.domain, "example.com");
+assert.equal(payload.source, "Google Public DNS-over-HTTPS");
+console.log("DomainScope MCP protocol smoke test passed.");
