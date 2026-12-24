@@ -61,7 +61,7 @@
         https: https ? { status: "observed", checkedAt: https.checkedAt, reachable: https.httpsReachable, httpStatus: https.httpStatus, note: https.note } : { status: "unavailable", error: results.errors.https || null },
         tld: tld ? { status: "observed", source: tld.sourceUrl, sourceGeneratedAt: tld.sourceGeneratedAt, retrievedAt: tld.retrievedAt, record: tld.record || null } : { status: "unavailable", error: results.errors.tld || null }
       },
-      relationships: { domaNameSearch: doma?.items || [], sharedClaimantGroups: Object.values((doma?.items || []).reduce((groups, item) => { const claimant = String(item.claimedBy || "").trim(); if (claimant) (groups[claimant] ||= []).push(item.name); return groups; }, {})).filter(names => names.length > 1), note: "A shared claimedBy field is an indexed association, not proof of legal ownership or beneficial control." },
+      relationships: { domaNameSearch: doma?.items || [], crossEcosystemNameMatches: { ethereum: ecosystem?.ethereum?.items || [], base: ecosystem?.base?.items || [], exact: ecosystem?.exact?.data || null }, sharedClaimantGroups: Object.values((doma?.items || []).reduce((groups, item) => { const claimant = String(item.claimedBy || "").trim(); if (claimant) (groups[claimant] ||= []).push(item.name); return groups; }, {})).filter(names => names.length > 1), note: "A shared claimedBy field is an indexed association, not proof of legal ownership or beneficial control." },
       provenance: Object.entries(results.sources).map(([key, value]) => ({ key, ...value })),
       limitations: [
         "Public, read-only observations only; no domain ownership verification.",
@@ -127,8 +127,15 @@
       return groups;
     }, {})).filter(([, names]) => names.length > 1);
     const nameList = related.length ? '<h3>Name-search matches</h3><ul class="report-list">' + related.map(item => '<li><strong>' + safe(item.name) + '</strong> <span class="report-muted">' + safe(item.tokenizedAt ? "Tokenized " + item.tokenizedAt : "Indexed Doma record") + '</span></li>').join("") + '</ul>' : '<p>No matching Doma indexed records were returned, or the source was unavailable.</p>';
-    const relationList = claimantGroups.length ? '<h3>Shared claimedBy field</h3>' + claimantGroups.map(([claimant, names]) => '<p><strong>' + safe(claimant) + '</strong><br>' + names.map(safe).join(", ") + '</p>').join("") : '<p class="report-muted">No repeated claimedBy value was found in this result set.</p>';
-    $("doma-related").innerHTML = nameList + relationList;
+    const relationList = claimantGroups.length ? '<h3>Shared Doma claimedBy field</h3>' + claimantGroups.map(([claimant, names]) => '<p><strong>' + safe(claimant) + '</strong><br>' + names.map(safe).join(", ") + '</p>').join("") : '<p class="report-muted">No repeated Doma claimedBy value was found in this result set.</p>';
+    const crossItems = [
+      ...(results.ecosystem?.ethereum?.items || []).map(item => ({ ...item, network: "Ethereum ENS" })),
+      ...(results.ecosystem?.base?.items || []).map(item => ({ ...item, network: "Base Basenames" }))
+    ];
+    const exactItem = results.ecosystem?.exact?.data;
+    if (exactItem && !crossItems.some(item => item.name === exactItem.name)) crossItems.unshift({ ...exactItem, network: exactItem.namespace === "ens" ? "Ethereum ENS" : "Base Basenames" });
+    const crossList = crossItems.length ? '<h3>Ethereum and Base indexed matches</h3><ul class="report-list">' + crossItems.slice(0,10).map(item => '<li><strong>' + safe(item.network) + ' · ' + safe(item.name) + '</strong> · ' + safe(item.status || "indexed") + (item.owner ? '<br><span class="report-muted">Owner field: ' + safe(item.owner) + '</span>' : '') + '</li>').join("") + '</ul>' : '<p class="report-muted">No related ENS or Basename records were returned.</p>';
+    $("doma-related").innerHTML = nameList + relationList + crossList;
     setText("ecosystem-doma", results.doma ? "Queried · " + (results.doma.checkedAt || "timestamp unavailable") : "Unavailable");
     const ethExact = results.ecosystem?.exact?.data?.namespace === "ens" ? results.ecosystem.exact.data : null;
     const baseExact = results.ecosystem?.exact?.data?.namespace === "basenames" ? results.ecosystem.exact.data : null;
