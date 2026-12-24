@@ -13,6 +13,7 @@
 - https://www.domainscopelab.xyz/about.html — project, scope, and independence
 - https://www.domainscopelab.xyz/docs.html — human-readable technical documentation
 - https://www.domainscopelab.xyz/agent-hub.html — Agent Utility Hub and practical MCP research workflows
+- https://www.domainscopelab.xyz/domain-report.html — evidence-backed Universal Domain Intelligence Report and downloadable Domain Passport
 - https://www.domainscopelab.xyz/MCP.md — MCP connection and agent setup guide
 
 ## Machine-readable references
@@ -22,6 +23,10 @@
 - https://www.domainscopelab.xyz/sitemap.xml
 - https://www.domainscopelab.xyz/robots.txt
 - Official MCP Registry entry: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Tazzaka27%2Fdomainscope
+
+## Domain Intelligence Report
+- https://www.domainscopelab.xyz/domain-report.html — combine DNS, email authentication presence, HTTPS, Doma indexed records and IANA TLD context. Exports a JSON Domain Passport with source timestamps and limitations.
+- Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 
 ## Agent Utility Hub
 - https://www.domainscopelab.xyz/agent-hub.html — workflows for Doma research, domain activity, wallet intelligence, DNS/HTTPS checks, TLD research, and service health.
