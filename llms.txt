@@ -52,6 +52,7 @@
 - GET /api/doma-wallet
 - GET /api/doma-wallet-activity
 - GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records
+- GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail.
 - GET /api/domain-https
 - GET /api/tld-registry
 
