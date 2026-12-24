@@ -161,6 +161,7 @@ PUBLIC READ-ONLY API
     <p>DomainScope provides a public, read-only MCP server over Streamable HTTP. Connect an MCP-compatible assistant directly to the endpoint below; the server exposes tools for Doma domain records and activity, Doma wallet profiles and bounded activity pages, public DNS lookups, HTTPS reachability checks, and IANA TLD registry searches.</p>
     <pre><code>https://www.domainscopelab.xyz/api/mcp</code></pre>
     <p><strong>Transport:</strong> Streamable HTTP · <strong>Access:</strong> public read-only tools · <strong>Authentication:</strong> not required for the documented public data tools.</p>
+    <p><strong>Browser-origin policy:</strong> Native/server-side clients that omit the <code>Origin</code> header are supported. Browser clients are accepted only when their HTTPS origin matches this endpoint. Cross-origin browser clients are denied by default to protect against DNS rebinding; supporting one requires a separately reviewed origin allowlist.</p>
     <h3>Available MCP tools</h3>
     <ul>
       <li><code>domainscope_health</code> — check the Doma Subgraph connection without revealing credentials.</li>
