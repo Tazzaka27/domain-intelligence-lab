@@ -61,7 +61,7 @@
         https: https ? { status: "observed", checkedAt: https.checkedAt, reachable: https.httpsReachable, httpStatus: https.httpStatus, note: https.note } : { status: "unavailable", error: results.errors.https || null },
         tld: tld ? { status: "observed", source: tld.sourceUrl, sourceGeneratedAt: tld.sourceGeneratedAt, retrievedAt: tld.retrievedAt, record: tld.record || null } : { status: "unavailable", error: results.errors.tld || null }
       },
-      relationships: { domaNameSearch: doma?.items || [], note: "Search-result similarity does not establish common ownership or legal relationship." },
+      relationships: { domaNameSearch: doma?.items || [], sharedClaimantGroups: Object.values((doma?.items || []).reduce((groups, item) => { const claimant = String(item.claimedBy || "").trim(); if (claimant) (groups[claimant] ||= []).push(item.name); return groups; }, {})).filter(names => names.length > 1), note: "A shared claimedBy field is an indexed association, not proof of legal ownership or beneficial control." },
       provenance: Object.entries(results.sources).map(([key, value]) => ({ key, ...value })),
       limitations: [
         "Public, read-only observations only; no domain ownership verification.",
@@ -120,7 +120,14 @@
     renderMail(results.dns, results.dmarc);
     renderDnssec(results.dns);
     const related = results.doma?.items || [];
-    $("doma-related").innerHTML = related.length ? '<ul class="report-list">' + related.map(item => '<li><strong>' + safe(item.name) + '</strong> <span class="report-muted">' + safe(item.tokenizedAt ? "Tokenized " + item.tokenizedAt : "Indexed Doma record") + '</span></li>').join("") + '</ul>' : '<p>No matching Doma indexed records were returned, or the source was unavailable.</p>';
+    const claimantGroups = Object.entries(related.reduce((groups, item) => {
+      const claimant = String(item.claimedBy || "").trim();
+      if (claimant) (groups[claimant] ||= []).push(item.name);
+      return groups;
+    }, {})).filter(([, names]) => names.length > 1);
+    const nameList = related.length ? '<h3>Name-search matches</h3><ul class="report-list">' + related.map(item => '<li><strong>' + safe(item.name) + '</strong> <span class="report-muted">' + safe(item.tokenizedAt ? "Tokenized " + item.tokenizedAt : "Indexed Doma record") + '</span></li>').join("") + '</ul>' : '<p>No matching Doma indexed records were returned, or the source was unavailable.</p>';
+    const relationList = claimantGroups.length ? '<h3>Shared claimedBy field</h3>' + claimantGroups.map(([claimant, names]) => '<p><strong>' + safe(claimant) + '</strong><br>' + names.map(safe).join(", ") + '</p>').join("") : '<p class="report-muted">No repeated claimedBy value was found in this result set.</p>';
+    $("doma-related").innerHTML = nameList + relationList;
     setText("ecosystem-doma", results.doma ? "Queried · " + (results.doma.checkedAt || "timestamp unavailable") : "Unavailable");
     $("report-evidence").innerHTML = Object.entries(results.sources).map(([key, source]) => '<li><strong>' + safe(key.toUpperCase()) + ':</strong> ' + safe(source.state) + ' · ' + safe(source.source) + ' · ' + safe(source.checkedAt || "timestamp unavailable") + (source.error ? ' — ' + safe(source.error) : "") + '</li>').join("");
     $("report-results").classList.remove("report-hidden");
