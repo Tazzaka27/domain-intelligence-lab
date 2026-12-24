@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [openapiText, robots, sitemap, css, app, dnsApi, httpsApi, docs, knowledge, llms, agents, mcp, packageText] = await Promise.all([
+const [openapiText, robots, sitemap, css, app, dnsApi, httpsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText] = await Promise.all([
   read("openapi.json"), read("robots.txt"), read("sitemap.xml"), read("assets/styles.css"),
   read("assets/app.js"), read("api/dns-lookup.js"), read("api/domain-https.js"),
-  read("docs.html"), read("knowledge.html"), read("llms.txt"), read("agents.md"),
+  read("api/doma-leaderboard.js"), read("docs.html"), read("knowledge.html"), read("llms.txt"), read("agents.md"),
   read("api/mcp.ts"), read("package.json")
 ]);
 const openapi = JSON.parse(openapiText);
@@ -33,6 +33,9 @@ assert.match(dnsApi, /AbortController/, "DNS API must have a request timeout");
 assert.match(httpsApi, /node:dns\/promises/, "HTTPS checker must validate DNS resolution");
 assert.match(httpsApi, /lookup:\s*\(/, "HTTPS checker must pin the validated address");
 assert.doesNotMatch(httpsApi, /redirect:\s*["']follow["']/, "HTTPS checker must not follow redirects");
+assert.match(leaderboardApi, /enforceRateLimit/, "Doma leaderboard endpoint must be rate limited");
+assert.match(leaderboardApi, /AbortController/, "Doma leaderboard endpoint must have an upstream timeout");
+assert.match(leaderboardApi, /eip155:/, "Doma leaderboard endpoint must validate EVM CAIP-10 addresses");
 assert.match(docs, /\/api\/dns-lookup/, "Human docs must describe DNS API");
 assert.match(docs, /\/api\/mcp/, "Human docs must describe MCP transport");
 assert.match(llms, /\/api\/dns-lookup/, "llms.txt must describe DNS API");
