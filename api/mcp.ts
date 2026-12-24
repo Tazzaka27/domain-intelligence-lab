@@ -273,7 +273,7 @@ const handler = createMcpHandler((server) => {
   server.registerTool(
     "domain_intelligence_report",
     {
-      description: "Build an evidence-backed Domain Passport from public DNS and mail-authentication presence checks, guarded HTTPS reachability, Doma indexed-name search, and IANA TLD registry context. Ethereum and Base are explicitly marked not integrated. Missing sources are reported as unavailable, never inferred.",
+      description: "Build an evidence-backed Domain Passport from public DNS and mail-authentication presence checks, guarded HTTPS reachability, Doma indexed-name search, and IANA TLD registry context. Ethereum ENS and Base Basenames are queried from an indexed-only third-party source with per-chain block metadata. Missing sources are reported as unavailable, never inferred.",
       inputSchema: z.object({
         domain: z.string().trim().min(3).max(253).regex(HOSTNAME).describe("Public hostname, such as example.com.")
       })
