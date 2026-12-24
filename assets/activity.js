@@ -1,3 +1,16 @@
+// Privacy-conscious GA4 page measurement for DomainScope.
+if (!window.__domainscopeGa4Initialized) {
+  window.__domainscopeGa4Initialized = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', 'G-VR7TWXEDL4');
+  const gaScript = document.createElement('script');
+  gaScript.async = true;
+  gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-VR7TWXEDL4';
+  document.head.appendChild(gaScript);
+}
+
 (() => {
   const KEY = 'domainscope.activity.v1';
   const read = () => {
