@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*"
+    branches:
+      - "mcp-registry-publish"
   workflow_dispatch:
 
 permissions:
