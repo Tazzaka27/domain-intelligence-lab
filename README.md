@@ -17,7 +17,7 @@ Start at https://ai.d3.com/docs/getting-started and use the install plan for the
 - `/api/doma-wallet-activity?address=0x...&take=20` returns indexed wallet activity from the Doma Mainnet Subgraph.
 - The wallet endpoint does not calculate trading volume. Volume must be derived only after swap amounts, token decimals, pricing, and wallet attribution are verified.
 
-The project is independent and not affiliated with Doma or D3.
+The project is independent and not affiliated with Doma or D3. Public project contact: algamerz172@gmail.com.
 
 ## Launch hardening (v1.1)
 
@@ -36,7 +36,11 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 - Remote endpoint: `https://www.domainscopelab.xyz/api/mcp`
 - Transport: Streamable HTTP
 - Access: public read-only tools; no API key required for the documented tools
-- Tools: 8 (Doma domain and wallet research, DNS, HTTPS reachability, and IANA TLD search)
+- Tools: 9 (Doma domain and wallet research, DNS, HTTPS reachability, IANA TLD search, and unified Domain Intelligence Report)
+- Cross-ecosystem index: Ethereum ENS v1/v2 and Base Basenames via Goldsky's indexed-only API
+- Domain Report: [domain-report.html](https://www.domainscopelab.xyz/domain-report.html)
+- Domain Passport JSON Schema: [schema](https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json)
+- Public project contact: algamerz172@gmail.com
 - Human setup guide: [MCP.md](./MCP.md)
 - Technical docs: https://www.domainscopelab.xyz/docs.html
 
