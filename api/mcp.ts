@@ -11,6 +11,10 @@ import dnsLookupHandler from "./dns-lookup.js";
 import domainHttpsHandler from "./domain-https.js";
 import tldRegistryHandler from "./tld-registry.js";
 
+export function rankTldRegistryDomains(domains, query, type, status) {
+      const matches = rankTldRegistryDomains(all, query, type, status);
+}
+
 const requestContext = new AsyncLocalStorage<{ ip: string }>();
 const requestBuckets = new Map();
 const RATE_WINDOW_MS = 60_000;
