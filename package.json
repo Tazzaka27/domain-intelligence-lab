@@ -8,7 +8,7 @@
     "zod": "^4.0.0"
   },
   "scripts": {
-    "check:syntax": "node --check api/dns-lookup.js && node --check api/domain-https.js && node --check assets/app.js",
+    "check:syntax": "node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/doma-leaderboard.js && node --check assets/app.js",
     "test:smoke": "node scripts/smoke-check.mjs",
     "check": "npm run check:syntax && npm run test:smoke",
     "build": "npm run check"

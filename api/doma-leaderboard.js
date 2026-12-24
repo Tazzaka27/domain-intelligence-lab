@@ -1,19 +1,26 @@
+import { enforceRateLimit } from "./_lib/guard.js";
+
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
+  if (!enforceRateLimit(req, res, { limit: 8, scope: 'doma-leaderboard' })) return;
 
-  const rawWallet = typeof req.query?.walletAddress === 'string'
+  const input = typeof req.query?.walletAddress === 'string'
     ? req.query.walletAddress.trim()
     : '';
-
-  if (!/^[a-z0-9-]+:[a-zA-Z0-9-]+:.+$/i.test(rawWallet)) {
+  const plain = /^0x[a-fA-F0-9]{40}$/;
+  const caip = /^eip155:[0-9]+:0x[a-fA-F0-9]{40}$/;
+  if (!plain.test(input) && !caip.test(input)) {
     return res.status(400).json({
       ok: false,
-      error: 'walletAddress must use CAIP-10 format: namespace:chain:address.'
+      error: 'Enter a valid EVM wallet address or EIP-155 CAIP-10 address.'
     });
   }
+  const rawWallet = caip.test(input) ? input : 'eip155:97477:' + input;
 
   const apiKey = process.env.DOMA_API_KEY;
   if (!apiKey) {
@@ -22,6 +29,9 @@ export default async function handler(req, res) {
 
   const endpoint = 'https://api.doma.xyz/graphql';
   const headers = { 'Content-Type': 'application/json', 'Api-Key': apiKey };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
 
   try {
     const introspectionQuery = `
@@ -38,7 +48,8 @@ export default async function handler(req, res) {
     const schemaResponse = await fetch(endpoint, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ query: introspectionQuery })
+      body: JSON.stringify({ query: introspectionQuery }),
+      signal: controller.signal
     });
     const schemaPayload = await schemaResponse.json().catch(() => null);
 
@@ -74,7 +85,8 @@ export default async function handler(req, res) {
     const upstream = await fetch(endpoint, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ query, variables: { walletAddress: rawWallet } })
+      body: JSON.stringify({ query, variables: { walletAddress: rawWallet } }),
+      signal: controller.signal
     });
     const payload = await upstream.json().catch(() => null);
 
@@ -97,7 +109,14 @@ export default async function handler(req, res) {
       data: payload?.data?.leaderboard ?? null,
       note: 'Rank and points are returned only when supplied by Doma. No values are estimated.'
     });
-  } catch {
-    return res.status(502).json({ ok: false, error: 'Could not reach Doma Subgraph.' });
+  } catch (error) {
+    return res.status(502).json({
+      ok: false,
+      error: error?.name === 'AbortError'
+        ? 'Doma leaderboard lookup timed out. Please try again.'
+        : 'Could not reach Doma Subgraph.'
+    });
+  } finally {
+    clearTimeout(timeout);
   }
 }
