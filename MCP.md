@@ -27,6 +27,12 @@ claude mcp list
 
 Add a remote MCP server using the endpoint above and select **Streamable HTTP** as the transport. Client configuration screens and file formats differ; do not configure it as a local stdio command.
 
+### Browser-origin compatibility
+
+- Native or server-side MCP clients that omit the `Origin` header are supported.
+- Browser clients that send an `Origin` header are accepted only when it is a valid HTTPS origin matching the DomainScope endpoint's own origin.
+- Cross-origin browser clients are rejected by default as a DNS-rebinding protection. Supporting a specific browser-hosted client requires a separately reviewed origin allowlist; do not weaken the check to allow every HTTPS origin.
+
 Example generic JSON shape (adapt the outer property names to the client):
 
 ```json
