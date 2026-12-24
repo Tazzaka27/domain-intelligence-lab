@@ -128,7 +128,7 @@ DomainScope is published in the [official MCP Registry](https://registry.modelco
 - Human report: https://www.domainscopelab.xyz/domain-report.html
 - Machine-readable Domain Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 - The report combines public DNS and mail-authentication presence checks, guarded HTTPS reachability, Doma indexed-name search, and IANA TLD registry context. Each observation carries provenance and timestamps where available.
-- Ethereum and Base are not queried by this report yet. They are explicitly marked as not integrated rather than returning inferred results.
+- Ethereum ENS (chain ID 1) and Base Basenames (chain ID 8453) are queried through Goldsky's indexed-only API. Results include per-chain block metadata; indexed records are not live RPC verification and do not prove legal ownership.
 
 
 ## Domain Passport schema
@@ -136,3 +136,4 @@ DomainScope is published in the [official MCP Registry](https://registry.modelco
 - Report page: https://www.domainscopelab.xyz/domain-report.html
 - JSON Schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 - MCP tool: `domain_intelligence_report` with one `domain` input.
+- Cross-ecosystem REST endpoint: `GET /api/domain-ecosystem?name=example.com`.
