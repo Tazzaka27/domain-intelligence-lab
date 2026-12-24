@@ -26,7 +26,7 @@ https://www.domainscopelab.xyz
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP.
 - Access: public read-only tools; no authentication required for public data.
-- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search.
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report.
 - The MCP server reuses existing API validation and limits. It does not expose secrets or write operations.
 
 ## API policy
