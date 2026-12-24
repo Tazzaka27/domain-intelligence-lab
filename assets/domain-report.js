@@ -1,0 +1,148 @@
+(() => {
+  const form = document.querySelector("#domain-report-form");
+  if (!form) return;
+  const $ = id => document.getElementById(id);
+  let latestPassport = null;
+  let lastDomain = "";
+  const hostnamePattern = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i;
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
+  const setText = (id, value) => { $(id).textContent = value ?? "—"; };
+  const endpoint = (path, params) => path + "?" + new URLSearchParams(params).toString();
+  async function getJson(path, params) {
+    const response = await fetch(endpoint(path, params), { headers: { Accept: "application/json" } });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data?.ok) throw new Error(data?.error || "Source temporarily unavailable.");
+    return data;
+  }
+  function statusLine(source, state, checkedAt, error) {
+    return { source, state, checkedAt: checkedAt || null, ...(error ? { error } : {}) };
+  }
+  function renderDns(dns) {
+    $("dns-records").innerHTML = (dns.records || []).map(record => {
+      const answers = (record.answers || []).map(a => safe(a.data)).join("<br>") || '<span class="report-muted">No answers returned</span>';
+      return '<p><strong>' + safe(record.type) + '</strong><br>' + answers + '</p>';
+    }).join("") || "<p>No DNS record data returned.</p>";
+  }
+  function renderMail(dns, dmarc) {
+    const txt = (dns?.records || []).find(r => r.type === "TXT")?.answers || [];
+    const mx = (dns?.records || []).find(r => r.type === "MX")?.answers || [];
+    const spf = txt.some(a => /^v=spf1\\b/i.test(a.data || ""));
+    const dmarcAnswers = dmarc?.records?.flatMap(r => r.answers || []) || [];
+    const dmarcPresent = dmarcAnswers.some(a => /^v=DMARC1\\b/i.test(a.data || ""));
+    $("mail-posture").innerHTML =
+      '<p><strong>MX records:</strong> ' + (mx.length ? mx.length + " answer(s) observed" : "No MX answer observed") + '</p>' +
+      '<p><strong>SPF:</strong> ' + (spf ? "TXT policy observed" : "No SPF TXT policy observed") + '</p>' +
+      '<p><strong>DMARC:</strong> ' + (dmarcPresent ? "DMARC TXT record observed" : "No DMARC TXT record observed") + '</p>' +
+      '<p class="report-muted">This is a DNS presence check only. It does not validate policy correctness, alignment, delivery, or DKIM selectors.</p>';
+  }
+  function renderDnssec(dns) {
+    const ds = (dns?.records || []).find(r => r.type === "DS");
+    const authenticated = Boolean(ds?.authenticatedData);
+    const hasDs = Boolean(ds?.answers?.some(a => a.type === 43));
+    $("dnssec-posture").innerHTML = '<p><strong>DS answer:</strong> ' + (hasDs ? "Observed" : "No DS answer observed") + '</p><p><strong>Resolver AD flag:</strong> ' + (authenticated ? "true" : "false / unavailable") + '</p><p class="report-muted">Resolver response metadata only; this is not a complete DNSSEC chain validation.</p>';
+  }
+  function buildPassport(domain, results) {
+    const generatedAt = new Date().toISOString();
+    const { dns, dmarc, https, doma, tld } = results;
+    return {
+      schema: "https://www.domainscopelab.xyz/schemas/domain-passport/v1.json",
+      schemaVersion: "1.0.0",
+      subject: { domain, normalizedDomain: domain },
+      generatedAt,
+      project: { name: "DomainScope", website: "https://www.domainscopelab.xyz", contact: "algamerz172@gmail.com" },
+      ecosystems: {
+        domaMainnet: { status: doma ? "queried" : "unavailable", source: doma?.source || "Doma Mainnet Subgraph", checkedAt: doma?.checkedAt || null, matchingRecords: doma?.items || [] },
+        ethereum: { status: "not_integrated", note: "No Ethereum domain index is queried by this report." },
+        base: { status: "not_integrated", note: "No Base domain index is queried by this report." }
+      },
+      observations: {
+        dns: dns ? { status: "observed", source: dns.source, checkedAt: dns.checkedAt, records: dns.records, methodology: dns.methodology } : { status: "unavailable", error: results.errors.dns || null },
+        emailAuthentication: dmarc ? { status: "observed", checkedAt: dmarc.checkedAt, mxAnswers: (dns?.records || []).find(r => r.type === "MX")?.answers || [], spfAnswers: (dns?.records || []).find(r => r.type === "TXT")?.answers?.filter(a => /^v=spf1\\b/i.test(a.data || "")) || [], dmarcAnswers: dmarc.records?.flatMap(r => r.answers || []) || [], note: "Presence checks only; no policy validation or DKIM selector lookup." } : { status: "partial", error: results.errors.dmarc || null },
+        https: https ? { status: "observed", checkedAt: https.checkedAt, reachable: https.httpsReachable, httpStatus: https.httpStatus, note: https.note } : { status: "unavailable", error: results.errors.https || null },
+        tld: tld ? { status: "observed", source: tld.sourceUrl, sourceGeneratedAt: tld.sourceGeneratedAt, retrievedAt: tld.retrievedAt, record: tld.record || null } : { status: "unavailable", error: results.errors.tld || null }
+      },
+      relationships: { domaNameSearch: doma?.items || [], note: "Search-result similarity does not establish common ownership or legal relationship." },
+      provenance: Object.entries(results.sources).map(([key, value]) => ({ key, ...value })),
+      limitations: [
+        "Public, read-only observations only; no domain ownership verification.",
+        "Doma results reflect indexed upstream records and may not represent complete raw-chain history.",
+        "Ethereum and Base are not queried by this report.",
+        "DNS and HTTPS checks are point-in-time observations, not security certifications.",
+        "Missing or unavailable evidence is not proof of absence."
+      ]
+    };
+  }
+  async function generate(domain) {
+    $("report-status").textContent = "Collecting DNS, HTTPS, Doma and IANA evidence for " + domain + "…";
+    $("report-results").classList.add("report-hidden");
+    $("report-submit").disabled = true;
+    const labels = ["dns","dmarc","https","doma","tld"];
+    const settled = await Promise.allSettled([
+      getJson("/api/dns-lookup", { domain, types: "A,AAAA,CNAME,MX,TXT,NS,DS" }),
+      getJson("/api/dns-lookup", { domain: "_dmarc." + domain, types: "TXT" }),
+      getJson("/api/domain-https", { domain }),
+      getJson("/api/doma-names", { name: domain, take: "10", skip: "0" }),
+      getJson("/api/tld-registry", {})
+    ]);
+    const results = { errors: {}, sources: {} };
+    settled.forEach((item, index) => {
+      const key = labels[index];
+      if (item.status === "fulfilled") results[key] = item.value;
+      else results.errors[key] = item.reason?.message || "Source unavailable";
+    });
+    const tldName = domain.split(".").pop().toLowerCase();
+    if (results.tld) {
+      results.tld.record = (results.tld.domains || []).find(item => String(item.name).toLowerCase() === tldName) || null;
+      if (!results.tld.record) results.errors.tld = "TLD was not found in the returned IANA registry dataset.";
+    }
+    for (const key of labels) {
+      const data = results[key];
+      results.sources[key] = statusLine(
+        key === "dns" || key === "dmarc" ? "Google Public DNS-over-HTTPS" : key === "https" ? "DomainScope guarded HTTPS checker" : key === "doma" ? "Doma Mainnet Subgraph" : "IANA Root Zone Database",
+        data ? "success" : "unavailable",
+        data?.checkedAt || data?.retrievedAt || null,
+        results.errors[key] || null
+      );
+    }
+    latestPassport = buildPassport(domain, results);
+    lastDomain = domain;
+    setText("result-domain", domain);
+    setText("result-generated", "Generated " + new Date(latestPassport.generatedAt).toLocaleString());
+    const successful = labels.filter(key => results[key]).length;
+    setText("result-summary", successful + " of " + labels.length + " source checks returned data. Review each source and timestamp below.");
+    setText("https-value", results.https ? (results.https.httpsReachable ? "Reachable" : "Not reachable") : "Unavailable");
+    setText("https-detail", results.https ? "HTTP status " + (results.https.httpStatus ?? "not returned") + ". " + (results.https.note || "") : results.errors.https);
+    setText("doma-value", results.doma ? String(results.doma.items?.length || 0) + " matches" : "Unavailable");
+    setText("doma-detail", results.doma ? "Doma indexed search returned " + (results.doma.totalCount ?? results.doma.items?.length ?? 0) + " record(s)." : results.errors.doma);
+    setText("tld-value", results.tld?.record ? "." + results.tld.record.name : "Unavailable");
+    setText("tld-detail", results.tld?.record ? [results.tld.record.type, results.tld.record.status, results.tld.record.manager].filter(Boolean).join(" · ") : results.errors.tld || "No registry match.");
+    if (results.dns) renderDns(results.dns); else $("dns-records").textContent = results.errors.dns;
+    renderMail(results.dns, results.dmarc);
+    renderDnssec(results.dns);
+    const related = results.doma?.items || [];
+    $("doma-related").innerHTML = related.length ? '<ul class="report-list">' + related.map(item => '<li><strong>' + safe(item.name) + '</strong> <span class="report-muted">' + safe(item.tokenizedAt ? "Tokenized " + item.tokenizedAt : "Indexed Doma record") + '</span></li>').join("") + '</ul>' : '<p>No matching Doma indexed records were returned, or the source was unavailable.</p>';
+    setText("ecosystem-doma", results.doma ? "Queried · " + (results.doma.checkedAt || "timestamp unavailable") : "Unavailable");
+    $("report-evidence").innerHTML = Object.entries(results.sources).map(([key, source]) => '<li><strong>' + safe(key.toUpperCase()) + ':</strong> ' + safe(source.state) + ' · ' + safe(source.source) + ' · ' + safe(source.checkedAt || "timestamp unavailable") + (source.error ? ' — ' + safe(source.error) : "") + '</li>').join("");
+    $("report-results").classList.remove("report-hidden");
+    $("report-status").textContent = "Report generated. " + successful + " of " + labels.length + " sources returned data; unavailable sources are clearly marked.";
+    $("report-submit").disabled = false;
+  }
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const domain = $("report-domain").value.trim().toLowerCase().replace(/\\.$/, "");
+    if (!hostnamePattern.test(domain)) { $("report-status").textContent = "Enter a valid public hostname, for example example.com."; return; }
+    try { await generate(domain); } catch { $("report-submit").disabled = false; $("report-status").textContent = "The report could not be generated. Please retry in a moment."; }
+  });
+  $("report-refresh").addEventListener("click", () => { if (lastDomain) generate(lastDomain); });
+  $("passport-download").addEventListener("click", () => {
+    if (!latestPassport) return;
+    const blob = new Blob([JSON.stringify(latestPassport, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob); const link = document.createElement("a");
+    link.href = url; link.download = lastDomain + "-domain-passport.json"; link.click(); URL.revokeObjectURL(url);
+  });
+  $("passport-copy").addEventListener("click", async () => {
+    if (!latestPassport) return;
+    try { await navigator.clipboard.writeText(JSON.stringify(latestPassport, null, 2)); $("passport-copy").textContent = "Copied"; }
+    catch { $("report-status").textContent = "Clipboard permission is unavailable. Use Download Domain Passport JSON instead."; }
+  });
+})();
