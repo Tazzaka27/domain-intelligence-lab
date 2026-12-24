@@ -20,21 +20,19 @@ const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]
 const WALLET = /^(?:0x[a-fA-F0-9]{40}|eip155:[0-9]+:0x[a-fA-F0-9]{40})$/;
 const DNS_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "DS"];
 
-function isAllowedOrigin(origin) {
+function isAllowedOrigin(origin, requestUrl) {
   if (!origin) return true;
 
   try {
-    const parsed = new URL(origin);
-    const hostname = parsed.hostname.toLowerCase().replace(/\.$/, "");
+    const parsedOrigin = new URL(origin);
+    const endpoint = new URL(requestUrl);
 
-    // This public endpoint accepts HTTPS web origins, but never local or
-    // IP-literal origins that could be used for browser-based rebinding.
-    if (parsed.protocol !== "https:" || parsed.origin !== origin) return false;
-    if (!hostname.includes(".") || hostname === "localhost") return false;
-    if (/\.(?:localhost|local|internal)$/.test(hostname)) return false;
-    if (/^[0-9.]+$/.test(hostname) || hostname.includes(":")) return false;
-
-    return true;
+    // Native MCP clients commonly omit Origin. Browser clients must be
+    // same-origin; arbitrary HTTPS origins are not trusted by default.
+    return parsedOrigin.protocol === "https:" &&
+      endpoint.protocol === "https:" &&
+      parsedOrigin.origin === origin &&
+      parsedOrigin.origin === endpoint.origin;
   } catch {
     return false;
   }
@@ -285,7 +283,7 @@ function withCors(response) {
 export default {
   async fetch(request) {
     const origin = request.headers.get("origin");
-    if (!isAllowedOrigin(origin)) {
+    if (!isAllowedOrigin(origin, request.url)) {
       return withCors(new Response(
         JSON.stringify({ error: "Invalid Origin header." }),
         { status: 403, headers: { "Content-Type": "application/json" } }
