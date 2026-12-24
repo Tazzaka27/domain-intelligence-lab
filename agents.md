@@ -20,7 +20,7 @@ https://www.domainscopelab.xyz
 - Human workflow: /domain-report.html
 - JSON Schema: /schemas/domain-passport-v1.schema.json
 - Use the report for evidence aggregation across public DNS, mail DNS presence checks, HTTPS reachability, Doma indexed-name search, and IANA TLD context.
-- Passport exports include provenance, retrieval timestamps, unavailable-source states, and explicit limitations. Ethereum and Base are marked not integrated until a verified data source is connected.
+- Passport exports include provenance, retrieval timestamps, unavailable-source states, and explicit limitations. Ethereum ENS and Base Basenames are queried from Goldsky's indexed-only API; preserve per-chain block metadata and distinguish indexed data from live-verified data.
 
 ## MCP server
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
@@ -46,6 +46,7 @@ https://www.domainscopelab.xyz
 - /api/doma-wallet
 - /api/doma-wallet-activity
 - /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records.
+- /api/domain-ecosystem — indexed ENS v1/v2 and Base Basenames search/detail with per-chain block metadata.
 - /api/domain-https
 - /api/tld-registry
 
