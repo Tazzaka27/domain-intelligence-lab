@@ -16,6 +16,12 @@ https://www.domainscopelab.xyz
 ## Agent Utility Hub
 - https://www.domainscopelab.xyz/agent-hub.html — workflow guide for Doma, wallet, DNS/HTTPS and TLD research using MCP.
 
+## Domain Intelligence Report and Domain Passport
+- Human workflow: /domain-report.html
+- JSON Schema: /schemas/domain-passport-v1.schema.json
+- Use the report for evidence aggregation across public DNS, mail DNS presence checks, HTTPS reachability, Doma indexed-name search, and IANA TLD context.
+- Passport exports include provenance, retrieval timestamps, unavailable-source states, and explicit limitations. Ethereum and Base are marked not integrated until a verified data source is connected.
+
 ## MCP server
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP.
