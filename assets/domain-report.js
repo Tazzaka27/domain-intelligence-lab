@@ -66,7 +66,7 @@
       limitations: [
         "Public, read-only observations only; no domain ownership verification.",
         "Doma results reflect indexed upstream records and may not represent complete raw-chain history.",
-        "Ethereum ENS and Base Basenames are indexed third-party data; not all names or resolver states may be represented.",
+        "Ethereum ENS and Base Basenames are indexed third-party data; arbitrary custom resolvers and offchain CCIP-Read names may not be represented.",
         "DNS and HTTPS checks are point-in-time observations, not security certifications.",
         "Missing or unavailable evidence is not proof of absence."
       ]
