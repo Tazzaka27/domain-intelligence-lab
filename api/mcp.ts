@@ -11,6 +11,31 @@ import dnsLookupHandler from "./dns-lookup.js";
 import domainHttpsHandler from "./domain-https.js";
 import tldRegistryHandler from "./tld-registry.js";
 
+export function rankTldRegistryDomains(domains, query, type, status) {
+  const needle = query?.trim().toLowerCase().replace(/^\.+/, "");
+  const scoreItem = (item) => {
+    if (!needle) return 0;
+    const name = String(item.name || "").toLowerCase();
+    const manager = String(item.manager || "").toLowerCase();
+    if (name === needle) return 0;
+    if (name.startsWith(needle)) return 1;
+    if (name.includes(needle)) return 2;
+    if (manager.includes(needle)) return 3;
+    return -1;
+  };
+
+  return domains
+    .map((item) => ({ item, score: scoreItem(item) }))
+    .filter(({ item, score }) => {
+      if (needle && score < 0) return false;
+      const typeMatch = !type || String(item.type || "").toLowerCase() === type.toLowerCase();
+      const statusMatch = !status || String(item.status || "").toLowerCase() === status.toLowerCase();
+      return typeMatch && statusMatch;
+    })
+    .sort((a, b) => a.score - b.score || String(a.item.name || "").localeCompare(String(b.item.name || "")))
+    .map(({ item }) => item);
+}
+
 const requestContext = new AsyncLocalStorage<{ ip: string }>();
 const requestBuckets = new Map();
 const RATE_WINDOW_MS = 60_000;
@@ -19,6 +44,24 @@ const RATE_LIMIT = 30;
 const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const WALLET = /^(?:0x[a-fA-F0-9]{40}|eip155:[0-9]+:0x[a-fA-F0-9]{40})$/;
 const DNS_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "DS"];
+
+function isAllowedOrigin(origin, requestUrl) {
+  if (!origin) return true;
+
+  try {
+    const parsedOrigin = new URL(origin);
+    const endpoint = new URL(requestUrl);
+
+    // Native MCP clients commonly omit Origin. Browser clients must be
+    // same-origin; arbitrary HTTPS origins are not trusted by default.
+    return parsedOrigin.protocol === "https:" &&
+      endpoint.protocol === "https:" &&
+      parsedOrigin.origin === origin &&
+      parsedOrigin.origin === endpoint.origin;
+  } catch {
+    return false;
+  }
+}
 
 function clientIp(request) {
   const forwarded = request.headers.get("x-forwarded-for") || "";
@@ -209,27 +252,7 @@ const handler = createMcpHandler((server) => {
       if (upstream.statusCode >= 400) return resultForMcp(upstream);
 
       const all = Array.isArray(upstream.data?.domains) ? upstream.data.domains : [];
-      const needle = query?.trim().toLowerCase().replace(/^\.+/, "");
-      const scoreItem = (item) => {
-        if (!needle) return 0;
-        const name = String(item.name || "").toLowerCase();
-        const manager = String(item.manager || "").toLowerCase();
-        if (name === needle) return 0;
-        if (name.startsWith(needle)) return 1;
-        if (name.includes(needle)) return 2;
-        if (manager.includes(needle)) return 3;
-        return -1;
-      };
-      const matches = all
-        .map((item) => ({ item, score: scoreItem(item) }))
-        .filter(({ item, score }) => {
-          if (needle && score < 0) return false;
-          const typeMatch = !type || String(item.type || "").toLowerCase() === type.toLowerCase();
-          const statusMatch = !status || String(item.status || "").toLowerCase() === status.toLowerCase();
-          return typeMatch && statusMatch;
-        })
-        .sort((a, b) => a.score - b.score || String(a.item.name || "").localeCompare(String(b.item.name || "")))
-        .map(({ item }) => item);
+      const matches = rankTldRegistryDomains(all, query, type, status);
 
       return resultForMcp({
         statusCode: 200,
@@ -264,6 +287,14 @@ function withCors(response) {
 
 export default {
   async fetch(request) {
+    const origin = request.headers.get("origin");
+    if (!isAllowedOrigin(origin, request.url)) {
+      return withCors(new Response(
+        JSON.stringify({ error: "Invalid Origin header." }),
+        { status: 403, headers: { "Content-Type": "application/json" } }
+      ));
+    }
+
     if (request.method === "OPTIONS") {
       return withCors(new Response(null, { status: 204 }));
     }
