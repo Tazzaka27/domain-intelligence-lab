@@ -57,9 +57,9 @@ assert.match(domainReportPage, /passport-download/, "Domain Report must offer Do
 assert.match(domainReportScript, /Google Public DNS-over-HTTPS|domain-intelligence-report/i, "Domain Report script must implement evidence aggregation");
 assert.match(domainReportScript, /algamerz172@gmail.com/, "Domain Passport must include the public project contact");
 assert.match(mcp, /domain_intelligence_report/, "MCP server must expose Domain Intelligence Report");
-assert.match(ecosystemApi, /ens-api\\.goldsky\\.com/, "Cross-ecosystem API must use the documented Goldsky ENS indexer");
+assert.match(ecosystemApi, /ens-api\.goldsky\.com/, "Cross-ecosystem API must use the documented Goldsky ENS indexer");
 assert.match(ecosystemApi, /namespace.*basenames|basenames/, "Cross-ecosystem API must query Base Basenames");
-assert.match(domainReportScript, /api\\/domain-ecosystem/, "Domain Passport must include indexed Ethereum and Base observations");
+assert.match(domainReportScript, /api\/domain-ecosystem/, "Domain Passport must include indexed Ethereum and Base observations");
 assert.equal(passportSchema.properties.schemaVersion.const, "1.0.0", "Domain Passport schema version must be stable");
 assert.ok(passportSchema.properties.ecosystems.properties.ethereum, "Passport must explicitly describe Ethereum coverage");
 assert.ok(passportSchema.properties.ecosystems.properties.base, "Passport must explicitly describe Base coverage");
