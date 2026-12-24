@@ -43,7 +43,7 @@
   }
   function buildPassport(domain, results) {
     const generatedAt = new Date().toISOString();
-    const { dns, dmarc, https, doma, tld } = results;
+    const { dns, dmarc, https, doma, tld, ecosystem } = results;
     return {
       schema: "https://www.domainscopelab.xyz/schemas/domain-passport/v1.json",
       schemaVersion: "1.0.0",
@@ -52,8 +52,8 @@
       project: { name: "DomainScope", website: "https://www.domainscopelab.xyz", contact: "algamerz172@gmail.com" },
       ecosystems: {
         domaMainnet: { status: doma ? "queried" : "unavailable", source: doma?.source || "Doma Mainnet Subgraph", checkedAt: doma?.checkedAt || null, matchingRecords: doma?.items || [] },
-        ethereum: { status: "not_integrated", note: "No Ethereum domain index is queried by this report." },
-        base: { status: "not_integrated", note: "No Base domain index is queried by this report." }
+        ethereum: ecosystem ? { status: ecosystem.ethereum?.status || "unavailable", chainId: 1, source: ecosystem.source, asOf: ecosystem.ethereum?.asOf || null, exact: ecosystem.exact?.data?.namespace === "ens" ? ecosystem.exact.data : null, relatedNames: ecosystem.ethereum?.items || [] } : { status: "unavailable" },
+        base: ecosystem ? { status: ecosystem.base?.status || "unavailable", chainId: 8453, source: ecosystem.source, asOf: ecosystem.base?.asOf || null, exact: ecosystem.exact?.data?.namespace === "basenames" ? ecosystem.exact.data : null, relatedNames: ecosystem.base?.items || [] } : { status: "unavailable" }
       },
       observations: {
         dns: dns ? { status: "observed", source: dns.source, checkedAt: dns.checkedAt, records: dns.records, methodology: dns.methodology } : { status: "unavailable", error: results.errors.dns || null },
@@ -66,7 +66,7 @@
       limitations: [
         "Public, read-only observations only; no domain ownership verification.",
         "Doma results reflect indexed upstream records and may not represent complete raw-chain history.",
-        "Ethereum and Base are not queried by this report.",
+        "Ethereum ENS and Base Basenames are indexed third-party data; not all names or resolver states may be represented.",
         "DNS and HTTPS checks are point-in-time observations, not security certifications.",
         "Missing or unavailable evidence is not proof of absence."
       ]
@@ -76,13 +76,14 @@
     $("report-status").textContent = "Collecting DNS, HTTPS, Doma and IANA evidence for " + domain + "…";
     $("report-results").classList.add("report-hidden");
     $("report-submit").disabled = true;
-    const labels = ["dns","dmarc","https","doma","tld"];
+    const labels = ["dns","dmarc","https","doma","tld","ecosystem"];
     const settled = await Promise.allSettled([
       getJson("/api/dns-lookup", { domain, types: "A,AAAA,CNAME,MX,TXT,NS,DS" }),
       getJson("/api/dns-lookup", { domain: "_dmarc." + domain, types: "TXT" }),
       getJson("/api/domain-https", { domain }),
       getJson("/api/doma-names", { name: domain, take: "10", skip: "0" }),
-      getJson("/api/tld-registry", {})
+      getJson("/api/tld-registry", {}),
+      getJson("/api/domain-ecosystem", { name: domain })
     ]);
     const results = { errors: {}, sources: {} };
     settled.forEach((item, index) => {
@@ -98,7 +99,7 @@
     for (const key of labels) {
       const data = results[key];
       results.sources[key] = statusLine(
-        key === "dns" || key === "dmarc" ? "Google Public DNS-over-HTTPS" : key === "https" ? "DomainScope guarded HTTPS checker" : key === "doma" ? "Doma Mainnet Subgraph" : "IANA Root Zone Database",
+        key === "dns" || key === "dmarc" ? "Google Public DNS-over-HTTPS" : key === "https" ? "DomainScope guarded HTTPS checker" : key === "doma" ? "Doma Mainnet Subgraph" : key === "ecosystem" ? "Goldsky ENS Indexer API" : "IANA Root Zone Database",
         data ? "success" : "unavailable",
         data?.checkedAt || data?.retrievedAt || null,
         results.errors[key] || null
@@ -129,6 +130,10 @@
     const relationList = claimantGroups.length ? '<h3>Shared claimedBy field</h3>' + claimantGroups.map(([claimant, names]) => '<p><strong>' + safe(claimant) + '</strong><br>' + names.map(safe).join(", ") + '</p>').join("") : '<p class="report-muted">No repeated claimedBy value was found in this result set.</p>';
     $("doma-related").innerHTML = nameList + relationList;
     setText("ecosystem-doma", results.doma ? "Queried · " + (results.doma.checkedAt || "timestamp unavailable") : "Unavailable");
+    const ethExact = results.ecosystem?.exact?.data?.namespace === "ens" ? results.ecosystem.exact.data : null;
+    const baseExact = results.ecosystem?.exact?.data?.namespace === "basenames" ? results.ecosystem.exact.data : null;
+    setText("ecosystem-ethereum", results.ecosystem ? (ethExact ? "Exact: " + ethExact.name + " · " + ethExact.status : (results.ecosystem.ethereum?.items?.length || 0) + " indexed matches") + " · block " + (results.ecosystem.ethereum?.asOf?.["1"]?.block_number || "n/a") : "Unavailable");
+    setText("ecosystem-base", results.ecosystem ? (baseExact ? "Exact: " + baseExact.name + " · " + baseExact.status : (results.ecosystem.base?.items?.length || 0) + " indexed matches") + " · block " + (results.ecosystem.base?.asOf?.["8453"]?.block_number || "n/a") : "Unavailable");
     $("report-evidence").innerHTML = Object.entries(results.sources).map(([key, source]) => '<li><strong>' + safe(key.toUpperCase()) + ':</strong> ' + safe(source.state) + ' · ' + safe(source.source) + ' · ' + safe(source.checkedAt || "timestamp unavailable") + (source.error ? ' — ' + safe(source.error) : "") + '</li>').join("");
     $("report-results").classList.remove("report-hidden");
     $("report-status").textContent = "Report generated. " + successful + " of " + labels.length + " sources returned data; unavailable sources are clearly marked.";
