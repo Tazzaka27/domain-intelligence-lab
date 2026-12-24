@@ -278,7 +278,7 @@ const handler = createMcpHandler((server) => {
       })
     },
     async ({ domain }) => {
-      const normalized = domain.toLowerCase().replace(/\\.$/, "");
+      const normalized = domain.toLowerCase().replace(/\.$/, "");
       const [dns, dmarc, https, doma, tld] = await Promise.all([
         invokeApi(dnsLookupHandler, { domain: normalized, types: DNS_TYPES.join(",") }),
         invokeApi(dnsLookupHandler, { domain: "_dmarc." + normalized, types: "TXT" }),
@@ -308,7 +308,7 @@ const handler = createMcpHandler((server) => {
             status: "observed",
             checkedAt: dmarc.data.checkedAt,
             mxAnswers: (dns.data.records || []).find(item => item.type === "MX")?.answers || [],
-            spfAnswers: (dns.data.records || []).find(item => item.type === "TXT")?.answers?.filter(item => /^v=spf1\\b/i.test(item.data || "")) || [],
+            spfAnswers: (dns.data.records || []).find(item => item.type === "TXT")?.answers?.filter(item => /^v=spf1\b/i.test(item.data || "")) || [],
             dmarcAnswers: (dmarc.data.records || []).flatMap(item => item.answers || []),
             note: "Presence checks only; no policy correctness, alignment, delivery, or DKIM selector validation."
           } : { status: "unavailable", error: dmarc.data?.error || dns.data?.error || "Source unavailable" },
