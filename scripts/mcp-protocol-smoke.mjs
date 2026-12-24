@@ -35,6 +35,16 @@ for (const [origin, expectedStatus] of [
   assert.equal(response.status, expectedStatus, `Unexpected status for Origin ${origin}`);
 }
 
+// The same policy must also protect POST requests before JSON-RPC handling.
+for (const origin of ["https://attacker.example", "http://domainscope-ci.local", "not-a-valid-origin"]) {
+  const response = await domainscopeMcp.fetch(new Request(endpoint, {
+    method: "POST",
+    headers: { origin, "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 99, method: "initialize", params: {} })
+  }));
+  assert.equal(response.status, 403, `POST must reject invalid Origin ${origin}`);
+}
+
 function decodeRpcBody(body, contentType = "") {
   if (contentType.includes("text/event-stream") || body.startsWith("event:")) {
     const dataLine = body.split(/\r?\n/).find(line => line.startsWith("data:"));
@@ -44,13 +54,14 @@ function decodeRpcBody(body, contentType = "") {
   return JSON.parse(body);
 }
 
-async function rpc(method, id, params = {}, sessionId = null) {
+async function rpc(method, id, params = {}, sessionId = null, origin = null) {
   const headers = {
     "content-type": "application/json",
     accept: "application/json, text/event-stream",
     "x-forwarded-for": "203.0.113.10"
   };
   if (sessionId) headers["mcp-session-id"] = sessionId;
+  if (origin) headers.origin = origin;
   if (method !== "initialize") headers["mcp-protocol-version"] = protocolVersion;
 
   const response = await domainscopeMcp.fetch(new Request(endpoint, {
@@ -85,7 +96,7 @@ const initialized = await rpc("initialize", 1, {
   protocolVersion,
   capabilities: {},
   clientInfo: { name: "domainscope-ci", version: "1.0.0" }
-});
+}, null, null, "https://domainscope-ci.local");
 assert.ok(initialized.result?.serverInfo, "MCP initialize must return serverInfo.");
 assert.ok(initialized.result?.capabilities, "MCP initialize must return capabilities.");
 
