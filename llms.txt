@@ -28,13 +28,18 @@
 - https://www.domainscopelab.xyz/domain-report.html — combine DNS, email authentication presence, HTTPS, Doma indexed records and IANA TLD context. Exports a JSON Domain Passport with source timestamps and limitations.
 - Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 
+## Domain Intelligence Report and Passport
+- https://www.domainscopelab.xyz/domain-report.html — evidence-backed report and JSON export.
+- https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json — JSON Schema v1.
+- MCP tool: `domain_intelligence_report`.
+
 ## Agent Utility Hub
 - https://www.domainscopelab.xyz/agent-hub.html — workflows for Doma research, domain activity, wallet intelligence, DNS/HTTPS checks, TLD research, and service health.
 
 ## Model Context Protocol (MCP)
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP
-- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report
 - Public read-only access. Doma credentials remain server-side.
 - No token transfers, DNS edits, wallet transactions, or account-changing operations are exposed.
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
