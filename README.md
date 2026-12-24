@@ -19,7 +19,6 @@ Start at https://ai.d3.com/docs/getting-started and use the install plan for the
 
 The project is independent and not affiliated with Doma or D3.
 
-
 ## Launch hardening (v1.1)
 
 - Public DNS lookups are served through `/api/dns-lookup`; supported record types are A, AAAA, CNAME, MX, TXT and NS.
@@ -29,3 +28,16 @@ The project is independent and not affiliated with Doma or D3.
 - Run `npm run check` before creating a Preview deployment. It checks key JavaScript syntax and core crawler/API/documentation wiring.
 - On Preview, manually test Doma connection, domain search, wallet lookup, DNS lookup, TLD registry, mobile navigation, radio playback, canonical redirects, robots.txt and sitemap.xml.
 - Do not deploy to production until the Preview checks pass.
+
+## MCP server and agent discovery
+
+DomainScope is published in the official [Model Context Protocol Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Tazzaka27%2Fdomainscope).
+
+- Remote endpoint: `https://www.domainscopelab.xyz/api/mcp`
+- Transport: Streamable HTTP
+- Access: public read-only tools; no API key required for the documented tools
+- Tools: 8 (Doma domain and wallet research, DNS, HTTPS reachability, and IANA TLD search)
+- Human setup guide: [MCP.md](./MCP.md)
+- Technical docs: https://www.domainscopelab.xyz/docs.html
+
+Registry publication makes the server discoverable to MCP clients and downstream catalogs that ingest the official registry. It does not automatically connect an agent; a user or client must choose to add and use the server. Do not generate synthetic traffic or claim that registry listings equal active agent usage.

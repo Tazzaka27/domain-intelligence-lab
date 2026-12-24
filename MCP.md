@@ -1,0 +1,67 @@
+# Connect an AI agent to DomainScope
+
+DomainScope is a public, read-only Model Context Protocol (MCP) server for Doma domain intelligence, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD data.
+
+## Server details
+
+- **Endpoint:** https://www.domainscopelab.xyz/api/mcp
+- **Transport:** Streamable HTTP
+- **Authentication:** none for the documented public tools
+- **Safety:** read-only; no wallet transactions, token transfers, DNS changes, or account-changing actions
+
+## Claude Code
+
+Run:
+
+```bash
+claude mcp add --transport http domainscope https://www.domainscopelab.xyz/api/mcp
+```
+
+Then check the connection with:
+
+```bash
+claude mcp list
+```
+
+## Other MCP-compatible clients
+
+Add a remote MCP server using the endpoint above and select **Streamable HTTP** as the transport. Client configuration screens and file formats differ; do not configure it as a local stdio command.
+
+Example generic JSON shape (adapt the outer property names to the client):
+
+```json
+{
+  "name": "domainscope",
+  "type": "http",
+  "url": "https://www.domainscopelab.xyz/api/mcp"
+}
+```
+
+## Available tools
+
+1. `domainscope_health` — check Doma Subgraph connectivity without exposing credentials.
+2. `doma_search_domains` — search or browse paginated Doma domain records.
+3. `doma_get_domain_activity` — read indexed activity history for a domain.
+4. `doma_get_wallet_profile` — read wallet level, indexed activity counts, and leaderboard information.
+5. `doma_get_wallet_activity` — read one bounded page of wallet activities.
+6. `dns_lookup` — query public DNS record types.
+7. `https_reachability_check` — perform a guarded public HTTPS reachability check.
+8. `tld_registry_search` — search IANA TLD registry records.
+
+## Data handling
+
+- Preserve source labels and retrieval timestamps returned by tools.
+- Doma activity is indexed upstream data and may not represent complete raw-chain history.
+- DNS and HTTPS results are point-in-time observations, not proof of domain ownership or security.
+- Do not infer missing values, ranks, ownership, or financial value.
+- Do not send credentials, private keys, or secrets to this server.
+
+## Discovery
+
+DomainScope is published in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Tazzaka27%2Fdomainscope). This helps compatible clients and downstream catalogs discover its metadata. It does not automatically install or activate the server; the user or client must explicitly connect it.
+
+- Website: https://www.domainscopelab.xyz/
+- Technical documentation: https://www.domainscopelab.xyz/docs.html
+- Machine-readable instructions: https://www.domainscopelab.xyz/llms.txt
+- OpenAPI: https://www.domainscopelab.xyz/openapi.json
+- Source: https://github.com/Tazzaka27/domain-intelligence-lab
