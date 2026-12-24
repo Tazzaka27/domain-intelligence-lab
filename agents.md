@@ -13,6 +13,9 @@ https://www.domainscopelab.xyz
 5. Use /about.html for project scope and independence.
 6. Use /sitemap.xml to discover public pages.
 
+## Agent Utility Hub
+- https://www.domainscopelab.xyz/agent-hub.html — workflow guide for Doma, wallet, DNS/HTTPS and TLD research using MCP.
+
 ## MCP server
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP.
