@@ -8,9 +8,9 @@ const protocolVersion = "2025-03-26";
 // browser requests must be HTTPS and same-origin with the MCP endpoint.
 for (const [origin, expectedStatus] of [
   [null, 204],
-  ["https://domainscope-ci.example.com", 204],
+  ["https://domainscope-ci.local", 204],
   ["https://attacker.example", 403],
-  ["http://domainscope-ci.example.com", 403],
+  ["http://domainscope-ci.local", 403],
   ["not-a-valid-origin", 403]
 ]) {
   const headers = origin ? { origin } : {};
