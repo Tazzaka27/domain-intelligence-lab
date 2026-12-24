@@ -77,7 +77,7 @@ export default async function handler(req, res) {
       ethereum: { chainId: 1, network: "ethereum", namespace: "ens", ...ens },
       base: { chainId: 8453, network: "base", namespace: "basenames", ...base },
       exact,
-      methodology: "Indexed ENS v1/v2 and Base Basenames observations from Goldsky ENS Indexer API. Results are indexed data, not live RPC verification. Search matches are related names, not proof of common ownership."
+      methodology: "Indexed ENS v1/v2 and Base Basenames observations from Goldsky ENS Indexer API. Results are indexed data, not live RPC verification. The index may not include arbitrary custom resolvers or offchain CCIP-Read names. Search matches are related names, not proof of common ownership."
     });
   } catch (error) {
     return res.status(502).json({
