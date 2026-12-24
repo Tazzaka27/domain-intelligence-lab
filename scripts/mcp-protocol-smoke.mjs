@@ -4,6 +4,23 @@ import domainscopeMcp from "../api/mcp.ts";
 const endpoint = "https://domainscope-ci.local/api/mcp";
 const protocolVersion = "2025-03-26";
 
+// Origin validation: native clients without Origin remain supported, while
+// browser requests must be HTTPS and same-origin with the MCP endpoint.
+for (const [origin, expectedStatus] of [
+  [null, 204],
+  ["https://domainscope-ci.example.com", 204],
+  ["https://attacker.example", 403],
+  ["http://domainscope-ci.example.com", 403],
+  ["not-a-valid-origin", 403]
+]) {
+  const headers = origin ? { origin } : {};
+  const response = await domainscopeMcp.fetch(new Request(endpoint, {
+    method: "OPTIONS",
+    headers
+  }));
+  assert.equal(response.status, expectedStatus, `Unexpected status for Origin ${origin}`);
+}
+
 function decodeRpcBody(body, contentType = "") {
   if (contentType.includes("text/event-stream") || body.startsWith("event:")) {
     const dataLine = body.split(/\r?\n/).find(line => line.startsWith("data:"));
