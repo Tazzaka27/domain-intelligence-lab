@@ -53,6 +53,7 @@ Example generic JSON shape (adapt the outer property names to the client):
 6. `dns_lookup` — query public DNS record types.
 7. `https_reachability_check` — perform a guarded public HTTPS reachability check.
 8. `tld_registry_search` — search IANA TLD registry records.
+9. `domain_intelligence_report` — combine DNS, email-authentication presence, HTTPS, Doma and IANA evidence into a Domain Passport; Ethereum and Base are clearly marked not integrated.
 
 ## Data handling
 
@@ -79,3 +80,10 @@ DomainScope is published in the [official MCP Registry](https://registry.modelco
 - Machine-readable Domain Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 - The report combines public DNS and mail-authentication presence checks, guarded HTTPS reachability, Doma indexed-name search, and IANA TLD registry context. Each observation carries provenance and timestamps where available.
 - Ethereum and Base are not queried by this report yet. They are explicitly marked as not integrated rather than returning inferred results.
+
+
+## Domain Passport schema
+
+- Report page: https://www.domainscopelab.xyz/domain-report.html
+- JSON Schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
+- MCP tool: `domain_intelligence_report` with one `domain` input.
