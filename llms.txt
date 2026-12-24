@@ -12,6 +12,7 @@
 - https://www.domainscopelab.xyz/knowledge.html — learning resources
 - https://www.domainscopelab.xyz/about.html — project, scope, and independence
 - https://www.domainscopelab.xyz/docs.html — human-readable technical documentation
+- https://www.domainscopelab.xyz/MCP.md — MCP connection and agent setup guide
 
 ## Machine-readable references
 - https://www.domainscopelab.xyz/api/mcp — public read-only MCP server over Streamable HTTP
@@ -19,6 +20,7 @@
 - https://www.domainscopelab.xyz/agents.md
 - https://www.domainscopelab.xyz/sitemap.xml
 - https://www.domainscopelab.xyz/robots.txt
+- Official MCP Registry entry: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Tazzaka27%2Fdomainscope
 
 ## Model Context Protocol (MCP)
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
@@ -26,6 +28,7 @@
 - Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search
 - Public read-only access. Doma credentials remain server-side.
 - No token transfers, DNS edits, wallet transactions, or account-changing operations are exposed.
+- Registry listing enables discovery; clients still need to explicitly connect and use the server.
 
 ## Public read-only API
 - GET /api/doma-status
