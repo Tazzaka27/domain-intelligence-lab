@@ -45,7 +45,7 @@
     const generatedAt = new Date().toISOString();
     const { dns, dmarc, https, doma, tld, ecosystem } = results;
     return {
-      schema: "https://www.domainscopelab.xyz/schemas/domain-passport/v1.json",
+      schema: "https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json",
       schemaVersion: "1.0.0",
       subject: { domain, normalizedDomain: domain },
       generatedAt,
