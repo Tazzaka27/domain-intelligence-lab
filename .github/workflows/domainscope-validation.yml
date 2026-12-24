@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - fix/https-check-and-tld-ranking
   push:
     branches:
       - main
