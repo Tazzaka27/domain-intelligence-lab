@@ -10,6 +10,7 @@ import domaWalletActivityHandler from "./doma-wallet-activity.js";
 import dnsLookupHandler from "./dns-lookup.js";
 import domainHttpsHandler from "./domain-https.js";
 import tldRegistryHandler from "./tld-registry.js";
+import domainEcosystemHandler from "./domain-ecosystem.js";
 
 export function rankTldRegistryDomains(domains, query, type, status) {
   const needle = query?.trim().toLowerCase().replace(/^\.+/, "");
@@ -269,6 +270,73 @@ const handler = createMcpHandler((server) => {
       });
     }
   );
+  server.registerTool(
+    "domain_intelligence_report",
+    {
+      description: "Build an evidence-backed Domain Passport from public DNS and mail-authentication presence checks, guarded HTTPS reachability, Doma indexed-name search, and IANA TLD registry context. Ethereum ENS and Base Basenames are queried from an indexed-only third-party source with per-chain block metadata. Missing sources are reported as unavailable, never inferred.",
+      inputSchema: z.object({
+        domain: z.string().trim().min(3).max(253).regex(HOSTNAME).describe("Public hostname, such as example.com.")
+      })
+    },
+    async ({ domain }) => {
+      const normalized = domain.toLowerCase().replace(/\.$/, "");
+      const [dns, dmarc, https, doma, tld, ecosystem] = await Promise.all([
+        invokeApi(dnsLookupHandler, { domain: normalized, types: DNS_TYPES.join(",") }),
+        invokeApi(dnsLookupHandler, { domain: "_dmarc." + normalized, types: "TXT" }),
+        invokeApi(domainHttpsHandler, { domain: normalized }),
+        invokeApi(domaNamesHandler, { name: normalized, take: "10", skip: "0" }),
+        invokeApi(tldRegistryHandler),
+        invokeApi(domainEcosystemHandler, { name: normalized })
+      ]);
+      const successful = result => result.statusCode < 400 && result.data?.ok === true;
+      const tldName = normalized.split(".").pop();
+      const tldRecord = successful(tld)
+        ? (tld.data.domains || []).find(item => String(item.name).toLowerCase() === tldName) || null
+        : null;
+      const passport = {
+        schema: "https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json",
+        schemaVersion: "1.0.0",
+        subject: { domain: normalized },
+        generatedAt: new Date().toISOString(),
+        project: { name: "DomainScope", website: "https://www.domainscopelab.xyz", contact: "algamerz172@gmail.com" },
+        ecosystems: {
+          domaMainnet: { status: successful(doma) ? "queried" : "unavailable", source: "Doma Mainnet Subgraph", checkedAt: doma.data?.checkedAt || null, matchingRecords: successful(doma) ? doma.data.items || [] : [], error: successful(doma) ? null : doma.data?.error || "Source unavailable" },
+          ethereum: successful(ecosystem) ? { status: ecosystem.data.ethereum?.status || "unavailable", chainId: 1, network: "ethereum", namespace: "ens", source: ecosystem.data.source, asOf: ecosystem.data.ethereum?.asOf || null, exact: ecosystem.data.exact?.data?.namespace === "ens" ? ecosystem.data.exact.data : null, relatedNames: ecosystem.data.ethereum?.items || [] } : { status: "unavailable", error: ecosystem.data?.error || "Source unavailable" },
+          base: successful(ecosystem) ? { status: ecosystem.data.base?.status || "unavailable", chainId: 8453, network: "base", namespace: "basenames", source: ecosystem.data.source, asOf: ecosystem.data.base?.asOf || null, exact: ecosystem.data.exact?.data?.namespace === "basenames" ? ecosystem.data.exact.data : null, relatedNames: ecosystem.data.base?.items || [] } : { status: "unavailable", error: ecosystem.data?.error || "Source unavailable" }
+        },
+        observations: {
+          dns: successful(dns) ? { status: "observed", source: dns.data.source, checkedAt: dns.data.checkedAt, records: dns.data.records, methodology: dns.data.methodology } : { status: "unavailable", error: dns.data?.error || "Source unavailable" },
+          emailAuthentication: successful(dmarc) && successful(dns) ? {
+            status: "observed",
+            checkedAt: dmarc.data.checkedAt,
+            mxAnswers: (dns.data.records || []).find(item => item.type === "MX")?.answers || [],
+            spfAnswers: (dns.data.records || []).find(item => item.type === "TXT")?.answers?.filter(item => /^v=spf1\b/i.test(item.data || "")) || [],
+            dmarcAnswers: (dmarc.data.records || []).flatMap(item => item.answers || []),
+            note: "Presence checks only; no policy correctness, alignment, delivery, or DKIM selector validation."
+          } : { status: "unavailable", error: dmarc.data?.error || dns.data?.error || "Source unavailable" },
+          https: successful(https) ? { status: "observed", checkedAt: https.data.checkedAt, reachable: https.data.httpsReachable, httpStatus: https.data.httpStatus, note: https.data.note } : { status: "unavailable", error: https.data?.error || "Source unavailable" },
+          tld: successful(tld) && tldRecord ? { status: "observed", source: tld.data.sourceUrl, sourceGeneratedAt: tld.data.sourceGeneratedAt, retrievedAt: tld.data.retrievedAt, record: tldRecord } : { status: "unavailable", error: tld.data?.error || "TLD not found in IANA dataset" }
+        },
+        relationships: { domaNameSearch: successful(doma) ? doma.data.items || [] : [], note: "Search-result similarity does not establish common ownership or a legal relationship." },
+        provenance: [
+          { source: "Google Public DNS-over-HTTPS", status: successful(dns) ? "success" : "unavailable", checkedAt: dns.data?.checkedAt || null },
+          { source: "Doma Mainnet Subgraph", status: successful(doma) ? "success" : "unavailable", checkedAt: doma.data?.checkedAt || null },
+          { source: "DomainScope guarded HTTPS checker", status: successful(https) ? "success" : "unavailable", checkedAt: https.data?.checkedAt || null },
+          { source: "IANA Root Zone Database", status: successful(tld) ? "success" : "unavailable", checkedAt: tld.data?.retrievedAt || null },
+          { source: "Goldsky ENS Indexer API", status: successful(ecosystem) ? "success" : "unavailable", checkedAt: ecosystem.data?.checkedAt || null, ethereumBlock: ecosystem.data?.ethereum?.asOf?.["1"]?.block_number || null, baseBlock: ecosystem.data?.base?.asOf?.["8453"]?.block_number || null }
+        ],
+        limitations: [
+          "Public read-only observations only; no domain ownership verification.",
+          "Doma results reflect indexed upstream records and may not represent complete raw-chain history.",
+          "Ethereum and Base are not queried by this report.",
+          "DNS and HTTPS checks are point-in-time observations, not security certifications.",
+          "Missing or unavailable evidence is not proof of absence."
+        ]
+      };
+      return resultForMcp({ statusCode: 200, data: { ok: true, passport } });
+    }
+  );
+
 });
 
 function withCors(response) {

@@ -43,7 +43,7 @@
   <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
   <nav class="main-nav">
     <a href="/doma.html">Doma Explorer</a><a href="/research.html">DNS Research</a><a href="/tlds.html">TLD Explorer</a><a href="/agent-hub.html" aria-current="page">Agent Hub</a><a href="/knowledge.html">Knowledge</a><a href="/about.html">About</a>
-  </nav>
+  <a href="/domain-report.html">Domain Report</a></nav>
   <a class="header-link" href="/docs.html">Documentation ↗</a>
 </header>
 <main class="agent-page">
@@ -51,6 +51,12 @@
   <h1>Agent Utility Hub<span style="color:#79b8ff">.</span></h1>
   <p class="agent-lead">A practical entry point for AI agents and developers to research Doma tokenized domains, inspect wallet activity, query public DNS, check HTTPS reachability and explore IANA top-level domains.</p>
 
+  <section class="agent-panel">
+    <p class="eyebrow">UNIVERSAL DOMAIN INTELLIGENCE</p>
+    <h2>Generate a Domain Passport</h2>
+    <p>Combine DNS, email-authentication presence, HTTPS reachability, Doma indexed records and IANA TLD context into an evidence-backed report. Export a JSON passport with source timestamps and limitations.</p>
+    <div class="agent-actions"><a class="primary" href="/domain-report.html">Open Domain Intelligence Report ↗</a><a href="/schemas/domain-passport-v1.schema.json">Passport JSON Schema ↗</a></div>
+  </section>
   <section class="agent-panel">
     <p class="eyebrow">REMOTE MCP SERVER · PUBLIC · READ-ONLY</p>
     <h2>Connect once, use the tools you need.</h2>
@@ -70,8 +76,8 @@
       <article class="workflow">
         <span class="tag">01 / DOMA RESEARCH</span>
         <h3>Find tokenized domains</h3>
-        <p>Search or browse indexed Doma domain records, then use the returned identifiers and source fields to guide further research.</p>
-        <p class="tools">MCP: <code>doma_search_domains</code></p>
+        <p>Search indexed Doma records, Ethereum ENS names and Base Basenames. Results retain their chain and index provenance so an agent can compare name records without treating similar names as common ownership.</p>
+        <p class="tools">MCP: <code>doma_search_domains</code> · <code>domain_intelligence_report</code></p>
       </article>
       <article class="workflow">
         <span class="tag">02 / DOMAIN ACTIVITY</span>
@@ -95,7 +101,7 @@
         <span class="tag">05 / TLD RESEARCH</span>
         <h3>Explore TLD registry data</h3>
         <p>Search IANA top-level domain records and filter results using the fields exposed by the registry dataset.</p>
-        <p class="tools">MCP: <code>tld_registry_search</code></p>
+        <p class="tools">MCP: <code>tld_registry_search</code><br><a href="/domain-report.html">Build a complete Domain Passport ↗</a></p>
       </article>
       <article class="workflow">
         <span class="tag">06 / SERVICE CHECK</span>

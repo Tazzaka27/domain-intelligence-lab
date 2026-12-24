@@ -23,6 +23,55 @@ Then check the connection with:
 claude mcp list
 ```
 
+## Cursor
+
+Add a remote MCP server in Cursor Settings → MCP, or add this project configuration to `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "domainscope": {
+      "url": "https://www.domainscopelab.xyz/api/mcp",
+      "type": "http"
+    }
+  }
+}
+```
+
+## VS Code
+
+In a workspace, add `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "domainscope": {
+      "type": "http",
+      "url": "https://www.domainscopelab.xyz/api/mcp"
+    }
+  }
+}
+```
+
+Use a VS Code version and agent mode that support remote MCP servers. Review the server details before enabling it.
+
+## Claude Desktop
+
+Open Claude Desktop Settings → Developer → Edit Config and add:
+
+```json
+{
+  "mcpServers": {
+    "domainscope": {
+      "type": "http",
+      "url": "https://www.domainscopelab.xyz/api/mcp"
+    }
+  }
+}
+```
+
+Restart the client after saving configuration, then verify that the DomainScope tools appear in its MCP server list.
+
 ## Other MCP-compatible clients
 
 Add a remote MCP server using the endpoint above and select **Streamable HTTP** as the transport. Client configuration screens and file formats differ; do not configure it as a local stdio command.
@@ -53,12 +102,14 @@ Example generic JSON shape (adapt the outer property names to the client):
 6. `dns_lookup` — query public DNS record types.
 7. `https_reachability_check` — perform a guarded public HTTPS reachability check.
 8. `tld_registry_search` — search IANA TLD registry records.
+9. `domain_intelligence_report` — combine DNS, email-authentication presence, HTTPS, Doma and IANA evidence with Ethereum ENS and Base Basenames indexed observations. Ethereum and Base data comes from Goldsky's indexed API, not live RPC verification.
 
 ## Data handling
 
 - Preserve source labels and retrieval timestamps returned by tools.
 - Doma activity is indexed upstream data and may not represent complete raw-chain history.
 - DNS and HTTPS results are point-in-time observations, not proof of domain ownership or security.
+- ENS and Base Basenames observations are indexed data; they may be incomplete or delayed and do not prove legal ownership.
 - Do not infer missing values, ranks, ownership, or financial value.
 - Do not send credentials, private keys, or secrets to this server.
 
@@ -71,3 +122,17 @@ DomainScope is published in the [official MCP Registry](https://registry.modelco
 - Machine-readable instructions: https://www.domainscopelab.xyz/llms.txt
 - OpenAPI: https://www.domainscopelab.xyz/openapi.json
 - Source: https://github.com/Tazzaka27/domain-intelligence-lab
+
+## Domain Intelligence Report
+
+- Human report: https://www.domainscopelab.xyz/domain-report.html
+- Machine-readable Domain Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
+- The report combines public DNS and mail-authentication presence checks, guarded HTTPS reachability, Doma indexed-name search, and IANA TLD registry context. Each observation carries provenance and timestamps where available.
+- Ethereum ENS (chain ID 1) and Base Basenames (chain ID 8453) are queried through Goldsky's indexed-only API. Results include per-chain block metadata; indexed records are not live RPC verification and do not prove legal ownership.
+
+## Domain Passport schema
+
+- Report page: https://www.domainscopelab.xyz/domain-report.html
+- JSON Schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
+- MCP tool: `domain_intelligence_report` with one `domain` input.
+- Cross-ecosystem REST endpoint: `GET /api/domain-ecosystem?name=example.com`.

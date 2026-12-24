@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Tazzaka27/domainscope",
   "title": "DomainScope",
-  "description": "Read-only domain intelligence for Doma, public DNS, HTTPS checks, and IANA TLD data.",
+  "description": "Read-only domain intelligence for Doma, ENS, Base, DNS, HTTPS, and IANA TLD data.",
   "repository": {
     "url": "https://github.com/Tazzaka27/domain-intelligence-lab",
     "source": "github"
   },
-  "version": "1.0.0",
-  "websiteUrl": "https://www.domainscopelab.xyz/docs.html",
+  "version": "1.1.0",
+  "websiteUrl": "https://www.domainscopelab.xyz/agent-hub.html",
   "remotes": [
     {
       "type": "streamable-http",

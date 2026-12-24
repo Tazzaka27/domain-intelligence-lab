@@ -455,6 +455,76 @@
           }
         }
       }
+    },
+    "/api/domain-ecosystem": {
+      "get": {
+        "summary": "Search indexed Ethereum ENS and Base Basenames names",
+        "description": "Queries Goldsky's indexed-only ENS v1/v2 and Basenames API. Returns per-namespace search results, exact name data when the supplied name is an .eth or .base.eth name, per-chain indexed block metadata, and source timestamps. Indexed data is not a live RPC verification.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "Public hostname, ENS name, or Basename.",
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 253
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ethereum and Base indexed search results with provenance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "ethereum": {
+                      "type": "object"
+                    },
+                    "base": {
+                      "type": "object"
+                    },
+                    "exact": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "methodology": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid hostname or name."
+          },
+          "429": {
+            "description": "Best-effort per-instance rate limit exceeded."
+          },
+          "502": {
+            "description": "Upstream indexer unavailable."
+          }
+        }
+      }
     }
   },
   "x-mcp-server": {
@@ -469,7 +539,8 @@
       "doma_get_wallet_activity",
       "dns_lookup",
       "https_reachability_check",
-      "tld_registry_search"
+      "tld_registry_search",
+      "domain_intelligence_report"
     ],
     "security": "No secrets or write operations are exposed by the MCP tools."
   }
