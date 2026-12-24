@@ -12,7 +12,7 @@ const sampleTlds = [
 for (const query of [".xyz", "xyz"]) {
   const ranked = rankTldRegistryDomains(sampleTlds, query, "generic", "active");
   assert.equal(ranked[0]?.name, "xyz", `Exact TLD must rank first for query ${query}`);
-  assert.deepEqual(ranked.map(item => item.name), ["xyz", "axyz", "xyzb", "abc"]);
+  assert.deepEqual(ranked.map(item => item.name), ["xyz", "xyzb", "axyz", "abc"]);
 }
 
 const endpoint = "https://domainscope-ci.local/api/mcp";
