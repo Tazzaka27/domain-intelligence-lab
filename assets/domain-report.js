@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   let latestPassport = null;
   let lastDomain = "";
-  const hostnamePattern = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i;
+  const hostnamePattern = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
   const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
   const setText = (id, value) => { $(id).textContent = value ?? "—"; };
   const endpoint = (path, params) => path + "?" + new URLSearchParams(params).toString();
@@ -26,9 +26,9 @@
   function renderMail(dns, dmarc) {
     const txt = (dns?.records || []).find(r => r.type === "TXT")?.answers || [];
     const mx = (dns?.records || []).find(r => r.type === "MX")?.answers || [];
-    const spf = txt.some(a => /^v=spf1\\b/i.test(a.data || ""));
+    const spf = txt.some(a => /^v=spf1\b/i.test(a.data || ""));
     const dmarcAnswers = dmarc?.records?.flatMap(r => r.answers || []) || [];
-    const dmarcPresent = dmarcAnswers.some(a => /^v=DMARC1\\b/i.test(a.data || ""));
+    const dmarcPresent = dmarcAnswers.some(a => /^v=DMARC1\b/i.test(a.data || ""));
     $("mail-posture").innerHTML =
       '<p><strong>MX records:</strong> ' + (mx.length ? mx.length + " answer(s) observed" : "No MX answer observed") + '</p>' +
       '<p><strong>SPF:</strong> ' + (spf ? "TXT policy observed" : "No SPF TXT policy observed") + '</p>' +
@@ -57,7 +57,7 @@
       },
       observations: {
         dns: dns ? { status: "observed", source: dns.source, checkedAt: dns.checkedAt, records: dns.records, methodology: dns.methodology } : { status: "unavailable", error: results.errors.dns || null },
-        emailAuthentication: dmarc ? { status: "observed", checkedAt: dmarc.checkedAt, mxAnswers: (dns?.records || []).find(r => r.type === "MX")?.answers || [], spfAnswers: (dns?.records || []).find(r => r.type === "TXT")?.answers?.filter(a => /^v=spf1\\b/i.test(a.data || "")) || [], dmarcAnswers: dmarc.records?.flatMap(r => r.answers || []) || [], note: "Presence checks only; no policy validation or DKIM selector lookup." } : { status: "partial", error: results.errors.dmarc || null },
+        emailAuthentication: dmarc ? { status: "observed", checkedAt: dmarc.checkedAt, mxAnswers: (dns?.records || []).find(r => r.type === "MX")?.answers || [], spfAnswers: (dns?.records || []).find(r => r.type === "TXT")?.answers?.filter(a => /^v=spf1\b/i.test(a.data || "")) || [], dmarcAnswers: dmarc.records?.flatMap(r => r.answers || []) || [], note: "Presence checks only; no policy validation or DKIM selector lookup." } : { status: "partial", error: results.errors.dmarc || null },
         https: https ? { status: "observed", checkedAt: https.checkedAt, reachable: https.httpsReachable, httpStatus: https.httpStatus, note: https.note } : { status: "unavailable", error: results.errors.https || null },
         tld: tld ? { status: "observed", source: tld.sourceUrl, sourceGeneratedAt: tld.sourceGeneratedAt, retrievedAt: tld.retrievedAt, record: tld.record || null } : { status: "unavailable", error: results.errors.tld || null }
       },
@@ -129,7 +129,7 @@
   }
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    const domain = $("report-domain").value.trim().toLowerCase().replace(/\\.$/, "");
+    const domain = $("report-domain").value.trim().toLowerCase().replace(/\.$/, "");
     if (!hostnamePattern.test(domain)) { $("report-status").textContent = "Enter a valid public hostname, for example example.com."; return; }
     try { await generate(domain); } catch { $("report-submit").disabled = false; $("report-status").textContent = "The report could not be generated. Please retry in a moment."; }
   });
