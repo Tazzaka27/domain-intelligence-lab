@@ -9,6 +9,7 @@ on:
     branches:
       - main
       - feature/domainscope-mcp-server
+      - feature/universal-domain-intelligence
 
 permissions:
   contents: read
