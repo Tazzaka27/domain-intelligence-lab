@@ -1,5 +1,19 @@
 import assert from "node:assert/strict";
-import domainscopeMcp from "../api/mcp.ts";
+import domainscopeMcp, { rankTldRegistryDomains } from "../api/mcp.ts";
+
+
+const sampleTlds = [
+  { name: "xyzb", manager: "Other Registry", type: "generic", status: "active" },
+  { name: "xyz", manager: "XYZ Registry", type: "generic", status: "active" },
+  { name: "axyz", manager: "Other Registry", type: "generic", status: "active" },
+  { name: "abc", manager: "XYZ Registry", type: "generic", status: "active" },
+  { name: "xyza", manager: "Other Registry", type: "country-code", status: "active" }
+];
+for (const query of [".xyz", "xyz"]) {
+  const ranked = rankTldRegistryDomains(sampleTlds, query, "generic", "active");
+  assert.equal(ranked[0]?.name, "xyz", `Exact TLD must rank first for query ${query}`);
+  assert.deepEqual(ranked.map(item => item.name), ["xyz", "axyz", "xyzb", "abc"]);
+}
 
 const endpoint = "https://domainscope-ci.local/api/mcp";
 const protocolVersion = "2025-03-26";
