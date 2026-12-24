@@ -6,7 +6,7 @@ function publicIPv4(ip){if(net.isIP(ip)!==4)return false;const [a,b,c]=ip.split(
  if(a===0||a===10||a===127||a>=224)return false;if(a===100&&b>=64&&b<=127)return false;if(a===169&&b===254)return false;
  if(a===172&&b>=16&&b<=31)return false;if(a===192&&(b===168||(b===0&&(c===0||c===2))||(b===88&&c===99)))return false;
  if(a===198&&(b===18||b===19||(b===51&&c===100)))return false;if(a===203&&b===0&&c===113)return false;return true;}
-function pinnedHead(host,address){return new Promise((resolve,reject)=>{const request=https.request({hostname:host,servername:host,method:"HEAD",path:"/",timeout:7000,headers:{"User-Agent":"DomainScope-HTTPS-Check/1.1"},lookup:(_h,_o,cb)=>cb(null,address,4)},response=>{response.resume();resolve(response.statusCode||0);});request.on("timeout",()=>request.destroy(new Error("timeout")));request.on("error",reject);request.end();});}
+function pinnedHead(host,address){return new Promise((resolve,reject)=>{const request=https.request({hostname:host,servername:host,family:4,method:"HEAD",path:"/",timeout:7000,headers:{"User-Agent":"DomainScope-HTTPS-Check/1.1"},lookup:(_h,opts,cb)=>{if(typeof opts==="function")return opts(null,address,4);if(opts?.all)return cb(null,[{address,family:4}]);return cb(null,address,4);}},response=>{response.resume();resolve(response.statusCode||0);});request.on("timeout",()=>request.destroy(new Error("timeout")));request.on("error",reject);request.end();});}
 export default async function handler(req,res){
  res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");
  if(req.method!=="GET"){res.setHeader("Allow","GET");return res.status(405).json({ok:false,error:"Method not allowed"});}

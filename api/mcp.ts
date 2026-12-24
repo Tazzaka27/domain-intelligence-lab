@@ -209,15 +209,27 @@ const handler = createMcpHandler((server) => {
       if (upstream.statusCode >= 400) return resultForMcp(upstream);
 
       const all = Array.isArray(upstream.data?.domains) ? upstream.data.domains : [];
-      const needle = query?.toLowerCase();
-      const matches = all.filter((item) => {
-        const nameMatch = !needle ||
-          String(item.name || "").toLowerCase().includes(needle) ||
-          String(item.manager || "").toLowerCase().includes(needle);
-        const typeMatch = !type || String(item.type || "").toLowerCase() === type.toLowerCase();
-        const statusMatch = !status || String(item.status || "").toLowerCase() === status.toLowerCase();
-        return nameMatch && typeMatch && statusMatch;
-      });
+      const needle = query?.trim().toLowerCase().replace(/^\.+/, "");
+      const scoreItem = (item) => {
+        if (!needle) return 0;
+        const name = String(item.name || "").toLowerCase();
+        const manager = String(item.manager || "").toLowerCase();
+        if (name === needle) return 0;
+        if (name.startsWith(needle)) return 1;
+        if (name.includes(needle)) return 2;
+        if (manager.includes(needle)) return 3;
+        return -1;
+      };
+      const matches = all
+        .map((item) => ({ item, score: scoreItem(item) }))
+        .filter(({ item, score }) => {
+          if (needle && score < 0) return false;
+          const typeMatch = !type || String(item.type || "").toLowerCase() === type.toLowerCase();
+          const statusMatch = !status || String(item.status || "").toLowerCase() === status.toLowerCase();
+          return typeMatch && statusMatch;
+        })
+        .sort((a, b) => a.score - b.score || String(a.item.name || "").localeCompare(String(b.item.name || "")))
+        .map(({ item }) => item);
 
       return resultForMcp({
         statusCode: 200,
