@@ -77,19 +77,87 @@
         },
         "ethereum": {
           "type": "object",
+          "required": [
+            "status",
+            "chainId"
+          ],
           "properties": {
             "status": {
-              "const": "not_integrated"
+              "type": "string",
+              "enum": [
+                "indexed",
+                "not_found",
+                "unavailable"
+              ]
+            },
+            "chainId": {
+              "type": "integer"
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "exact": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "relatedNames": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
             }
-          }
+          },
+          "additionalProperties": true
         },
         "base": {
           "type": "object",
+          "required": [
+            "status",
+            "chainId"
+          ],
           "properties": {
             "status": {
-              "const": "not_integrated"
+              "type": "string",
+              "enum": [
+                "indexed",
+                "not_found",
+                "unavailable"
+              ]
+            },
+            "chainId": {
+              "type": "integer"
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "exact": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "relatedNames": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
             }
-          }
+          },
+          "additionalProperties": true
         }
       }
     },
