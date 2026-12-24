@@ -20,6 +20,26 @@ const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]
 const WALLET = /^(?:0x[a-fA-F0-9]{40}|eip155:[0-9]+:0x[a-fA-F0-9]{40})$/;
 const DNS_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "DS"];
 
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+
+  try {
+    const parsed = new URL(origin);
+    const hostname = parsed.hostname.toLowerCase().replace(/\.$/, "");
+
+    // This public endpoint accepts HTTPS web origins, but never local or
+    // IP-literal origins that could be used for browser-based rebinding.
+    if (parsed.protocol !== "https:" || parsed.origin !== origin) return false;
+    if (!hostname.includes(".") || hostname === "localhost") return false;
+    if (/\.(?:localhost|local|internal)$/.test(hostname)) return false;
+    if (/^[0-9.]+$/.test(hostname) || hostname.includes(":")) return false;
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function clientIp(request) {
   const forwarded = request.headers.get("x-forwarded-for") || "";
   return forwarded.split(",")[0].trim() || "unknown";
@@ -264,6 +284,14 @@ function withCors(response) {
 
 export default {
   async fetch(request) {
+    const origin = request.headers.get("origin");
+    if (!isAllowedOrigin(origin)) {
+      return withCors(new Response(
+        JSON.stringify({ error: "Invalid Origin header." }),
+        { status: 403, headers: { "Content-Type": "application/json" } }
+      ));
+    }
+
     if (request.method === "OPTIONS") {
       return withCors(new Response(null, { status: 204 }));
     }
