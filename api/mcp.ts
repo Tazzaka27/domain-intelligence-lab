@@ -10,6 +10,7 @@ import domaWalletActivityHandler from "./doma-wallet-activity.js";
 import dnsLookupHandler from "./dns-lookup.js";
 import domainHttpsHandler from "./domain-https.js";
 import tldRegistryHandler from "./tld-registry.js";
+import domainEcosystemHandler from "./domain-ecosystem.js";
 
 export function rankTldRegistryDomains(domains, query, type, status) {
   const needle = query?.trim().toLowerCase().replace(/^\.+/, "");
@@ -279,12 +280,13 @@ const handler = createMcpHandler((server) => {
     },
     async ({ domain }) => {
       const normalized = domain.toLowerCase().replace(/\.$/, "");
-      const [dns, dmarc, https, doma, tld] = await Promise.all([
+      const [dns, dmarc, https, doma, tld, ecosystem] = await Promise.all([
         invokeApi(dnsLookupHandler, { domain: normalized, types: DNS_TYPES.join(",") }),
         invokeApi(dnsLookupHandler, { domain: "_dmarc." + normalized, types: "TXT" }),
         invokeApi(domainHttpsHandler, { domain: normalized }),
         invokeApi(domaNamesHandler, { name: normalized, take: "10", skip: "0" }),
-        invokeApi(tldRegistryHandler)
+        invokeApi(tldRegistryHandler),
+        invokeApi(domainEcosystemHandler, { name: normalized })
       ]);
       const successful = result => result.statusCode < 400 && result.data?.ok === true;
       const tldName = normalized.split(".").pop();
@@ -299,8 +301,8 @@ const handler = createMcpHandler((server) => {
         project: { name: "DomainScope", website: "https://www.domainscopelab.xyz", contact: "algamerz172@gmail.com" },
         ecosystems: {
           domaMainnet: { status: successful(doma) ? "queried" : "unavailable", source: "Doma Mainnet Subgraph", checkedAt: doma.data?.checkedAt || null, matchingRecords: successful(doma) ? doma.data.items || [] : [], error: successful(doma) ? null : doma.data?.error || "Source unavailable" },
-          ethereum: { status: "not_integrated" },
-          base: { status: "not_integrated" }
+          ethereum: successful(ecosystem) ? { status: ecosystem.data.ethereum?.status || "unavailable", chainId: 1, network: "ethereum", namespace: "ens", source: ecosystem.data.source, asOf: ecosystem.data.ethereum?.asOf || null, exact: ecosystem.data.exact?.data?.namespace === "ens" ? ecosystem.data.exact.data : null, relatedNames: ecosystem.data.ethereum?.items || [] } : { status: "unavailable", error: ecosystem.data?.error || "Source unavailable" },
+          base: successful(ecosystem) ? { status: ecosystem.data.base?.status || "unavailable", chainId: 8453, network: "base", namespace: "basenames", source: ecosystem.data.source, asOf: ecosystem.data.base?.asOf || null, exact: ecosystem.data.exact?.data?.namespace === "basenames" ? ecosystem.data.exact.data : null, relatedNames: ecosystem.data.base?.items || [] } : { status: "unavailable", error: ecosystem.data?.error || "Source unavailable" }
         },
         observations: {
           dns: successful(dns) ? { status: "observed", source: dns.data.source, checkedAt: dns.data.checkedAt, records: dns.data.records, methodology: dns.data.methodology } : { status: "unavailable", error: dns.data?.error || "Source unavailable" },
@@ -320,7 +322,8 @@ const handler = createMcpHandler((server) => {
           { source: "Google Public DNS-over-HTTPS", status: successful(dns) ? "success" : "unavailable", checkedAt: dns.data?.checkedAt || null },
           { source: "Doma Mainnet Subgraph", status: successful(doma) ? "success" : "unavailable", checkedAt: doma.data?.checkedAt || null },
           { source: "DomainScope guarded HTTPS checker", status: successful(https) ? "success" : "unavailable", checkedAt: https.data?.checkedAt || null },
-          { source: "IANA Root Zone Database", status: successful(tld) ? "success" : "unavailable", checkedAt: tld.data?.retrievedAt || null }
+          { source: "IANA Root Zone Database", status: successful(tld) ? "success" : "unavailable", checkedAt: tld.data?.retrievedAt || null },
+          { source: "Goldsky ENS Indexer API", status: successful(ecosystem) ? "success" : "unavailable", checkedAt: ecosystem.data?.checkedAt || null, ethereumBlock: ecosystem.data?.ethereum?.asOf?.["1"]?.block_number || null, baseBlock: ecosystem.data?.base?.asOf?.["8453"]?.block_number || null }
         ],
         limitations: [
           "Public read-only observations only; no domain ownership verification.",
