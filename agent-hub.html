@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Agent Utility Hub for DomainScope: connect MCP-compatible AI agents to read-only Doma domain research, wallet activity, public DNS, HTTPS checks and IANA TLD data.">
+  <meta name="theme-color" content="#07111b">
+  <title>Agent Utility Hub — DomainScope</title>
+  <link rel="canonical" href="https://www.domainscopelab.xyz/agent-hub.html">
+  <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <style>
+    .agent-page{max-width:1120px;margin:48px auto;padding:0 22px 56px}
+    .agent-page h1,.agent-page h2,.agent-page h3{color:#f1f7fb}
+    .agent-page h1{font-size:clamp(34px,6vw,52px);line-height:1.12;margin:10px 0 18px}
+    .agent-page h2{font-size:23px;margin:0 0 12px}
+    .agent-page h3{font-size:17px;margin:0 0 9px}
+    .agent-page p,.agent-page li{color:#b8c8d5;line-height:1.7}
+    .agent-page a{color:#5bd6c5}
+    .agent-page .eyebrow{color:#5bd6c5;font:12px monospace;letter-spacing:2px;text-transform:uppercase}
+    .agent-lead{max-width:780px;font-size:18px}
+    .agent-panel,.workflow{background:#0d1c29;border:1px solid #203647;border-radius:14px;padding:22px}
+    .agent-panel{margin:28px 0}
+    .agent-endpoint{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+    .agent-endpoint code,.workflow code{overflow-wrap:anywhere;color:#b8e4df;background:#07111b;border:1px solid #203647;border-radius:7px;padding:9px 11px}
+    .agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:15px;margin:20px 0 32px}
+    .workflow{min-height:190px}
+    .workflow .tag{display:inline-block;color:#5bd6c5;font:11px monospace;letter-spacing:1px;margin-bottom:12px}
+    .workflow p{margin:8px 0}
+    .workflow .tools{font-size:13px;color:#8da2b2}
+    .agent-steps{counter-reset:step;list-style:none;padding:0}
+    .agent-steps li{counter-increment:step;margin:12px 0;padding-left:38px;position:relative}
+    .agent-steps li:before{content:counter(step,decimal-leading-zero);position:absolute;left:0;color:#5bd6c5;font:12px monospace;top:4px}
+    .agent-note{border-left:3px solid #5bd6c5;padding:8px 0 8px 15px}
+    .agent-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .agent-actions a{display:inline-block;padding:10px 15px;border:1px solid #5bd6c5;border-radius:8px;text-decoration:none;font-weight:700}
+    .agent-actions a.primary{background:#5bd6c5;color:#07111b}
+    @media(max-width:600px){.agent-panel,.workflow{padding:17px}.agent-page{margin-top:30px}}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav">
+    <a href="/doma.html">Doma Explorer</a><a href="/research.html">DNS Research</a><a href="/tlds.html">TLD Explorer</a><a href="/agent-hub.html" aria-current="page">Agent Hub</a><a href="/knowledge.html">Knowledge</a><a href="/about.html">About</a>
+  </nav>
+  <a class="header-link" href="/docs.html">Documentation ↗</a>
+</header>
+<main class="agent-page">
+  <p class="eyebrow">DOMAIN INTELLIGENCE / MACHINE INTERFACE</p>
+  <h1>Agent Utility Hub<span style="color:#79b8ff">.</span></h1>
+  <p class="agent-lead">A practical entry point for AI agents and developers to research Doma tokenized domains, inspect wallet activity, query public DNS, check HTTPS reachability and explore IANA top-level domains.</p>
+
+  <section class="agent-panel">
+    <p class="eyebrow">REMOTE MCP SERVER · PUBLIC · READ-ONLY</p>
+    <h2>Connect once, use the tools you need.</h2>
+    <p>DomainScope exposes its research tools over Model Context Protocol (MCP) using Streamable HTTP. Add this remote server in any compatible client that supports this transport.</p>
+    <div class="agent-endpoint"><code>https://www.domainscopelab.xyz/api/mcp</code></div>
+    <div class="agent-actions">
+      <a class="primary" href="/MCP.md">MCP connection guide ↗</a>
+      <a href="/openapi.json">REST API schema ↗</a>
+      <a href="/docs.html">Technical docs ↗</a>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">RESEARCH WORKFLOWS</p>
+    <h2>What an agent can do</h2>
+    <div class="agent-grid">
+      <article class="workflow">
+        <span class="tag">01 / DOMA RESEARCH</span>
+        <h3>Find tokenized domains</h3>
+        <p>Search or browse indexed Doma domain records, then use the returned identifiers and source fields to guide further research.</p>
+        <p class="tools">MCP: <code>doma_search_domains</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">02 / DOMAIN ACTIVITY</span>
+        <h3>Trace indexed activity</h3>
+        <p>Retrieve the activity history available for a Doma domain. Treat it as indexed upstream data, not a guarantee of complete raw-chain history.</p>
+        <p class="tools">MCP: <code>doma_get_domain_activity</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">03 / WALLET INTELLIGENCE</span>
+        <h3>Review a wallet profile</h3>
+        <p>Inspect indexed wallet profile information, leaderboard context and a bounded page of activity records.</p>
+        <p class="tools">MCP: <code>doma_get_wallet_profile</code> · <code>doma_get_wallet_activity</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">04 / DNS & HTTPS</span>
+        <h3>Inspect public infrastructure</h3>
+        <p>Query public DNS records and perform a guarded HTTPS reachability check for a domain.</p>
+        <p class="tools">MCP: <code>dns_lookup</code> · <code>https_reachability_check</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">05 / TLD RESEARCH</span>
+        <h3>Explore TLD registry data</h3>
+        <p>Search IANA top-level domain records and filter results using the fields exposed by the registry dataset.</p>
+        <p class="tools">MCP: <code>tld_registry_search</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">06 / SERVICE CHECK</span>
+        <h3>Check data availability</h3>
+        <p>Check whether the Doma Subgraph integration is reachable before relying on Doma-dependent results.</p>
+        <p class="tools">MCP: <code>domainscope_health</code></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="agent-panel">
+    <p class="eyebrow">QUICK START</p>
+    <h2>Suggested agent workflow</h2>
+    <ol class="agent-steps">
+      <li>Read <a href="/llms.txt">llms.txt</a> for the compact project map and <a href="/agents.md">agents.md</a> for machine-oriented usage rules.</li>
+      <li>Connect to the MCP endpoint above using Streamable HTTP. Native/server-side clients that omit the Origin header are supported.</li>
+      <li>Call <code>domainscope_health</code> when a workflow depends on Doma upstream availability.</li>
+      <li>Choose the smallest relevant tool, validate its input, and keep the returned source and retrieval timestamp with your result.</li>
+      <li>Respect rate limits, cache where practical, and treat HTTP 429 and Retry-After as authoritative guidance.</li>
+    </ol>
+    <div class="agent-note"><p><strong>Browser clients:</strong> requests that send an Origin header are accepted only when it is a valid HTTPS origin matching the DomainScope endpoint. Cross-origin browser clients are rejected by default as a DNS-rebinding protection.</p></div>
+  </section>
+
+  <section class="agent-panel">
+    <p class="eyebrow">DATA QUALITY & SAFETY</p>
+    <h2>Use the data responsibly</h2>
+    <ul>
+      <li>Public read-only access. No wallet transactions, token transfers, DNS edits or account-changing tools.</li>
+      <li>Doma domain and activity data reflects records indexed by the upstream Doma Subgraph; it may not include every raw chain event.</li>
+      <li>Wallet activity volume is not verified wallet-level trading volume.</li>
+      <li>DNS and HTTPS results are observations at a point in time, not security certifications.</li>
+      <li>Keep source labels, checked-at timestamps, methodology notes and uncertainty in any derived report.</li>
+      <li>Do not infer missing ownership, rank, financial value or risk scores.</li>
+    </ul>
+    <p class="agent-note">DomainScope is an independent research project and is not affiliated with or endorsed by Doma or D3. Third-party names and services remain the property of their respective owners.</p>
+  </section>
+</main>
+<footer class="site-footer"><a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a><p>© <span id="year"></span> DomainScope. Independent research project.</p><a href="/about.html">About this project ↗</a></footer>
+<script>document.querySelectorAll('#year').forEach(e => e.textContent = new Date().getFullYear());</script>
+</body>
+</html>
