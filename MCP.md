@@ -23,6 +23,55 @@ Then check the connection with:
 claude mcp list
 ```
 
+## Cursor
+
+Add a remote MCP server in Cursor Settings → MCP, or add this project configuration to `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "domainscope": {
+      "url": "https://www.domainscopelab.xyz/api/mcp",
+      "type": "http"
+    }
+  }
+}
+```
+
+## VS Code
+
+In a workspace, add `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "domainscope": {
+      "type": "http",
+      "url": "https://www.domainscopelab.xyz/api/mcp"
+    }
+  }
+}
+```
+
+Use a VS Code version and agent mode that support remote MCP servers. Review the server details before enabling it.
+
+## Claude Desktop
+
+Open Claude Desktop Settings → Developer → Edit Config and add:
+
+```json
+{
+  "mcpServers": {
+    "domainscope": {
+      "type": "http",
+      "url": "https://www.domainscopelab.xyz/api/mcp"
+    }
+  }
+}
+```
+
+Restart the client after saving configuration, then verify that the DomainScope tools appear in its MCP server list.
+
 ## Other MCP-compatible clients
 
 Add a remote MCP server using the endpoint above and select **Streamable HTTP** as the transport. Client configuration screens and file formats differ; do not configure it as a local stdio command.
