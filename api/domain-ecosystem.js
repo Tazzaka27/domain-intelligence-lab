@@ -1,6 +1,6 @@
 import { enforceRateLimit } from "./_lib/guard.js";
 
-const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i;
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const SOURCE = "https://ens-api.goldsky.com";
 
 async function readJson(url, signal) {
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   }
   if (!enforceRateLimit(req, res, { limit: 8, scope: "domain-ecosystem" })) return;
 
-  const name = typeof req.query.name === "string" ? req.query.name.trim().toLowerCase().replace(/\\.$/, "") : "";
+  const name = typeof req.query.name === "string" ? req.query.name.trim().toLowerCase().replace(/\.$/, "") : "";
   if (!HOSTNAME.test(name) || name.startsWith("-") || name.includes("..")) {
     return res.status(400).json({ ok: false, error: "Enter a valid public domain or ENS/Basename name." });
   }
