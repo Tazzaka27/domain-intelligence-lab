@@ -71,3 +71,11 @@ DomainScope is published in the [official MCP Registry](https://registry.modelco
 - Machine-readable instructions: https://www.domainscopelab.xyz/llms.txt
 - OpenAPI: https://www.domainscopelab.xyz/openapi.json
 - Source: https://github.com/Tazzaka27/domain-intelligence-lab
+
+
+## Domain Intelligence Report
+
+- Human report: https://www.domainscopelab.xyz/domain-report.html
+- Machine-readable Domain Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
+- The report combines public DNS and mail-authentication presence checks, guarded HTTPS reachability, Doma indexed-name search, and IANA TLD registry context. Each observation carries provenance and timestamps where available.
+- Ethereum and Base are not queried by this report yet. They are explicitly marked as not integrated rather than returning inferred results.
