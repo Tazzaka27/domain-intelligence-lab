@@ -12,9 +12,29 @@ import domainHttpsHandler from "./domain-https.js";
 import tldRegistryHandler from "./tld-registry.js";
 
 export function rankTldRegistryDomains(domains, query, type, status) {
-      const matches = rankTldRegistryDomains(all, query, type, status);
-}
+  const needle = query?.trim().toLowerCase().replace(/^\.+/, "");
+  const scoreItem = (item) => {
+    if (!needle) return 0;
+    const name = String(item.name || "").toLowerCase();
+    const manager = String(item.manager || "").toLowerCase();
+    if (name === needle) return 0;
+    if (name.startsWith(needle)) return 1;
+    if (name.includes(needle)) return 2;
+    if (manager.includes(needle)) return 3;
+    return -1;
+  };
 
+  return domains
+    .map((item) => ({ item, score: scoreItem(item) }))
+    .filter(({ item, score }) => {
+      if (needle && score < 0) return false;
+      const typeMatch = !type || String(item.type || "").toLowerCase() === type.toLowerCase();
+      const statusMatch = !status || String(item.status || "").toLowerCase() === status.toLowerCase();
+      return typeMatch && statusMatch;
+    })
+    .sort((a, b) => a.score - b.score || String(a.item.name || "").localeCompare(String(b.item.name || "")))
+    .map(({ item }) => item);
+}
 
 const requestContext = new AsyncLocalStorage<{ ip: string }>();
 const requestBuckets = new Map();
@@ -232,27 +252,7 @@ const handler = createMcpHandler((server) => {
       if (upstream.statusCode >= 400) return resultForMcp(upstream);
 
       const all = Array.isArray(upstream.data?.domains) ? upstream.data.domains : [];
-      const needle = query?.trim().toLowerCase().replace(/^\.+/, "");
-      const scoreItem = (item) => {
-        if (!needle) return 0;
-        const name = String(item.name || "").toLowerCase();
-        const manager = String(item.manager || "").toLowerCase();
-        if (name === needle) return 0;
-        if (name.startsWith(needle)) return 1;
-        if (name.includes(needle)) return 2;
-        if (manager.includes(needle)) return 3;
-        return -1;
-      };
-      const matches = all
-        .map((item) => ({ item, score: scoreItem(item) }))
-        .filter(({ item, score }) => {
-          if (needle && score < 0) return false;
-          const typeMatch = !type || String(item.type || "").toLowerCase() === type.toLowerCase();
-          const statusMatch = !status || String(item.status || "").toLowerCase() === status.toLowerCase();
-          return typeMatch && statusMatch;
-        })
-        .sort((a, b) => a.score - b.score || String(a.item.name || "").localeCompare(String(b.item.name || "")))
-        .map(({ item }) => item);
+      const matches = rankTldRegistryDomains(all, query, type, status);
 
       return resultForMcp({
         statusCode: 200,
