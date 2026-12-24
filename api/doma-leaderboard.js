@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   const headers = { 'Content-Type': 'application/json', 'Api-Key': apiKey };
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
+  const timeout = setTimeout(() => controller.abort(), 8000);
 
   try {
     const introspectionQuery = `
