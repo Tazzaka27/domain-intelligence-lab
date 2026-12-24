@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json",
+  "title": "DomainScope Domain Passport",
+  "description": "Evidence-backed, read-only domain research observations. Missing evidence must not be interpreted as proof of absence.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schemaVersion",
+    "subject",
+    "generatedAt",
+    "project",
+    "ecosystems",
+    "observations",
+    "relationships",
+    "provenance",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "domain"
+      ],
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "normalizedDomain": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "name",
+        "website",
+        "contact"
+      ],
+      "properties": {
+        "name": {
+          "const": "DomainScope"
+        },
+        "website": {
+          "type": "string",
+          "format": "uri"
+        },
+        "contact": {
+          "type": "string",
+          "format": "email"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ecosystems": {
+      "type": "object",
+      "required": [
+        "domaMainnet",
+        "ethereum",
+        "base"
+      ],
+      "properties": {
+        "domaMainnet": {
+          "type": "object"
+        },
+        "ethereum": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_integrated"
+            }
+          }
+        },
+        "base": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_integrated"
+            }
+          }
+        }
+      }
+    },
+    "observations": {
+      "type": "object",
+      "required": [
+        "dns",
+        "emailAuthentication",
+        "https",
+        "tld"
+      ],
+      "properties": {
+        "dns": {
+          "type": "object"
+        },
+        "emailAuthentication": {
+          "type": "object"
+        },
+        "https": {
+          "type": "object"
+        },
+        "tld": {
+          "type": "object"
+        }
+      }
+    },
+    "relationships": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "status"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "unavailable"
+            ]
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}
