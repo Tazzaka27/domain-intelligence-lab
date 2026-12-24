@@ -102,13 +102,14 @@ Example generic JSON shape (adapt the outer property names to the client):
 6. `dns_lookup` — query public DNS record types.
 7. `https_reachability_check` — perform a guarded public HTTPS reachability check.
 8. `tld_registry_search` — search IANA TLD registry records.
-9. `domain_intelligence_report` — combine DNS, email-authentication presence, HTTPS, Doma and IANA evidence into a Domain Passport; Ethereum and Base are clearly marked not integrated.
+9. `domain_intelligence_report` — combine DNS, email-authentication presence, HTTPS, Doma and IANA evidence with Ethereum ENS and Base Basenames indexed observations. Ethereum and Base data comes from Goldsky's indexed API, not live RPC verification.
 
 ## Data handling
 
 - Preserve source labels and retrieval timestamps returned by tools.
 - Doma activity is indexed upstream data and may not represent complete raw-chain history.
 - DNS and HTTPS results are point-in-time observations, not proof of domain ownership or security.
+- ENS and Base Basenames observations are indexed data; they may be incomplete or delayed and do not prove legal ownership.
 - Do not infer missing values, ranks, ownership, or financial value.
 - Do not send credentials, private keys, or secrets to this server.
 
@@ -122,14 +123,12 @@ DomainScope is published in the [official MCP Registry](https://registry.modelco
 - OpenAPI: https://www.domainscopelab.xyz/openapi.json
 - Source: https://github.com/Tazzaka27/domain-intelligence-lab
 
-
 ## Domain Intelligence Report
 
 - Human report: https://www.domainscopelab.xyz/domain-report.html
 - Machine-readable Domain Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 - The report combines public DNS and mail-authentication presence checks, guarded HTTPS reachability, Doma indexed-name search, and IANA TLD registry context. Each observation carries provenance and timestamps where available.
 - Ethereum ENS (chain ID 1) and Base Basenames (chain ID 8453) are queried through Goldsky's indexed-only API. Results include per-chain block metadata; indexed records are not live RPC verification and do not prove legal ownership.
-
 
 ## Domain Passport schema
 
