@@ -14,6 +14,7 @@
 - https://www.domainscopelab.xyz/docs.html — human-readable technical documentation
 - https://www.domainscopelab.xyz/agent-hub.html — Agent Utility Hub and practical MCP research workflows
 - https://www.domainscopelab.xyz/domain-report.html — evidence-backed Universal Domain Intelligence Report and downloadable Domain Passport
+- https://www.domainscopelab.xyz/rdap.html — public domain registration lookup using authoritative RDAP services
 - https://www.domainscopelab.xyz/MCP.md — MCP connection and agent setup guide
 
 ## Machine-readable references
@@ -39,7 +40,7 @@
 ## Model Context Protocol (MCP)
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP
-- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup
 - Public read-only access. Doma credentials remain server-side.
 - No token transfers, DNS edits, wallet transactions, or account-changing operations are exposed.
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
@@ -54,6 +55,7 @@
 - GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records
 - GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail.
 - GET /api/domain-https
+- GET /api/rdap-lookup?domain=example.com — authoritative HTTPS RDAP registration metadata
 - GET /api/tld-registry
 
 Base URL: https://www.domainscopelab.xyz

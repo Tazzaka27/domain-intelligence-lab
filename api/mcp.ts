@@ -270,6 +270,8 @@ const handler = createMcpHandler((server) => {
       });
     }
   );
+  server.registerTool("rdap_domain_lookup",{description:"Look up public domain registration metadata through the authoritative HTTPS RDAP service discovered from IANA bootstrap data. Returns registrar, registration events, status, nameservers and DNSSEC delegation while omitting personal registrant contacts.",inputSchema:z.object({domain:z.string().trim().min(3).max(253)})},async({domain})=>resultForMcp(await invokeApi(tldRegistryHandler,{mode:"rdap",domain})));
+
   server.registerTool(
     "domain_intelligence_report",
     {

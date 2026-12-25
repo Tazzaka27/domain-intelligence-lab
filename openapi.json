@@ -525,6 +525,50 @@
           }
         }
       }
+    },
+    "/api/rdap-lookup": {
+      "get": {
+        "summary": "Look up public domain registration metadata through authoritative RDAP",
+        "description": "Uses IANA bootstrap to discover the authoritative HTTPS endpoint. Personal registrant contact details are omitted.",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 253,
+              "example": "example.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "RDAP record found or not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid domain"
+          },
+          "422": {
+            "description": "No secure RDAP endpoint listed"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "502": {
+            "description": "RDAP upstream unavailable"
+          }
+        }
+      }
     }
   },
   "x-mcp-server": {
@@ -540,7 +584,8 @@
       "dns_lookup",
       "https_reachability_check",
       "tld_registry_search",
-      "domain_intelligence_report"
+      "domain_intelligence_report",
+      "rdap_domain_lookup"
     ],
     "security": "No secrets or write operations are exposed by the MCP tools."
   }

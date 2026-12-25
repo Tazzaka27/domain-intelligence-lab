@@ -8,11 +8,12 @@
     "zod": "^4.0.0"
   },
   "scripts": {
-    "check:syntax": "node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/domain-ecosystem.js && node --check api/doma-leaderboard.js && node --check assets/app.js && node --check api/doma-names.js && node --check api/doma-activities.js && node --check api/doma-schema.js && node --check api/doma-wallet.js && node --check api/doma-wallet-activity.js && node --check lib/doma-graphql.js",
+    "check:syntax": "node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/domain-ecosystem.js && node --check api/doma-leaderboard.js && node --check assets/app.js && node --check api/doma-names.js && node --check api/doma-activities.js && node --check api/doma-schema.js && node --check api/doma-wallet.js && node --check api/doma-wallet-activity.js && node --check lib/doma-graphql.js && node --check assets/rdap.js && node --check lib/rdap.js && node --check api/tld-registry.js",
     "test:smoke": "node scripts/smoke-check.mjs",
-    "check": "npm run check:syntax && npm run test:smoke && npm run test:doma-timeout",
+    "check": "npm run check:syntax && npm run test:smoke && npm run test:doma-timeout && npm run test:rdap",
     "build": "npm run check",
-    "test:doma-timeout": "node scripts/test-doma-graphql-timeout.mjs"
+    "test:doma-timeout": "node scripts/test-doma-graphql-timeout.mjs",
+    "test:rdap": "node scripts/test-rdap.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.19.0"

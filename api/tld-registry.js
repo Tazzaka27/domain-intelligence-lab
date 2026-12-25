@@ -1,4 +1,5 @@
 import { enforceRateLimit } from "../lib/guard.js";
+import { lookupRdap } from "../lib/rdap.js";
 let cache = null;
 let cacheUntil = 0;
 
@@ -7,6 +8,20 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
+  if (req.query?.mode === "rdap") {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (!enforceRateLimit(req, res, { limit: 8, scope: "rdap-lookup" })) return;
+    try {
+      const result = await lookupRdap(typeof req.query.domain === "string" ? req.query.domain : "");
+      return res.status(200).json({ ok: true, ...result });
+    } catch (error) {
+      if (error?.code === "INVALID_DOMAIN") return res.status(400).json({ ok: false, error: error.message });
+      if (error?.code === "NO_SERVICE" || error?.code === "NO_HTTPS") return res.status(422).json({ ok: false, error: error.message });
+      return res.status(502).json({ ok: false, error: error?.code === "RATE_LIMITED" ? "The registry is rate limiting requests. Try again later." : error?.code === "TIMEOUT" ? "RDAP lookup timed out. Try again." : "The authoritative RDAP service is temporarily unavailable." });
+    }
+  }
+
   if (!enforceRateLimit(req, res, { limit: 30, scope: "tld-registry" })) return;
 
   res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=86400');
