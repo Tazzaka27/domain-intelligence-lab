@@ -3,7 +3,7 @@
   "info": {
     "title": "DomainScope Public Research API",
     "version": "1.2.0",
-    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP."
+    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route."
   },
   "servers": [
     {
@@ -569,6 +569,44 @@
           }
         }
       }
+    },
+    "/api/tls-inspect": {
+      "get": {
+        "summary": "Inspect the TLS certificate presented by a public hostname",
+        "description": "Connects only after DNS resolves exclusively to public IPv4 addresses; the selected address is pinned. Trust, hostname match and validity are reported separately. Point-in-time diagnostic, not a full vulnerability audit.",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 253,
+              "example": "example.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TLS certificate observation or unavailable result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid hostname"
+          },
+          "429": {
+            "description": "Best-effort per-instance rate limit exceeded"
+          }
+        }
+      }
     }
   },
   "x-mcp-server": {
@@ -585,7 +623,8 @@
       "https_reachability_check",
       "tld_registry_search",
       "domain_intelligence_report",
-      "rdap_domain_lookup"
+      "rdap_domain_lookup",
+      "tls_certificate_inspect"
     ],
     "security": "No secrets or write operations are exposed by the MCP tools."
   }

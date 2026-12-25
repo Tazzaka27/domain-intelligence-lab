@@ -32,6 +32,10 @@
     {
       "source": "/api/rdap-lookup",
       "destination": "/api/tld-registry?mode=rdap"
+    },
+    {
+      "source": "/api/tls-inspect",
+      "destination": "/api/domain-https?mode=tls"
     }
   ]
 }

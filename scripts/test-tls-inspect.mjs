@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {isPublicIPv4,summarizeTlsCertificate} from "../lib/tls-inspect.js";
+assert.equal(isPublicIPv4("8.8.8.8"),true);assert.equal(isPublicIPv4("1.1.1.1"),true);
+for(const ip of ["0.0.0.0","10.0.0.1","100.64.0.1","127.0.0.1","169.254.1.1","172.16.0.1","192.0.0.1","192.0.2.1","192.168.1.1","198.18.0.1","198.51.100.1","203.0.113.1","224.0.0.1","255.255.255.255","::1"])assert.equal(isPublicIPv4(ip),false,ip);
+const now=Date.parse("2026-12-26T00:00:00.000Z"),cert={subject:{CN:"example.com",O:"Example Org"},issuer:{CN:"Example Test CA"},subjectaltname:"DNS:example.com, DNS:www.example.com",valid_from:"Dec 25 00:00:00 2026 GMT",valid_to:"Dec 25 00:00:00 2027 GMT",serialNumber:"01AB",fingerprint256:"AA:BB:CC"};
+const good=summarizeTlsCertificate("example.com",cert,{authorized:true},now);assert.equal(good.status,"trusted");assert.equal(good.hostnameMatched,true);assert.equal(good.validity,"valid");assert.equal(good.daysUntilExpiry,364);
+const mismatch=summarizeTlsCertificate("wrong.example",cert,{authorized:true},now);assert.equal(mismatch.hostnameMatched,false);assert.equal(mismatch.status,"untrusted");
+const expired=summarizeTlsCertificate("example.com",{...cert,valid_to:"Dec 25 00:00:00 2025 GMT"},{authorized:true},now);assert.equal(expired.validity,"expired");assert.equal(expired.status,"untrusted");
+const untrusted=summarizeTlsCertificate("example.com",cert,{authorized:false,authorizationError:"SELF_SIGNED_CERT_IN_CHAIN"},now);assert.equal(untrusted.chainTrusted,false);assert.equal(untrusted.status,"untrusted");
+console.log("TLS inspection helper tests passed.");

@@ -270,6 +270,11 @@ const handler = createMcpHandler((server) => {
       });
     }
   );
+  server.registerTool("tls_certificate_inspect",{
+    description:"Inspect a public TLS certificate: hostname match, chain trust, validity dates, expiry, issuer, subject, fingerprint, negotiated protocol and cipher. Only public IPv4 destinations are contacted and the selected address is pinned. Point-in-time diagnostic, not a full vulnerability audit.",
+    inputSchema:z.object({domain:z.string().trim().min(3).max(253).regex(HOSTNAME).describe("Public DNS hostname, such as example.com.")})
+  },async({domain})=>resultForMcp(await invokeApi(domainHttpsHandler,{mode:"tls",domain})));
+
   server.registerTool("rdap_domain_lookup",{description:"Look up public domain registration metadata through the authoritative HTTPS RDAP service discovered from IANA bootstrap data. Returns registrar, registration events, status, nameservers and DNSSEC delegation while omitting personal registrant contacts.",inputSchema:z.object({domain:z.string().trim().min(3).max(253)})},async({domain})=>resultForMcp(await invokeApi(tldRegistryHandler,{mode:"rdap",domain})));
 
   server.registerTool(
