@@ -35,7 +35,7 @@ assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must u
 assert.doesNotMatch(app, /https:\/\/dns\.google\/resolve/, "Browser must not call the DNS resolver directly");
 assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its source");
 assert.match(dnsApi, /isValidDnsQueryName/, "DNS API must validate service-label DNS query names");
-assert.match(dnsName, /_[a-z0-9]/, "DNS query-name validator must support leading underscore service labels");
+assert.ok(dnsName.includes("_[a-z0-9]"), "DNS query-name validator must support leading underscore service labels");
 assert.match(mcp, /DNS_QUERY_NAME/, "MCP DNS tool must accept service-label DNS query names");
 assert.match(docs, /_dmarc\\.example\\.com/, "Human docs must show DMARC DNS service-label lookup");
 assert.match(dnsApi, /AbortController/, "DNS API must have a request timeout");
