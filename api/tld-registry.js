@@ -1,4 +1,4 @@
-import { enforceRateLimit } from "./_lib/guard.js";
+import { enforceRateLimit } from "../lib/guard.js";
 let cache = null;
 let cacheUntil = 0;
 
