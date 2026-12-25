@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 
-import domaStatusHandler from "./doma-status.js";
+import domaStatusHandler from "./doma-schema.js";
 import domaNamesHandler from "./doma-names.js";
 import domaActivitiesHandler from "./doma-activities.js";
 import domaWalletHandler from "./doma-wallet.js";
@@ -145,7 +145,7 @@ const handler = createMcpHandler((server) => {
       description: "Check whether DomainScope can authenticate to the Doma Mainnet Subgraph. Returns the source and check timestamp; does not reveal credentials.",
       inputSchema: z.object({})
     },
-    async () => resultForMcp(await invokeApi(domaStatusHandler))
+    async () => resultForMcp(await invokeApi(domaStatusHandler, { mode: "status" }))
   );
 
   server.registerTool(
