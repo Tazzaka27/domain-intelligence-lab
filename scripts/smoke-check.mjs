@@ -37,7 +37,7 @@ assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its 
 assert.match(dnsApi, /isValidDnsQueryName/, "DNS API must validate service-label DNS query names");
 assert.ok(dnsName.includes("_[a-z0-9]"), "DNS query-name validator must support leading underscore service labels");
 assert.match(mcp, /DNS_QUERY_NAME/, "MCP DNS tool must accept service-label DNS query names");
-assert.match(docs, /_dmarc\\.example\\.com/, "Human docs must show DMARC DNS service-label lookup");
+assert.ok(docs.includes("_dmarc.example.com"), "Human docs must show DMARC DNS service-label lookup");
 assert.match(dnsApi, /AbortController/, "DNS API must have a request timeout");
 assert.match(httpsApi, /node:dns\/promises/, "HTTPS checker must validate DNS resolution");
 assert.match(tlsApi, /isPublicIPv4/, "TLS inspection must reject non-public IPv4 addresses");
