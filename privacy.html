@@ -46,7 +46,7 @@
 
   <section>
     <h2>3. Public research requests</h2>
-    <p>When you use a research tool, the domain name, TLD query, or public wallet address you enter is sent to the relevant DomainScope API route. Depending on the tool, the request may be processed with public data providers such as Google Public DNS, the Doma Subgraph, Goldsky indexed data, the IANA Root Zone Database, or IANA's RDAP bootstrap and authoritative registry services.</p>
+    <p>When you use a research tool, the domain name, TLD query, or public wallet address you enter is sent to the relevant DomainScope API route. TLS inspection also resolves the hostname and opens a TLS connection to its validated public IPv4 address to read the public server certificate and negotiated connection metadata. Depending on the tool, the request may be processed with public data providers such as Google Public DNS, the Doma Subgraph, Goldsky indexed data, the IANA Root Zone Database, or IANA's RDAP bootstrap and authoritative registry services, and the public hostname you explicitly request for TLS certificate inspection.</p>
     <p>These tools are intended for public research. Do not submit passwords, private keys, API keys, personal documents, or other secrets. DomainScope does not need those details to provide its documented public tools.</p>
   </section>
 

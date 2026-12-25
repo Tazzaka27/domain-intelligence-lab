@@ -1,6 +1,7 @@
 import { lookup } from "node:dns/promises";
 import https from "node:https";
 import net from "node:net";
+import { inspectTlsCertificate } from "../lib/tls-inspect.js";
 import { enforceRateLimit } from "../lib/guard.js";
 function publicIPv4(ip){if(net.isIP(ip)!==4)return false;const [a,b,c]=ip.split(".").map(Number);
  if(a===0||a===10||a===127||a>=224)return false;if(a===100&&b>=64&&b<=127)return false;if(a===169&&b===254)return false;
@@ -10,6 +11,15 @@ function pinnedHead(host,address){return new Promise((resolve,reject)=>{const re
 export default async function handler(req,res){
  res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");
  if(req.method!=="GET"){res.setHeader("Allow","GET");return res.status(405).json({ok:false,error:"Method not allowed"});}
+ if(req.query?.mode==="tls"){
+  if(!enforceRateLimit(req,res,{limit:6,scope:"tls-inspect"}))return;
+  try{const result=await inspectTlsCertificate(typeof req.query.domain==="string"?req.query.domain:"");return res.status(200).json(result);}
+  catch(error){
+   if(error?.code==="INVALID_HOST")return res.status(400).json({ok:false,error:error.message});
+   if(error?.code==="NON_PUBLIC_ADDRESS")return res.status(200).json({ok:true,domain:String(req.query.domain||""),checkedAt:new Date().toISOString(),tlsAvailable:false,errorType:"non_public_or_unresolvable_address",note:error.message});
+   return res.status(200).json({ok:true,domain:String(req.query.domain||""),checkedAt:new Date().toISOString(),tlsAvailable:false,errorType:error?.code==="TLS_TIMEOUT"?"timeout":"tls_connection_error",note:"A TLS certificate could not be retrieved. The exact cause is not confirmed by this check."});
+  }
+ }
  if(!enforceRateLimit(req,res,{limit:10,scope:"https-check"}))return;
  const domain=typeof req.query.domain==="string"?req.query.domain.trim().toLowerCase().replace(/\.$/,""):"";
  const valid=domain.length<=253&&domain.includes(".")&&domain.split(".").every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x));

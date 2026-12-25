@@ -2,7 +2,7 @@
 
 [![DomainScope MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.Tazzaka27/domainscope/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Tazzaka27/domainscope)
 
-DomainScope is an independent, read-only domain intelligence platform for Doma tokenized domains, indexed Ethereum ENS and Base Basenames, public DNS, HTTPS reachability, authoritative IANA RDAP registration data, and the IANA top-level-domain registry.
+DomainScope is an independent, read-only domain intelligence platform for Doma tokenized domains, indexed Ethereum ENS and Base Basenames, public DNS, HTTPS reachability, authoritative IANA RDAP registration data, TLS certificate inspection, and the IANA top-level-domain registry.
 
 Website: https://www.domainscopelab.xyz  
 Agent Utility Hub: https://www.domainscopelab.xyz/agent-hub.html  
@@ -15,9 +15,9 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 
 - **Transport:** Streamable HTTP
 - **Access:** Public read-only tools; no API key required for the documented tools
-- **Tools:** 10
+- **Tools:** 11
 - **Domain research:** Doma indexed-name and activity data, wallet profile and activity, indexed Ethereum ENS and Base Basenames
-- **Infrastructure research:** Public DNS records, guarded HTTPS reachability, IANA RDAP registration metadata, and IANA TLD registry search
+- **Infrastructure research:** Public DNS records, guarded HTTPS reachability, IANA RDAP registration metadata, TLS certificate inspection, and IANA TLD registry search
 - **Composite report:** Domain Intelligence Report / Domain Passport with source metadata and limitations
 - **Endpoint:** `https://www.domainscopelab.xyz/api/mcp`
 - **Human setup guide:** [MCP.md](./MCP.md)
@@ -36,13 +36,14 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 8. `tld_registry_search`
 9. `domain_intelligence_report`
 10. `rdap_domain_lookup`
+11. `tls_certificate_inspect`
 
 ### Data coverage and limitations
 
 - Doma domain and wallet activity reflects records indexed by the Doma Mainnet Subgraph; it is not guaranteed to include every raw-chain event.
 - Ethereum ENS and Base Basenames are queried from an indexed-only third-party source with per-chain block metadata. This is not a live RPC query or proof of ownership.
 - RDAP returns public registration metadata from authoritative registry services. Personal registrant contact details are intentionally omitted.
-- DNS and HTTPS results are point-in-time observations, not security certifications.
+- DNS, HTTPS, and TLS certificate results are point-in-time observations, not security certifications or full vulnerability audits.
 - Wallet activity counts or volume indicators must not be represented as verified trading volume unless the underlying swaps, token decimals, prices, and wallet attribution have been validated.
 
 Registry publication and directory listings make the server discoverable; they do not automatically connect an agent or prove active agent usage. A user or MCP client must choose to add and use the server. Do not generate synthetic traffic or claim that listings equal active agent adoption.
@@ -50,7 +51,8 @@ Registry publication and directory listings make the server discoverable; they d
 ## API and security notes
 
 - Public DNS lookups are served through `/api/dns-lookup`; supported record types include A, AAAA, CNAME, MX, TXT, NS, and DS.
-- The HTTPS reachability check rejects private/reserved IP destinations, pins the validated public IPv4 address, and does not follow redirects. It is not a full TLS certificate audit.
+- The HTTPS reachability check rejects private/reserved IP destinations, pins the validated public IPv4 address, and does not follow redirects.
+- TLS certificate inspection uses public-IPv4-only DNS validation and a pinned destination. It reports hostname match, trust, validity dates, expiry, issuer, subject, fingerprint, and negotiated protocol/cipher; it is not a full vulnerability audit.
 - API routes use in-process per-instance guards, with an additional Vercel Firewall rate-limit rule on `/api/`. The edge rule is per region, not one globally shared cross-region quota. Respect HTTP 429 and `Retry-After` responses.
 - Keep `DOMA_API_KEY` in Vercel Project Settings → Environment Variables. Never commit it or expose it in browser JavaScript.
 - Do not submit passwords, private keys, API keys, or personal documents to public research tools.

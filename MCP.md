@@ -1,6 +1,6 @@
 # Connect an AI agent to DomainScope
 
-DomainScope is a public, read-only Model Context Protocol (MCP) server for Doma domain intelligence, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD data.
+DomainScope is a public, read-only Model Context Protocol (MCP) server for Doma domain intelligence, public DNS lookups, guarded HTTPS reachability checks, public TLS certificate inspection, authoritative RDAP registration metadata, and IANA TLD data.
 
 ## Server details
 
@@ -103,12 +103,15 @@ Example generic JSON shape (adapt the outer property names to the client):
 7. `https_reachability_check` — perform a guarded public HTTPS reachability check.
 8. `tld_registry_search` — search IANA TLD registry records.
 9. `domain_intelligence_report` — combine DNS, email-authentication presence, HTTPS, Doma and IANA evidence with Ethereum ENS and Base Basenames indexed observations. Ethereum and Base data comes from Goldsky's indexed API, not live RPC verification.
+10. `rdap_domain_lookup` — retrieve public registration metadata from authoritative RDAP services while omitting personal registrant contacts.
+11. `tls_certificate_inspect` — inspect public TLS certificate hostname match, chain trust, validity dates, expiry, issuer, subject, fingerprint, protocol and cipher. Only public IPv4 destinations are contacted and the selected address is pinned.
 
 ## Data handling
 
 - Preserve source labels and retrieval timestamps returned by tools.
 - Doma activity is indexed upstream data and may not represent complete raw-chain history.
-- DNS and HTTPS results are point-in-time observations, not proof of domain ownership or security.
+- DNS, HTTPS and TLS results are point-in-time observations, not proof of domain ownership or a full security audit.
+- TLS certificate inspection is a diagnostic only; it is not a vulnerability scan or compliance certification.
 - ENS and Base Basenames observations are indexed data; they may be incomplete or delayed and do not prove legal ownership.
 - Do not infer missing values, ranks, ownership, or financial value.
 - Do not send credentials, private keys, or secrets to this server.
