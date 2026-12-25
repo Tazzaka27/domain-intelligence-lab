@@ -23,5 +23,11 @@
       "destination": "https://www.domainscopelab.xyz/:path*",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/doma-status",
+      "destination": "/api/doma-schema?mode=status"
+    }
   ]
 }
