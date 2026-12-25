@@ -1,47 +1,72 @@
-# Domain Intelligence Lab — MVP starter
+# DomainScope — Domain Intelligence & MCP
 
-Static website starter with home, DNS research tool, TLD explainer, knowledge base, about page, robots.txt, sitemap.xml and llms.txt.
+[![DomainScope MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.Tazzaka27/domainscope/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Tazzaka27/domainscope)
 
-## Before publishing
-1. Replace `YOUR-SITE.example` in sitemap.xml and llms.txt with the real public URL.
-2. Add primary sources and review all educational content.
-3. Test the DNS tool; it uses Google's public DNS-over-HTTPS endpoint from the visitor's browser.
-4. Never claim DNS records prove legal ownership.
-5. Do not generate fake visits or automated traffic.
+DomainScope is an independent, read-only domain intelligence platform for Doma tokenized domains, indexed Ethereum ENS and Base Basenames, public DNS, HTTPS reachability, authoritative IANA RDAP registration data, and the IANA top-level-domain registry.
 
-## DNA by D3
-Start at https://ai.d3.com/docs/getting-started and use the install plan for the actual hostname/host. Never put a DNA API key in public frontend code.
-
-## Doma API endpoints
-- `/api/doma-activities?name=DOMAIN&take=20` returns indexed domain activity.
-- `/api/doma-wallet-activity?address=0x...&take=20` returns indexed wallet activity from the Doma Mainnet Subgraph.
-- The wallet endpoint does not calculate trading volume. Volume must be derived only after swap amounts, token decimals, pricing, and wallet attribution are verified.
-
-The project is independent and not affiliated with Doma or D3. Public project contact: algamerz172@gmail.com.
-
-## Launch hardening (v1.1)
-
-- Public DNS lookups are served through `/api/dns-lookup`; supported record types are A, AAAA, CNAME, MX, TXT and NS.
-- The HTTPS reachability check connects only to hostnames that resolve exclusively to public IPv4 addresses. It pins the selected address for the request and does not follow redirects.
-- API routes use best-effort per-instance request limits. This is not a global distributed quota; add a shared rate-limit store before scaling high-volume or paid upstream operations.
-- Keep `DOMA_API_KEY` in Vercel Project Settings → Environment Variables. Never commit it or expose it in browser JavaScript.
-- Run `npm run check` before creating a Preview deployment. It checks key JavaScript syntax and core crawler/API/documentation wiring.
-- On Preview, manually test Doma connection, domain search, wallet lookup, DNS lookup, TLD registry, mobile navigation, radio playback, canonical redirects, robots.txt and sitemap.xml.
-- Do not deploy to production until the Preview checks pass.
+Website: https://www.domainscopelab.xyz  
+Agent Utility Hub: https://www.domainscopelab.xyz/agent-hub.html  
+Public MCP endpoint: `https://www.domainscopelab.xyz/api/mcp`  
+Public project contact: algamerz172@gmail.com
 
 ## MCP server and agent discovery
 
-DomainScope is published in the official [Model Context Protocol Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Tazzaka27%2Fdomainscope).
+DomainScope is published in the official [Model Context Protocol Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Tazzaka27%2Fdomainscope) and listed on [Glama](https://glama.ai/mcp/connectors/io.github.Tazzaka27/domainscope).
 
-- Remote endpoint: `https://www.domainscopelab.xyz/api/mcp`
-- Transport: Streamable HTTP
-- Access: public read-only tools; no API key required for the documented tools
-- Tools: 9 (Doma domain and wallet research, DNS, HTTPS reachability, IANA TLD search, and unified Domain Intelligence Report)
-- Cross-ecosystem index: Ethereum ENS v1/v2 and Base Basenames via Goldsky's indexed-only API
-- Domain Report: [domain-report.html](https://www.domainscopelab.xyz/domain-report.html)
-- Domain Passport JSON Schema: [schema](https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json)
-- Public project contact: algamerz172@gmail.com
-- Human setup guide: [MCP.md](./MCP.md)
-- Technical docs: https://www.domainscopelab.xyz/docs.html
+- **Transport:** Streamable HTTP
+- **Access:** Public read-only tools; no API key required for the documented tools
+- **Tools:** 10
+- **Domain research:** Doma indexed-name and activity data, wallet profile and activity, indexed Ethereum ENS and Base Basenames
+- **Infrastructure research:** Public DNS records, guarded HTTPS reachability, IANA RDAP registration metadata, and IANA TLD registry search
+- **Composite report:** Domain Intelligence Report / Domain Passport with source metadata and limitations
+- **Endpoint:** `https://www.domainscopelab.xyz/api/mcp`
+- **Human setup guide:** [MCP.md](./MCP.md)
+- **Technical documentation:** https://www.domainscopelab.xyz/docs.html
+- **Privacy notice:** https://www.domainscopelab.xyz/privacy.html
 
-Registry publication makes the server discoverable to MCP clients and downstream catalogs that ingest the official registry. It does not automatically connect an agent; a user or client must choose to add and use the server. Do not generate synthetic traffic or claim that registry listings equal active agent usage.
+### Available MCP tools
+
+1. `domainscope_health`
+2. `doma_search_domains`
+3. `doma_get_domain_activity`
+4. `doma_get_wallet_profile`
+5. `doma_get_wallet_activity`
+6. `dns_lookup`
+7. `https_reachability_check`
+8. `tld_registry_search`
+9. `domain_intelligence_report`
+10. `rdap_domain_lookup`
+
+### Data coverage and limitations
+
+- Doma domain and wallet activity reflects records indexed by the Doma Mainnet Subgraph; it is not guaranteed to include every raw-chain event.
+- Ethereum ENS and Base Basenames are queried from an indexed-only third-party source with per-chain block metadata. This is not a live RPC query or proof of ownership.
+- RDAP returns public registration metadata from authoritative registry services. Personal registrant contact details are intentionally omitted.
+- DNS and HTTPS results are point-in-time observations, not security certifications.
+- Wallet activity counts or volume indicators must not be represented as verified trading volume unless the underlying swaps, token decimals, prices, and wallet attribution have been validated.
+
+Registry publication and directory listings make the server discoverable; they do not automatically connect an agent or prove active agent usage. A user or MCP client must choose to add and use the server. Do not generate synthetic traffic or claim that listings equal active agent adoption.
+
+## API and security notes
+
+- Public DNS lookups are served through `/api/dns-lookup`; supported record types include A, AAAA, CNAME, MX, TXT, NS, and DS.
+- The HTTPS reachability check rejects private/reserved IP destinations, pins the validated public IPv4 address, and does not follow redirects. It is not a full TLS certificate audit.
+- API routes use in-process per-instance guards, with an additional Vercel Firewall rate-limit rule on `/api/`. The edge rule is per region, not one globally shared cross-region quota. Respect HTTP 429 and `Retry-After` responses.
+- Keep `DOMA_API_KEY` in Vercel Project Settings → Environment Variables. Never commit it or expose it in browser JavaScript.
+- Do not submit passwords, private keys, API keys, or personal documents to public research tools.
+- No wallet transactions, token transfers, DNS modifications, or account-changing operations are supported.
+
+## Development and validation
+
+- Run `npm run check` before proposing code changes. It checks key JavaScript syntax and core crawler/API/documentation wiring.
+- Test changes on a Preview deployment before production.
+- Manually verify Doma connection and lookups, DNS lookup, TLD registry, RDAP, Domain Passport, MCP initialize/tools/list/tools/call, mobile navigation, and canonical redirects.
+- Do not deploy to production until Preview checks pass.
+
+## DNA by D3
+
+Start at https://ai.d3.com/docs/getting-started and use the install plan for the actual hostname/host. Never put a DNA API key in public frontend code.
+
+## Project independence
+
+DomainScope is an independent research project and is not affiliated with or endorsed by Doma or D3. Third-party names and services remain the property of their respective owners.
