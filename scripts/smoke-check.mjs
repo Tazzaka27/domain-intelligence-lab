@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [openapiText, robots, sitemap, css, app, dnsApi, httpsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText, privacy] = await Promise.all([
+const [openapiText, robots, sitemap, css, app, dnsApi, httpsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText, privacy, rdapPage, rdapScript, vercelText] = await Promise.all([
   read("openapi.json"), read("robots.txt"), read("sitemap.xml"), read("assets/styles.css"),
   read("assets/app.js"), read("api/dns-lookup.js"), read("api/domain-https.js"),
   read("api/doma-leaderboard.js"), read("docs.html"), read("knowledge.html"), read("llms.txt"), read("agents.md"),
-  read("api/mcp.ts"), read("package.json"), read("privacy.html")
+  read("api/mcp.ts"), read("package.json"), read("privacy.html"), read("rdap.html"), read("assets/rdap.js"), read("vercel.json")
 ]);
 const openapi = JSON.parse(openapiText);
 const packageJson = JSON.parse(packageText);
@@ -54,6 +54,10 @@ assert.match(agents, /\/api\/mcp/, "agents.md must advertise MCP");
 assert.match(llms, /\/privacy\.html/, "llms.txt must link to the privacy notice");
 assert.match(agents, /\/security\.html/, "agents.md must link to the security policy");
 assert.match(privacy, /RDAP bootstrap and authoritative registry services/, "Privacy notice must disclose RDAP upstream processing");
+assert.match(rdapPage, /id="rdap-form"/, "RDAP page must expose its lookup form");
+assert.match(rdapScript, /\/api\/rdap-lookup/, "RDAP page must call the public lookup path");
+const vercelConfig = JSON.parse(vercelText);
+assert.ok(vercelConfig.rewrites.some(item => item.source === "/api/rdap-lookup" && item.destination === "/api/tld-registry?mode=rdap"), "RDAP route must reuse the registry function to stay within Vercel Hobby limits");
 assert.match(knowledge, /Doma & DNS Knowledge: Tokenized Domains — DomainScope/, "Knowledge page must use the current title");
 assert.match(mcp, /doma_search_domains/, "MCP server must expose Doma domain search");
 assert.match(mcp, /dns_lookup/, "MCP server must expose DNS lookup");
