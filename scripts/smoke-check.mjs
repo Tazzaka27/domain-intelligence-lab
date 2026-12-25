@@ -38,6 +38,9 @@ assert.match(leaderboardApi, /AbortController/, "Doma leaderboard endpoint must 
 assert.match(leaderboardApi, /eip155:/, "Doma leaderboard endpoint must validate EVM CAIP-10 addresses");
 assert.match(docs, /\/api\/dns-lookup/, "Human docs must describe DNS API");
 assert.match(docs, /\/api\/mcp/, "Human docs must describe MCP transport");
+assert.match(docs, /\/api\/domain-ecosystem/, "Human docs must describe indexed Ethereum and Base API");
+assert.match(docs, /domain_intelligence_report/, "Human docs must describe the Domain Passport MCP tool");
+assert.match(docs, /Ethereum ENS and Base Basenames/, "Human docs must explain indexed cross-ecosystem coverage");
 assert.match(llms, /\/api\/dns-lookup/, "llms.txt must describe DNS API");
 assert.match(llms, /\/api\/mcp/, "llms.txt must advertise MCP");
 assert.match(agents, /\/api\/dns-lookup/, "agents.md must describe DNS API");
@@ -57,6 +60,7 @@ assert.match(domainReportPage, /passport-download/, "Domain Report must offer Do
 assert.match(domainReportScript, /Google Public DNS-over-HTTPS|domain-intelligence-report/i, "Domain Report script must implement evidence aggregation");
 assert.match(domainReportScript, /algamerz172@gmail.com/, "Domain Passport must include the public project contact");
 assert.match(mcp, /domain_intelligence_report/, "MCP server must expose Domain Intelligence Report");
+assert.doesNotMatch(mcp, /Ethereum and Base are not queried by this report/, "Domain Passport limitations must accurately describe indexed Ethereum and Base coverage");
 assert.match(ecosystemApi, /ens-api\.goldsky\.com/, "Cross-ecosystem API must use the documented Goldsky ENS indexer");
 assert.match(ecosystemApi, /namespace.*basenames|basenames/, "Cross-ecosystem API must query Base Basenames");
 assert.match(domainReportScript, /api\/domain-ecosystem/, "Domain Passport must include indexed Ethereum and Base observations");
