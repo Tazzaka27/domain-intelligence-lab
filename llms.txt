@@ -40,7 +40,7 @@
 ## Model Context Protocol (MCP)
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP
-- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect
 - Public read-only access. Doma credentials remain server-side.
 - No token transfers, DNS edits, wallet transactions, or account-changing operations are exposed.
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
@@ -55,6 +55,7 @@
 - GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records
 - GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail.
 - GET /api/domain-https
+- GET /api/tls-inspect?domain=example.com — public TLS certificate metadata with hostname match, chain trust, validity and expiry; pinned public IPv4 destination
 - GET /api/rdap-lookup?domain=example.com — authoritative HTTPS RDAP registration metadata
 - GET /api/tld-registry
 
@@ -76,3 +77,9 @@ Base URL: https://www.domainscopelab.xyz
 ## Policies
 - https://www.domainscopelab.xyz/privacy.html — plain-language information about analytics, browser-local activity data, API requests, and third-party services.
 - https://www.domainscopelab.xyz/security.html — responsible vulnerability disclosure and safe testing boundaries.
+
+
+## TLS certificate inspection
+- MCP tool: `tls_certificate_inspect`
+- TLS certificate metadata is public and point-in-time. The checker reports hostname match, chain trust, validity dates, expiry, issuer, subject, fingerprint, TLS protocol and cipher.
+- Only hostnames resolving exclusively to public IPv4 addresses are contacted; the selected address is pinned. This is not a full vulnerability scan or compliance audit.

@@ -26,7 +26,7 @@ https://www.domainscopelab.xyz
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP.
 - Access: public read-only tools; no authentication required for public data.
-- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup.
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect.
 - The MCP server reuses existing API validation and limits. It does not expose secrets or write operations.
 
 ## API policy
@@ -48,13 +48,14 @@ https://www.domainscopelab.xyz
 - /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records.
 - /api/domain-ecosystem — indexed ENS v1/v2 and Base Basenames search/detail with per-chain block metadata.
 - /api/domain-https
+- /api/tls-inspect — public TLS certificate metadata, hostname match, trust, validity and expiry; pinned public IPv4 destination.
 - /api/rdap-lookup — authoritative HTTPS RDAP metadata; personal registrant contacts omitted.
 - /api/tld-registry
 
 ## Interpretation rules
 - Doma responses are indexed upstream data; they may not represent every raw chain event.
 - Wallet swap activity volume is not verified wallet-level trading volume.
-- DNS and HTTPS checks are observations at a particular time, not security certifications. The HTTPS checker only connects to validated public IPv4 addresses and does not follow redirects.
+- DNS, HTTPS and TLS checks are observations at a particular time, not security certifications. Both HTTPS and TLS inspection only connect to validated public IPv4 addresses and pin the selected address. TLS inspection is not a full vulnerability scan.
 - Missing values must remain unknown; do not manufacture estimates.
 - DomainScope is an independent project and is not endorsed by Doma or D3.
 
