@@ -181,6 +181,10 @@
         },
         "tld": {
           "type": "object"
+        },
+        "tls": {
+          "type": "object",
+          "description": "Optional point-in-time TLS certificate observation from the public IPv4-pinned inspector."
         }
       }
     },

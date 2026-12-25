@@ -18,7 +18,7 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 - **Tools:** 11
 - **Domain research:** Doma indexed-name and activity data, wallet profile and activity, indexed Ethereum ENS and Base Basenames
 - **Infrastructure research:** Public DNS records, guarded HTTPS reachability, IANA RDAP registration metadata, TLS certificate inspection, and IANA TLD registry search
-- **Composite report:** Domain Intelligence Report / Domain Passport with source metadata and limitations
+- **Composite report:** Domain Intelligence Report / Domain Passport combining DNS, email-authentication presence, HTTPS, TLS certificate observations, Doma, IANA, ENS and Base indexed evidence
 - **Endpoint:** `https://www.domainscopelab.xyz/api/mcp`
 - **Human setup guide:** [MCP.md](./MCP.md)
 - **Technical documentation:** https://www.domainscopelab.xyz/docs.html

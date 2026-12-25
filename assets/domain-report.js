@@ -43,7 +43,7 @@
   }
   function buildPassport(domain, results) {
     const generatedAt = new Date().toISOString();
-    const { dns, dmarc, https, doma, tld, ecosystem } = results;
+    const { dns, dmarc, https, tls, doma, tld, ecosystem } = results;
     return {
       schema: "https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json",
       schemaVersion: "1.0.0",
@@ -59,6 +59,7 @@
         dns: dns ? { status: "observed", source: dns.source, checkedAt: dns.checkedAt, records: dns.records, methodology: dns.methodology } : { status: "unavailable", error: results.errors.dns || null },
         emailAuthentication: dmarc ? { status: "observed", checkedAt: dmarc.checkedAt, mxAnswers: (dns?.records || []).find(r => r.type === "MX")?.answers || [], spfAnswers: (dns?.records || []).find(r => r.type === "TXT")?.answers?.filter(a => /^v=spf1\b/i.test(a.data || "")) || [], dmarcAnswers: dmarc.records?.flatMap(r => r.answers || []) || [], note: "Presence checks only; no policy validation or DKIM selector lookup." } : { status: "partial", error: results.errors.dmarc || null },
         https: https ? { status: "observed", checkedAt: https.checkedAt, reachable: https.httpsReachable, httpStatus: https.httpStatus, note: https.note } : { status: "unavailable", error: results.errors.https || null },
+        tls: tls?.tlsAvailable ? { status: "observed", source: "DomainScope pinned TLS certificate inspector", checkedAt: tls.checkedAt, address: tls.address, protocol: tls.protocol, cipher: tls.cipher, certificate: tls.certificate, note: tls.note } : { status: "unavailable", checkedAt: tls?.checkedAt || null, error: tls?.note || results.errors.tls || "TLS certificate unavailable" },
         tld: tld ? { status: "observed", source: tld.sourceUrl, sourceGeneratedAt: tld.sourceGeneratedAt, retrievedAt: tld.retrievedAt, record: tld.record || null } : { status: "unavailable", error: results.errors.tld || null }
       },
       relationships: { domaNameSearch: doma?.items || [], crossEcosystemNameMatches: { ethereum: ecosystem?.ethereum?.items || [], base: ecosystem?.base?.items || [], exact: ecosystem?.exact?.data || null }, sharedClaimantGroups: Object.values((doma?.items || []).reduce((groups, item) => { const claimant = String(item.claimedBy || "").trim(); if (claimant) (groups[claimant] ||= []).push(item.name); return groups; }, {})).filter(names => names.length > 1), note: "A shared claimedBy field is an indexed association, not proof of legal ownership or beneficial control." },
@@ -67,7 +68,7 @@
         "Public, read-only observations only; no domain ownership verification.",
         "Doma results reflect indexed upstream records and may not represent complete raw-chain history.",
         "Ethereum ENS and Base Basenames are indexed third-party data; arbitrary custom resolvers and offchain CCIP-Read names may not be represented.",
-        "DNS and HTTPS checks are point-in-time observations, not security certifications.",
+        "DNS, HTTPS and TLS checks are point-in-time observations, not security certifications or full vulnerability audits.",
         "Missing or unavailable evidence is not proof of absence."
       ]
     };
@@ -76,11 +77,12 @@
     $("report-status").textContent = "Collecting DNS, HTTPS, Doma and IANA evidence for " + domain + "…";
     $("report-results").classList.add("report-hidden");
     $("report-submit").disabled = true;
-    const labels = ["dns","dmarc","https","doma","tld","ecosystem"];
+    const labels = ["dns","dmarc","https","tls","doma","tld","ecosystem"];
     const settled = await Promise.allSettled([
       getJson("/api/dns-lookup", { domain, types: "A,AAAA,CNAME,MX,TXT,NS,DS" }),
       getJson("/api/dns-lookup", { domain: "_dmarc." + domain, types: "TXT" }),
       getJson("/api/domain-https", { domain }),
+      getJson("/api/tls-inspect", { domain }),
       getJson("/api/doma-names", { name: domain, take: "10", skip: "0" }),
       getJson("/api/tld-registry", {}),
       getJson("/api/domain-ecosystem", { name: domain })
@@ -99,8 +101,8 @@
     for (const key of labels) {
       const data = results[key];
       results.sources[key] = statusLine(
-        key === "dns" || key === "dmarc" ? "Google Public DNS-over-HTTPS" : key === "https" ? "DomainScope guarded HTTPS checker" : key === "doma" ? "Doma Mainnet Subgraph" : key === "ecosystem" ? "Goldsky ENS Indexer API" : "IANA Root Zone Database",
-        data ? "success" : "unavailable",
+        key === "dns" || key === "dmarc" ? "Google Public DNS-over-HTTPS" : key === "https" ? "DomainScope guarded HTTPS checker" : key === "tls" ? "DomainScope pinned TLS certificate inspector" : key === "doma" ? "Doma Mainnet Subgraph" : key === "ecosystem" ? "Goldsky ENS Indexer API" : "IANA Root Zone Database",
+        data && (key !== "tls" || data.tlsAvailable) ? "success" : "unavailable",
         data?.checkedAt || data?.retrievedAt || null,
         results.errors[key] || null
       );
@@ -109,10 +111,13 @@
     lastDomain = domain;
     setText("result-domain", domain);
     setText("result-generated", "Generated " + new Date(latestPassport.generatedAt).toLocaleString());
-    const successful = labels.filter(key => results[key]).length;
+    const successful = labels.filter(key => results[key] && (key !== "tls" || results.tls.tlsAvailable)).length;
     setText("result-summary", successful + " of " + labels.length + " source checks returned data. Review each source and timestamp below.");
     setText("https-value", results.https ? (results.https.httpsReachable ? "Reachable" : "Not reachable") : "Unavailable");
     setText("https-detail", results.https ? "HTTP status " + (results.https.httpStatus ?? "not returned") + ". " + (results.https.note || "") : results.errors.https);
+    const tlsCert = results.tls?.certificate;
+    setText("tls-value", results.tls?.tlsAvailable ? (tlsCert?.status === "trusted" ? "Trusted" : "Untrusted") : "Unavailable");
+    setText("tls-detail", results.tls?.tlsAvailable ? [tlsCert?.hostnameMatched ? "Hostname matches" : "Hostname mismatch", tlsCert?.chainTrusted ? "Trusted chain" : "Untrusted chain", tlsCert?.validity || "Validity unknown", Number.isFinite(tlsCert?.daysUntilExpiry) ? tlsCert.daysUntilExpiry + " days until expiry" : "", "Protocol " + (results.tls.protocol || "n/a")].filter(Boolean).join(" · ") : results.tls?.note || results.errors.tls || "No TLS certificate observation returned.");
     setText("doma-value", results.doma ? String(results.doma.items?.length || 0) + " matches" : "Unavailable");
     setText("doma-detail", results.doma ? "Doma indexed search returned " + (results.doma.totalCount ?? results.doma.items?.length ?? 0) + " record(s)." : results.errors.doma);
     setText("tld-value", results.tld?.record ? "." + results.tld.record.name : "Unavailable");

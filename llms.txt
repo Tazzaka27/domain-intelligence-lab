@@ -26,7 +26,7 @@
 - Official MCP Registry entry: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Tazzaka27%2Fdomainscope
 
 ## Domain Intelligence Report
-- https://www.domainscopelab.xyz/domain-report.html — combine DNS, email authentication presence, HTTPS, Doma indexed records and IANA TLD context. Exports a JSON Domain Passport with source timestamps and limitations.
+- https://www.domainscopelab.xyz/domain-report.html — combine DNS, email authentication presence, HTTPS and TLS certificate observations, Doma indexed records and IANA TLD context. Exports a JSON Domain Passport with source timestamps and limitations.
 - Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 
 ## Domain Intelligence Report and Passport

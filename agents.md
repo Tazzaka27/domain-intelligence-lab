@@ -19,7 +19,7 @@ https://www.domainscopelab.xyz
 ## Domain Intelligence Report and Domain Passport
 - Human workflow: /domain-report.html
 - JSON Schema: /schemas/domain-passport-v1.schema.json
-- Use the report for evidence aggregation across public DNS, mail DNS presence checks, HTTPS reachability, Doma indexed-name search, and IANA TLD context.
+- Use the report for evidence aggregation across public DNS, mail DNS presence checks, HTTPS reachability, TLS certificate trust and expiry, Doma indexed-name search, and IANA TLD context.
 - Passport exports include provenance, retrieval timestamps, unavailable-source states, and explicit limitations. Ethereum ENS and Base Basenames are queried from Goldsky's indexed-only API; preserve per-chain block metadata and distinguish indexed data from live-verified data.
 
 ## MCP server
