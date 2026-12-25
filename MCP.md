@@ -136,3 +136,10 @@ DomainScope is published in the [official MCP Registry](https://registry.modelco
 - JSON Schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 - MCP tool: `domain_intelligence_report` with one `domain` input.
 - Cross-ecosystem REST endpoint: `GET /api/domain-ecosystem?name=example.com`.
+
+
+## Privacy and security
+- Privacy notice: https://www.domainscopelab.xyz/privacy.html
+- Responsible disclosure: https://www.domainscopelab.xyz/security.html
+- Security contact: mailto:algamerz172@gmail.com
+- Use only public read-only tools and do not send credentials, private keys, or other secrets.
