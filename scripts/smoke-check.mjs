@@ -38,6 +38,9 @@ assert.match(leaderboardApi, /AbortController/, "Doma leaderboard endpoint must 
 assert.match(leaderboardApi, /eip155:/, "Doma leaderboard endpoint must validate EVM CAIP-10 addresses");
 assert.match(docs, /\/api\/dns-lookup/, "Human docs must describe DNS API");
 assert.match(docs, /\/api\/mcp/, "Human docs must describe MCP transport");
+assert.match(docs, /\/api\/domain-ecosystem/, "Human docs must describe indexed Ethereum and Base API");
+assert.match(docs, /domain_intelligence_report/, "Human docs must describe the Domain Passport MCP tool");
+assert.match(docs, /Ethereum ENS and Base Basenames/, "Human docs must explain indexed cross-ecosystem coverage");
 assert.match(llms, /\/api\/dns-lookup/, "llms.txt must describe DNS API");
 assert.match(llms, /\/api\/mcp/, "llms.txt must advertise MCP");
 assert.match(agents, /\/api\/dns-lookup/, "agents.md must describe DNS API");
