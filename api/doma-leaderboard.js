@@ -1,4 +1,4 @@
-import { enforceRateLimit } from "./_lib/guard.js";
+import { enforceRateLimit } from "../lib/guard.js";
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
