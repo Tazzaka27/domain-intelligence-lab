@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 const [openapiText, robots, sitemap, css, app, dnsApi, httpsApi, tlsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText, privacy, rdapPage, rdapScript, vercelText] = await Promise.all([
   read("openapi.json"), read("robots.txt"), read("sitemap.xml"), read("assets/styles.css"),
-  read("assets/app.js"), read("api/dns-lookup.js"), read("api/domain-https.js"),
+  read("assets/app.js"), read("api/dns-lookup.js"), read("api/domain-https.js"), read("lib/tls-inspect.js"),
   read("api/doma-leaderboard.js"), read("docs.html"), read("knowledge.html"), read("llms.txt"), read("agents.md"),
   read("api/mcp.ts"), read("package.json"), read("privacy.html"), read("rdap.html"), read("assets/rdap.js"), read("vercel.json")
 ]);
@@ -13,7 +13,8 @@ const packageJson = JSON.parse(packageText);
 
 assert.equal(openapi.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
 assert.ok(openapi.paths["/api/dns-lookup"], "DNS endpoint must be documented");
-assert.ok(openapi.paths["/api/domain-https"], "HTTPS endpoint must be documented");\nassert.ok(openapi.paths["/api/tls-inspect"], "TLS inspection endpoint must be documented");
+assert.ok(openapi.paths["/api/domain-https"], "HTTPS endpoint must be documented");
+assert.ok(openapi.paths["/api/tls-inspect"], "TLS inspection endpoint must be documented");
 assert.ok(openapi.paths["/api/rdap-lookup"], "RDAP endpoint must be documented");
 assert.equal(openapi["x-mcp-server"]?.url, "https://www.domainscopelab.xyz/api/mcp", "OpenAPI must advertise the MCP endpoint");
 assert.ok(packageJson.dependencies["mcp-handler"], "MCP handler dependency must be installed");
@@ -35,12 +36,17 @@ assert.doesNotMatch(app, /https:\/\/dns\.google\/resolve/, "Browser must not cal
 assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its source");
 assert.match(dnsApi, /AbortController/, "DNS API must have a request timeout");
 assert.match(httpsApi, /node:dns\/promises/, "HTTPS checker must validate DNS resolution");
+assert.match(tlsApi, /isPublicIPv4/, "TLS inspection must reject non-public IPv4 addresses");
+assert.match(tlsApi, /rejectUnauthorized:\s*false/, "TLS inspection must retrieve untrusted certificate metadata");
+assert.match(tlsApi, /lookup:/, "TLS inspection must pin the selected public IPv4 address");
 assert.match(httpsApi, /lookup:\s*\(/, "HTTPS checker must pin the validated address");
 assert.doesNotMatch(httpsApi, /redirect:\s*["']follow["']/, "HTTPS checker must not follow redirects");
 assert.match(leaderboardApi, /enforceRateLimit/, "Doma leaderboard endpoint must be rate limited");
 assert.match(leaderboardApi, /AbortController/, "Doma leaderboard endpoint must have an upstream timeout");
 assert.match(leaderboardApi, /eip155:/, "Doma leaderboard endpoint must validate EVM CAIP-10 addresses");
 assert.match(docs, /\/api\/dns-lookup/, "Human docs must describe DNS API");
+assert.match(docs, /\/api\/tls-inspect/, "Human docs must describe TLS inspection API");
+assert.match(docs, /tls_certificate_inspect/, "Human docs must describe TLS MCP tool");
 assert.match(docs, /\/api\/rdap-lookup/, "Human docs must describe RDAP API");
 assert.match(docs, /rdap_domain_lookup/, "Human docs must describe RDAP MCP tool");
 assert.match(docs, /\/api\/mcp/, "Human docs must describe MCP transport");
@@ -57,12 +63,14 @@ assert.match(privacy, /RDAP bootstrap and authoritative registry services/, "Pri
 assert.match(rdapPage, /id="rdap-form"/, "RDAP page must expose its lookup form");
 assert.match(rdapScript, /\/api\/rdap-lookup/, "RDAP page must call the public lookup path");
 const vercelConfig = JSON.parse(vercelText);
-assert.ok(vercelConfig.rewrites.some(item => item.source === "/api/rdap-lookup" && item.destination === "/api/tld-registry?mode=rdap"), "RDAP route must reuse the registry function to stay within Vercel Hobby limits");\nassert.ok(vercelConfig.rewrites.some(item => item.source === "/api/tls-inspect" && item.destination === "/api/domain-https?mode=tls"), "TLS route must reuse the HTTPS function to stay within Vercel Hobby limits");
+assert.ok(vercelConfig.rewrites.some(item => item.source === "/api/rdap-lookup" && item.destination === "/api/tld-registry?mode=rdap"), "RDAP route must reuse the registry function to stay within Vercel Hobby limits");
+assert.ok(vercelConfig.rewrites.some(item => item.source === "/api/tls-inspect" && item.destination === "/api/domain-https?mode=tls"), "TLS route must reuse the HTTPS function to stay within Vercel Hobby limits");
 assert.match(knowledge, /Doma & DNS Knowledge: Tokenized Domains — DomainScope/, "Knowledge page must use the current title");
 assert.match(mcp, /doma_search_domains/, "MCP server must expose Doma domain search");
 assert.match(mcp, /dns_lookup/, "MCP server must expose DNS lookup");
 assert.match(mcp, /tld_registry_search/, "MCP server must expose TLD search");
-assert.match(mcp, /rdap_domain_lookup/, "MCP server must expose RDAP lookup");\nassert.match(mcp, /tls_certificate_inspect/, "MCP server must expose TLS certificate inspection");
+assert.match(mcp, /rdap_domain_lookup/, "MCP server must expose RDAP lookup");
+assert.match(mcp, /tls_certificate_inspect/, "MCP server must expose TLS certificate inspection");
 assert.doesNotMatch(mcp, /process\.env/, "MCP entrypoint must not read environment secrets directly");
 
 const [domainReportPage, domainReportScript, passportSchemaText, ecosystemApi] = await Promise.all([

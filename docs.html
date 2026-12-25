@@ -61,7 +61,8 @@ PUBLIC READ-ONLY API
         |
         +--> /api/doma-* ------- Doma Subgraph (server-side key)
         +--> /api/dns-lookup --- public DNS record lookup
-        +--> /api/domain-https - guarded HTTPS reachability check\n        +--> /api/tls-inspect -- pinned TLS certificate metadata
+        +--> /api/domain-https - guarded HTTPS reachability check
+        +--> /api/tls-inspect -- pinned TLS certificate metadata
         +--> /api/domain-ecosystem - indexed Ethereum ENS + Base Basenames
         +--> /api/tld-registry - IANA TLD registry source</code></pre>
   </section>
@@ -80,7 +81,8 @@ PUBLIC READ-ONLY API
         <tr><td class="endpoint">GET /api/doma-wallet-activity</td><td><code>address</code> required, <code>take</code>, <code>skip</code>, <code>summary=true</code> optional</td><td>Returns indexed wallet activity. Summary mode calculates indexed swap activity volume and may take longer.</td></tr>
         <tr><td class="endpoint">GET /api/domain-ecosystem</td><td><code>name</code> required</td><td>Searches indexed Ethereum ENS and Base Basenames records, with per-chain block metadata. Results are indexed observations, not live RPC verification.</td></tr>
         <tr><td class="endpoint">GET /api/dns-lookup</td><td><code>domain</code> required, <code>types</code> optional</td><td>Queries public A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS.</td></tr>
-        <tr><td class="endpoint">GET /api/domain-https</td><td><code>domain</code> required</td><td>Checks whether an HTTPS HEAD request can reach a public hostname.</td></tr>\n        <tr><td class="endpoint">GET /api/tls-inspect</td><td><code>domain</code> required</td><td>Inspects the public TLS certificate, hostname match, trust, validity, expiry, issuer, fingerprint, and negotiated protocol/cipher.</td></tr>
+        <tr><td class="endpoint">GET /api/domain-https</td><td><code>domain</code> required</td><td>Checks whether an HTTPS HEAD request can reach a public hostname.</td></tr>
+        <tr><td class="endpoint">GET /api/tls-inspect</td><td><code>domain</code> required</td><td>Inspects the public TLS certificate, hostname match, trust, validity, expiry, issuer, fingerprint, and negotiated protocol/cipher.</td></tr>
         <tr><td class="endpoint">GET /api/rdap-lookup</td><td><code>domain</code> required</td><td>Uses IANA RDAP bootstrap to discover the authoritative HTTPS registration service. Returns registrar, dates, status, nameservers and DNSSEC status.</td></tr>
         <tr><td class="endpoint">GET /api/tld-registry</td><td>None</td><td>Returns a cached view of IANA's public TLD registry dataset.</td></tr>
       </tbody>
@@ -102,7 +104,9 @@ PUBLIC READ-ONLY API
     <pre><code>curl "https://www.domainscopelab.xyz/api/dns-lookup?domain=example.com"</code></pre>
     <h3>Check HTTPS reachability</h3>
     <pre><code>curl "https://www.domainscopelab.xyz/api/domain-https?domain=example.com"</code></pre>
-    <h3>Inspect a TLS certificate</h3>\n    <pre><code>curl "https://www.domainscopelab.xyz/api/tls-inspect?domain=example.com"</code></pre>\n    <h3>Look up registration data</h3>
+    <h3>Inspect a TLS certificate</h3>
+    <pre><code>curl "https://www.domainscopelab.xyz/api/tls-inspect?domain=example.com"</code></pre>
+    <h3>Look up registration data</h3>
     <pre><code>curl "https://www.domainscopelab.xyz/api/rdap-lookup?domain=example.com"</code></pre>
   </section>
 
@@ -180,7 +184,8 @@ PUBLIC READ-ONLY API
       <li><code>https_reachability_check</code> — perform a guarded public HTTPS reachability check.</li>
       <li><code>tld_registry_search</code> — search IANA TLD registry records.</li>
       <li><code>domain_intelligence_report</code> — build an evidence-backed Domain Passport from DNS, HTTPS, Doma, IANA, Ethereum ENS and Base Basenames observations.</li>
-      <li><code>rdap_domain_lookup</code> — look up public registration metadata and DNSSEC status while omitting personal registrant contacts.</li>\n      <li><code>tls_certificate_inspect</code> — inspect public TLS certificate metadata, hostname match, trust, validity and expiry.</li>
+      <li><code>rdap_domain_lookup</code> — look up public registration metadata and DNSSEC status while omitting personal registrant contacts.</li>
+      <li><code>tls_certificate_inspect</code> — inspect public TLS certificate metadata, hostname match, trust, validity and expiry.</li>
     </ul>
     <p class="callout">The MCP tools reuse DomainScope's existing server-side API handlers and their input validation and rate limits. Doma credentials remain server-side. No write, token transfer, DNS modification, or other account-changing tool is exposed. Preserve every source and retrieval timestamp returned by the tools.</p>
     <pre><code>claude mcp add --transport http domainscope https://www.domainscopelab.xyz/api/mcp</code></pre>
