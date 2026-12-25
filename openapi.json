@@ -381,7 +381,7 @@
     "/api/dns-lookup": {
       "get": {
         "summary": "Look up public DNS records for a hostname",
-        "description": "Queries Google Public DNS-over-HTTPS. Point-in-time observations do not establish ownership, registration status, or security.",
+        "description": "Queries Google Public DNS-over-HTTPS for hostnames and service-label DNS names such as _dmarc.example.com or _sip._tcp.example.com. Point-in-time observations do not establish ownership, registration status, or security.",
         "parameters": [
           {
             "name": "domain",
@@ -390,7 +390,7 @@
             "schema": {
               "type": "string",
               "maxLength": 253,
-              "pattern": "^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}$"
+              "pattern": "^(?=.{1,253}$)(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)|(?:_[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,60}[a-zA-Z0-9])?))(?:\\\\.(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)|(?:_[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,60}[a-zA-Z0-9])?)))*\\\\.[a-zA-Z]{2,63}$"
             }
           },
           {

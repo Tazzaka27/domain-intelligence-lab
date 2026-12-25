@@ -1,4 +1,5 @@
 import { enforceRateLimit } from "../lib/guard.js";
+import { isValidDnsQueryName } from "../lib/dns-name.js";
 const TYPES=new Set(["A","AAAA","CNAME","MX","TXT","NS","DS"]);
 const HOSTNAME=/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 export default async function handler(req,res){
@@ -6,7 +7,7 @@ export default async function handler(req,res){
  if(req.method!=="GET"){res.setHeader("Allow","GET");return res.status(405).json({ok:false,error:"Method not allowed"});}
  if(!enforceRateLimit(req,res,{limit:20,scope:"dns-lookup"}))return;
  const domain=typeof req.query.domain==="string"?req.query.domain.trim().toLowerCase().replace(/\.$/,""):"";
- if(!HOSTNAME.test(domain))return res.status(400).json({ok:false,error:"Enter a valid public hostname, such as example.com."});
+ if(!isValidDnsQueryName(domain))return res.status(400).json({ok:false,error:"Enter a valid public DNS name, such as example.com or _dmarc.example.com."});
  const wanted=typeof req.query.types==="string"?req.query.types.split(",").map(x=>x.trim().toUpperCase()).filter(Boolean):[...TYPES],types=[...new Set(wanted)];
  if(!types.length||types.length>TYPES.size||types.some(x=>!TYPES.has(x)))return res.status(400).json({ok:false,error:"Supported record types: A, AAAA, CNAME, MX, TXT, NS, DS."});
  const checkedAt=new Date().toISOString(),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),7000);

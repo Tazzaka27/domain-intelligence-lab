@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
+import { DNS_QUERY_NAME } from "../lib/dns-name.js";
 
 import domaStatusHandler from "./doma-schema.js";
 import domaNamesHandler from "./doma-names.js";
@@ -216,7 +217,7 @@ const handler = createMcpHandler((server) => {
     {
       description: "Look up public A, AAAA, CNAME, MX, TXT, NS, or DS records using Google Public DNS-over-HTTPS. Results are point-in-time observations, not proof of ownership or security.",
       inputSchema: z.object({
-        domain: z.string().trim().min(3).max(253).regex(HOSTNAME).describe("Public DNS hostname, such as example.com."),
+        domain: z.string().trim().min(3).max(253).regex(DNS_QUERY_NAME).describe("DNS query name, including service labels such as _dmarc.example.com or _sip._tcp.example.com."),
         types: z.array(z.enum(DNS_TYPES)).min(1).max(7).default(DNS_TYPES).describe("Record types to query. Defaults to all supported types.")
       })
     },
