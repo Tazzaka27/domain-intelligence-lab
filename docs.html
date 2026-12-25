@@ -52,6 +52,8 @@
         +--> /research.html ---- public DNS + HTTPS research
         +--> /tlds.html -------- IANA TLD registry explorer
         +--> /knowledge.html --- learning material
+        +--> /domain-report.html - evidence-backed Domain Passport
+        +--> /agent-hub.html ---- MCP and agent workflows
         +--> /docs.html -------- this technical reference
         |
         v
@@ -60,6 +62,7 @@ PUBLIC READ-ONLY API
         +--> /api/doma-* ------- Doma Subgraph (server-side key)
         +--> /api/dns-lookup --- public DNS record lookup
         +--> /api/domain-https - guarded HTTPS reachability check
+        +--> /api/domain-ecosystem - indexed Ethereum ENS + Base Basenames
         +--> /api/tld-registry - IANA TLD registry source</code></pre>
   </section>
 
@@ -75,6 +78,7 @@ PUBLIC READ-ONLY API
         <tr><td class="endpoint">GET /api/doma-schema</td><td>None</td><td>Returns selected GraphQL schema metadata used to inspect available Doma fields.</td></tr>
         <tr><td class="endpoint">GET /api/doma-wallet</td><td><code>address</code> required</td><td>Returns wallet activity counts, Doma leaderboard information, and official wallet-level data when available.</td></tr>
         <tr><td class="endpoint">GET /api/doma-wallet-activity</td><td><code>address</code> required, <code>take</code>, <code>skip</code>, <code>summary=true</code> optional</td><td>Returns indexed wallet activity. Summary mode calculates indexed swap activity volume and may take longer.</td></tr>
+        <tr><td class="endpoint">GET /api/domain-ecosystem</td><td><code>name</code> required</td><td>Searches indexed Ethereum ENS and Base Basenames records, with per-chain block metadata. Results are indexed observations, not live RPC verification.</td></tr>
         <tr><td class="endpoint">GET /api/dns-lookup</td><td><code>domain</code> required, <code>types</code> optional</td><td>Queries public A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS.</td></tr>
         <tr><td class="endpoint">GET /api/domain-https</td><td><code>domain</code> required</td><td>Checks whether an HTTPS HEAD request can reach a public hostname.</td></tr>
         <tr><td class="endpoint">GET /api/tld-registry</td><td>None</td><td>Returns a cached view of IANA's public TLD registry dataset.</td></tr>
@@ -172,6 +176,7 @@ PUBLIC READ-ONLY API
       <li><code>dns_lookup</code> — query public DNS record types.</li>
       <li><code>https_reachability_check</code> — perform a guarded public HTTPS reachability check.</li>
       <li><code>tld_registry_search</code> — search IANA TLD registry records.</li>
+      <li><code>domain_intelligence_report</code> — build an evidence-backed Domain Passport from DNS, HTTPS, Doma, IANA, Ethereum ENS and Base Basenames observations.</li>
     </ul>
     <p class="callout">The MCP tools reuse DomainScope's existing server-side API handlers and their input validation and rate limits. Doma credentials remain server-side. No write, token transfer, DNS modification, or other account-changing tool is exposed. Preserve every source and retrieval timestamp returned by the tools.</p>
     <pre><code>claude mcp add --transport http domainscope https://www.domainscopelab.xyz/api/mcp</code></pre>
@@ -179,7 +184,12 @@ PUBLIC READ-ONLY API
   </section>
 
   <section>
-    <h2>08 / Machine-readable references</h2>
+    <h2>08 / Domain Intelligence Report</h2>
+    <p>The <a href="/domain-report.html">Domain Intelligence Report</a> combines public DNS, email-authentication presence, guarded HTTPS reachability, Doma indexed records, IANA TLD context, and indexed Ethereum ENS and Base Basenames observations. It exports a machine-readable Domain Passport with provenance, timestamps, and limitations. Indexed chain data is not live RPC verification or proof of ownership.</p>
+  </section>
+
+  <section>
+    <h2>09 / Machine-readable references</h2>
     <ul>
       <li><a href="/openapi.json">OpenAPI 3.1 specification</a> — endpoint paths, parameters, and response content types.</li>
       <li><a href="/llms.txt">llms.txt</a> — compact project map and primary links.</li>
@@ -191,7 +201,7 @@ PUBLIC READ-ONLY API
   </section>
 
   <section>
-    <h2>09 / Attribution</h2>
+    <h2>10 / Attribution</h2>
     <p>DomainScope is an independent project. Doma, D3, IANA, and other third-party names and services remain the property of their respective owners. Consult upstream documentation for authoritative protocol specifications.</p>
     <ul><li><a href="https://docs.doma.xyz/" target="_blank" rel="noopener noreferrer">Doma documentation</a></li><li><a href="https://data.iana.org/TLD/" target="_blank" rel="noopener noreferrer">IANA TLD data</a></li><li><a href="/about.html">About DomainScope</a></li></ul>
   </section>
