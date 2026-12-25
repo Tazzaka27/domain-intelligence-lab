@@ -50,7 +50,7 @@ Registry publication and directory listings make the server discoverable; they d
 
 ## API and security notes
 
-- Public DNS lookups are served through `/api/dns-lookup`; supported record types include A, AAAA, CNAME, MX, TXT, NS, and DS.
+- Public DNS lookups are served through `/api/dns-lookup`; supported record types include A, AAAA, CNAME, MX, TXT, NS, and DS. DNS service-label names such as `_dmarc.example.com` and `_sip._tcp.example.com` are also supported.
 - The HTTPS reachability check rejects private/reserved IP destinations, pins the validated public IPv4 address, and does not follow redirects.
 - TLS certificate inspection uses public-IPv4-only DNS validation and a pinned destination. It reports hostname match, trust, validity dates, expiry, issuer, subject, fingerprint, and negotiated protocol/cipher; it is not a full vulnerability audit.
 - API routes use in-process per-instance guards, with an additional Vercel Firewall rate-limit rule on `/api/`. The edge rule is per region, not one globally shared cross-region quota. Respect HTTP 429 and `Retry-After` responses.
