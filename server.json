@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Tazzaka27/domainscope",
   "title": "DomainScope",
-  "description": "Read-only domain intelligence for Doma, indexed Ethereum ENS and Base Basenames, public DNS, HTTPS and TLS certificate checks, IANA RDAP, and TLD data.",
+  "description": "Read-only domain intelligence for Doma, ENS, Base, DNS, HTTPS/TLS, RDAP, and IANA TLD data.",
   "repository": {
     "url": "https://github.com/Tazzaka27/domain-intelligence-lab",
     "source": "github"
