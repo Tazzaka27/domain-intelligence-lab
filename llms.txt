@@ -83,3 +83,8 @@ Base URL: https://www.domainscopelab.xyz
 - MCP tool: `tls_certificate_inspect`
 - TLS certificate metadata is public and point-in-time. The checker reports hostname match, chain trust, validity dates, expiry, issuer, subject, fingerprint, TLS protocol and cipher.
 - Only hostnames resolving exclusively to public IPv4 addresses are contacted; the selected address is pinned. This is not a full vulnerability scan or compliance audit.
+
+
+## DNS service labels and DMARC
+- The DNS API and `dns_lookup` accept service-label query names such as `_dmarc.example.com`, `_domainkey.example.com`, and `_sip._tcp.example.com`.
+- Domain Passport includes `emailAuthentication.dmarcDnsStatus` and `dmarcAnswers`. Empty/NXDOMAIN results are reported as no record observed at check time, not as a resolver outage.

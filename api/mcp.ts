@@ -320,8 +320,15 @@ const handler = createMcpHandler((server) => {
             checkedAt: dmarc.data.checkedAt,
             mxAnswers: (dns.data.records || []).find(item => item.type === "MX")?.answers || [],
             spfAnswers: (dns.data.records || []).find(item => item.type === "TXT")?.answers?.filter(item => /^v=spf1\b/i.test(item.data || "")) || [],
-            dmarcAnswers: (dmarc.data.records || []).flatMap(item => item.answers || []),
-            note: "Presence checks only; no policy correctness, alignment, delivery, or DKIM selector validation."
+            dmarcDnsStatus: (dmarc.data.records || []).find(item => item.type === "TXT")?.status ?? null,
+            dmarcAnswers: (dmarc.data.records || []).find(item => item.type === "TXT")?.answers || [],
+            note: (() => {
+              const record = (dmarc.data.records || []).find(item => item.type === "TXT");
+              if (!record) return "DMARC TXT query result was not returned; no policy conclusion can be made.";
+              if (record.status === 3 || (record.status === 0 && !(record.answers || []).length)) return "No DMARC TXT record observed at check time. DNS status and empty answers are preserved; this is not a policy validation.";
+              if (record.status === 0 && (record.answers || []).length) return "DMARC TXT record(s) returned. Presence check only; no policy correctness, alignment, delivery, or DKIM selector validation.";
+              return "DNS resolver returned status " + record.status + "; no conclusion about DMARC record absence can be made.";
+            })()
           } : { status: "unavailable", error: dmarc.data?.error || dns.data?.error || "Source unavailable" },
           https: successful(https) ? { status: "observed", checkedAt: https.data.checkedAt, reachable: https.data.httpsReachable, httpStatus: https.data.httpStatus, note: https.data.note } : { status: "unavailable", error: https.data?.error || "Source unavailable" },
           tls: successful(tls) && tls.data?.tlsAvailable ? { status: "observed", source: "DomainScope pinned TLS certificate inspector", checkedAt: tls.data.checkedAt, address: tls.data.address, protocol: tls.data.protocol, cipher: tls.data.cipher, certificate: tls.data.certificate, note: tls.data.note } : { status: "unavailable", checkedAt: tls.data?.checkedAt || null, error: tls.data?.note || tls.data?.error || "TLS certificate unavailable" },

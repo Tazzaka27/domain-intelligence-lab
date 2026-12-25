@@ -174,7 +174,52 @@
           "type": "object"
         },
         "emailAuthentication": {
-          "type": "object"
+          "type": "object",
+          "description": "Point-in-time email-authentication DNS presence checks. Empty answers and DNS response status are preserved so absence is not confused with resolver failure.",
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "checkedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "mxAnswers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "spfAnswers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "dmarcDnsStatus": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Google Public DNS response status for the _dmarc TXT query; 0 is NOERROR and 3 is NXDOMAIN."
+            },
+            "dmarcAnswers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "note": {
+              "type": "string"
+            },
+            "error": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
         },
         "https": {
           "type": "object"

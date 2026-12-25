@@ -64,3 +64,8 @@ https://www.domainscopelab.xyz
 - /privacy.html — privacy notice covering analytics, local browser activity, API requests, and upstream services.
 - /security.html — responsible vulnerability disclosure policy. Do not perform intrusive or destructive testing.
 - /.well-known/security.txt — security contact and policy location.
+
+
+## DMARC DNS evidence
+- Use `_dmarc.example.com` with `dns_lookup` and TXT to check DMARC presence.
+- Domain Passport preserves the DNS response status in `emailAuthentication.dmarcDnsStatus` and TXT answers in `emailAuthentication.dmarcAnswers`. An empty answer/NXDOMAIN is not a policy validation and must not be described as a resolver outage.

@@ -110,7 +110,7 @@ Example generic JSON shape (adapt the outer property names to the client):
 
 - Preserve source labels and retrieval timestamps returned by tools.
 - Doma activity is indexed upstream data and may not represent complete raw-chain history.
-- DNS service-label queries such as `_dmarc` are supported for TXT presence checks. DNS, HTTPS and TLS results are point-in-time observations, not proof of domain ownership or a full security audit.
+- DNS service-label queries such as `_dmarc` are supported for TXT presence checks. Domain Passport preserves DMARC DNS response status and TXT answers so an empty/NXDOMAIN result is not confused with a resolver failure. DNS, HTTPS and TLS results are point-in-time observations, not proof of domain ownership or a full security audit.
 - TLS certificate inspection is a diagnostic only; it is not a vulnerability scan or compliance certification.
 - ENS and Base Basenames observations are indexed data; they may be incomplete or delayed and do not prove legal ownership.
 - Do not infer missing values, ranks, ownership, or financial value.
