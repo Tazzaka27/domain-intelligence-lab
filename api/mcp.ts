@@ -328,7 +328,7 @@ const handler = createMcpHandler((server) => {
         limitations: [
           "Public read-only observations only; no domain ownership verification.",
           "Doma results reflect indexed upstream records and may not represent complete raw-chain history.",
-          "Ethereum and Base are not queried by this report.",
+          "Ethereum ENS and Base Basenames are queried through an indexed-only source; results are not live RPC verification.",
           "DNS and HTTPS checks are point-in-time observations, not security certifications.",
           "Missing or unavailable evidence is not proof of absence."
         ]
