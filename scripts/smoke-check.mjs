@@ -86,6 +86,10 @@ assert.doesNotMatch(mcp, /Ethereum and Base are not queried by this report/, "Do
 assert.match(ecosystemApi, /ens-api\.goldsky\.com/, "Cross-ecosystem API must use the documented Goldsky ENS indexer");
 assert.match(ecosystemApi, /namespace.*basenames|basenames/, "Cross-ecosystem API must query Base Basenames");
 assert.match(domainReportScript, /api\/domain-ecosystem/, "Domain Passport must include indexed Ethereum and Base observations");
+assert.match(domainReportScript, /api\/tls-inspect/, "Domain Passport must include TLS certificate observations");
+assert.match(domainReportPage, /tls-value/, "Domain Report page must display TLS certificate status");
+assert.ok(passportSchema.properties.observations.properties.tls, "Domain Passport schema must support optional TLS certificate observations");
+assert.match(mcp, /tls: successful\(tls\)/, "MCP Domain Passport must include TLS certificate observations");
 assert.equal(passportSchema.properties.schemaVersion.const, "1.0.0", "Domain Passport schema version must be stable");
 assert.ok(passportSchema.properties.ecosystems.properties.ethereum, "Passport must explicitly describe Ethereum coverage");
 assert.ok(passportSchema.properties.ecosystems.properties.base, "Passport must explicitly describe Base coverage");

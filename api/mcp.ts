@@ -280,17 +280,18 @@ const handler = createMcpHandler((server) => {
   server.registerTool(
     "domain_intelligence_report",
     {
-      description: "Build an evidence-backed Domain Passport from public DNS and mail-authentication presence checks, guarded HTTPS reachability, Doma indexed-name search, and IANA TLD registry context. Ethereum ENS and Base Basenames are queried from an indexed-only third-party source with per-chain block metadata. Missing sources are reported as unavailable, never inferred.",
+      description: "Build an evidence-backed Domain Passport from public DNS and mail-authentication presence checks, guarded HTTPS reachability, pinned TLS certificate observations, Doma indexed-name search, and IANA TLD registry context. Ethereum ENS and Base Basenames are queried from an indexed-only third-party source with per-chain block metadata. Missing sources are reported as unavailable, never inferred.",
       inputSchema: z.object({
         domain: z.string().trim().min(3).max(253).regex(HOSTNAME).describe("Public hostname, such as example.com.")
       })
     },
     async ({ domain }) => {
       const normalized = domain.toLowerCase().replace(/\.$/, "");
-      const [dns, dmarc, https, doma, tld, ecosystem] = await Promise.all([
+      const [dns, dmarc, https, tls, doma, tld, ecosystem] = await Promise.all([
         invokeApi(dnsLookupHandler, { domain: normalized, types: DNS_TYPES.join(",") }),
         invokeApi(dnsLookupHandler, { domain: "_dmarc." + normalized, types: "TXT" }),
         invokeApi(domainHttpsHandler, { domain: normalized }),
+        invokeApi(domainHttpsHandler, { mode: "tls", domain: normalized }),
         invokeApi(domaNamesHandler, { name: normalized, take: "10", skip: "0" }),
         invokeApi(tldRegistryHandler),
         invokeApi(domainEcosystemHandler, { name: normalized })
@@ -322,6 +323,7 @@ const handler = createMcpHandler((server) => {
             note: "Presence checks only; no policy correctness, alignment, delivery, or DKIM selector validation."
           } : { status: "unavailable", error: dmarc.data?.error || dns.data?.error || "Source unavailable" },
           https: successful(https) ? { status: "observed", checkedAt: https.data.checkedAt, reachable: https.data.httpsReachable, httpStatus: https.data.httpStatus, note: https.data.note } : { status: "unavailable", error: https.data?.error || "Source unavailable" },
+          tls: successful(tls) && tls.data?.tlsAvailable ? { status: "observed", source: "DomainScope pinned TLS certificate inspector", checkedAt: tls.data.checkedAt, address: tls.data.address, protocol: tls.data.protocol, cipher: tls.data.cipher, certificate: tls.data.certificate, note: tls.data.note } : { status: "unavailable", checkedAt: tls.data?.checkedAt || null, error: tls.data?.note || tls.data?.error || "TLS certificate unavailable" },
           tld: successful(tld) && tldRecord ? { status: "observed", source: tld.data.sourceUrl, sourceGeneratedAt: tld.data.sourceGeneratedAt, retrievedAt: tld.data.retrievedAt, record: tldRecord } : { status: "unavailable", error: tld.data?.error || "TLD not found in IANA dataset" }
         },
         relationships: { domaNameSearch: successful(doma) ? doma.data.items || [] : [], note: "Search-result similarity does not establish common ownership or a legal relationship." },
@@ -329,6 +331,7 @@ const handler = createMcpHandler((server) => {
           { source: "Google Public DNS-over-HTTPS", status: successful(dns) ? "success" : "unavailable", checkedAt: dns.data?.checkedAt || null },
           { source: "Doma Mainnet Subgraph", status: successful(doma) ? "success" : "unavailable", checkedAt: doma.data?.checkedAt || null },
           { source: "DomainScope guarded HTTPS checker", status: successful(https) ? "success" : "unavailable", checkedAt: https.data?.checkedAt || null },
+          { source: "DomainScope pinned TLS certificate inspector", status: successful(tls) && tls.data?.tlsAvailable ? "success" : "unavailable", checkedAt: tls.data?.checkedAt || null },
           { source: "IANA Root Zone Database", status: successful(tld) ? "success" : "unavailable", checkedAt: tld.data?.retrievedAt || null },
           { source: "Goldsky ENS Indexer API", status: successful(ecosystem) ? "success" : "unavailable", checkedAt: ecosystem.data?.checkedAt || null, ethereumBlock: ecosystem.data?.ethereum?.asOf?.["1"]?.block_number || null, baseBlock: ecosystem.data?.base?.asOf?.["8453"]?.block_number || null }
         ],
@@ -337,6 +340,7 @@ const handler = createMcpHandler((server) => {
           "Doma results reflect indexed upstream records and may not represent complete raw-chain history.",
           "Ethereum ENS and Base Basenames are queried through an indexed-only source; results are not live RPC verification.",
           "DNS and HTTPS checks are point-in-time observations, not security certifications.",
+          "TLS certificate data is a point-in-time diagnostic, not a full vulnerability scan or compliance certification.",
           "Missing or unavailable evidence is not proof of absence."
         ]
       };
