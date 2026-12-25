@@ -115,7 +115,8 @@ const expectedTools = [
   "https_reachability_check",
   "tld_registry_search",
   "domain_intelligence_report",
-  "rdap_domain_lookup"
+  "rdap_domain_lookup",
+  "tls_certificate_inspect"
 ];
 for (const name of expectedTools) {
   assert.ok(tools.some(tool => tool.name === name), `MCP tool missing: ${name}`);
@@ -131,4 +132,15 @@ const payload = JSON.parse(called.result.content[0].text);
 assert.equal(payload.ok, true, "DNS tool must return a successful public DNS observation.");
 assert.equal(payload.domain, "example.com");
 assert.equal(payload.source, "Google Public DNS-over-HTTPS");
+
+const tlsCalled = await rpc("tools/call", 4, {
+  name: "tls_certificate_inspect",
+  arguments: { domain: "example.com" }
+}, sessionId);
+assert.ok(Array.isArray(tlsCalled.result?.content), "TLS MCP tool call must return content.");
+assert.equal(tlsCalled.result.isError, undefined, "TLS MCP tool call must succeed.");
+const tlsPayload = JSON.parse(tlsCalled.result.content[0].text);
+assert.equal(tlsPayload.ok, true, "TLS tool must return a successful observation.");
+assert.equal(tlsPayload.tlsAvailable, true, "TLS tool must retrieve a certificate.");
+assert.equal(tlsPayload.certificate.hostnameMatched, true, "TLS tool must verify the hostname.");
 console.log("DomainScope MCP protocol smoke test passed.");
