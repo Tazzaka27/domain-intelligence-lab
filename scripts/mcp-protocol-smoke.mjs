@@ -133,7 +133,17 @@ assert.equal(payload.ok, true, "DNS tool must return a successful public DNS obs
 assert.equal(payload.domain, "example.com");
 assert.equal(payload.source, "Google Public DNS-over-HTTPS");
 
-const tlsCalled = await rpc("tools/call", 4, {
+const dmarcCalled = await rpc("tools/call", 4, {
+  name: "dns_lookup",
+  arguments: { domain: "_dmarc.example.com", types: ["TXT"] }
+}, sessionId);
+assert.ok(Array.isArray(dmarcCalled.result?.content), "DMARC DNS tool call must return content.");
+assert.equal(dmarcCalled.result.isError, undefined, "DNS service-label tool call must succeed.");
+const dmarcPayload = JSON.parse(dmarcCalled.result.content[0].text);
+assert.equal(dmarcPayload.ok, true, "DMARC DNS query must return a successful observation.");
+assert.equal(dmarcPayload.domain, "_dmarc.example.com");
+
+const tlsCalled = await rpc("tools/call", 5, {
   name: "tls_certificate_inspect",
   arguments: { domain: "example.com" }
 }, sessionId);

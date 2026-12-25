@@ -80,7 +80,7 @@ PUBLIC READ-ONLY API
         <tr><td class="endpoint">GET /api/doma-wallet</td><td><code>address</code> required</td><td>Returns wallet activity counts, Doma leaderboard information, and official wallet-level data when available.</td></tr>
         <tr><td class="endpoint">GET /api/doma-wallet-activity</td><td><code>address</code> required, <code>take</code>, <code>skip</code>, <code>summary=true</code> optional</td><td>Returns indexed wallet activity. Summary mode calculates indexed swap activity volume and may take longer.</td></tr>
         <tr><td class="endpoint">GET /api/domain-ecosystem</td><td><code>name</code> required</td><td>Searches indexed Ethereum ENS and Base Basenames records, with per-chain block metadata. Results are indexed observations, not live RPC verification.</td></tr>
-        <tr><td class="endpoint">GET /api/dns-lookup</td><td><code>domain</code> required, <code>types</code> optional</td><td>Queries public A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS.</td></tr>
+        <tr><td class="endpoint">GET /api/dns-lookup</td><td><code>domain</code> required, <code>types</code> optional</td><td>Queries public A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS. Supports service-label names such as <code>_dmarc.example.com</code> and <code>_sip._tcp.example.com</code>.</td></tr>
         <tr><td class="endpoint">GET /api/domain-https</td><td><code>domain</code> required</td><td>Checks whether an HTTPS HEAD request can reach a public hostname.</td></tr>
         <tr><td class="endpoint">GET /api/tls-inspect</td><td><code>domain</code> required</td><td>Inspects the public TLS certificate, hostname match, trust, validity, expiry, issuer, fingerprint, and negotiated protocol/cipher.</td></tr>
         <tr><td class="endpoint">GET /api/rdap-lookup</td><td><code>domain</code> required</td><td>Uses IANA RDAP bootstrap to discover the authoritative HTTPS registration service. Returns registrar, dates, status, nameservers and DNSSEC status.</td></tr>
@@ -104,6 +104,8 @@ PUBLIC READ-ONLY API
     <pre><code>curl "https://www.domainscopelab.xyz/api/dns-lookup?domain=example.com"</code></pre>
     <h3>Check HTTPS reachability</h3>
     <pre><code>curl "https://www.domainscopelab.xyz/api/domain-https?domain=example.com"</code></pre>
+    <h3>Check DMARC DNS presence</h3>
+    <pre><code>curl "https://www.domainscopelab.xyz/api/dns-lookup?domain=_dmarc.example.com&types=TXT"</code></pre>
     <h3>Inspect a TLS certificate</h3>
     <pre><code>curl "https://www.domainscopelab.xyz/api/tls-inspect?domain=example.com"</code></pre>
     <h3>Look up registration data</h3>

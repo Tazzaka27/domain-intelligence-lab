@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [openapiText, robots, sitemap, css, app, dnsApi, httpsApi, tlsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText, privacy, rdapPage, rdapScript, vercelText] = await Promise.all([
+const [openapiText, robots, sitemap, css, app, dnsApi, dnsName, httpsApi, tlsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText, privacy, rdapPage, rdapScript, vercelText] = await Promise.all([
   read("openapi.json"), read("robots.txt"), read("sitemap.xml"), read("assets/styles.css"),
-  read("assets/app.js"), read("api/dns-lookup.js"), read("api/domain-https.js"), read("lib/tls-inspect.js"),
+  read("assets/app.js"), read("api/dns-lookup.js"), read("lib/dns-name.js"), read("api/domain-https.js"), read("lib/tls-inspect.js"),
   read("api/doma-leaderboard.js"), read("docs.html"), read("knowledge.html"), read("llms.txt"), read("agents.md"),
   read("api/mcp.ts"), read("package.json"), read("privacy.html"), read("rdap.html"), read("assets/rdap.js"), read("vercel.json")
 ]);
@@ -34,6 +34,10 @@ assert.match(app, /window\.__domainScopeMiniRadio/, "Radio player must be initia
 assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must use the same-origin API");
 assert.doesNotMatch(app, /https:\/\/dns\.google\/resolve/, "Browser must not call the DNS resolver directly");
 assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its source");
+assert.match(dnsApi, /isValidDnsQueryName/, "DNS API must validate service-label DNS query names");
+assert.ok(dnsName.includes("_[a-z0-9]"), "DNS query-name validator must support leading underscore service labels");
+assert.match(mcp, /DNS_QUERY_NAME/, "MCP DNS tool must accept service-label DNS query names");
+assert.ok(docs.includes("_dmarc.example.com"), "Human docs must show DMARC DNS service-label lookup");
 assert.match(dnsApi, /AbortController/, "DNS API must have a request timeout");
 assert.match(httpsApi, /node:dns\/promises/, "HTTPS checker must validate DNS resolution");
 assert.match(tlsApi, /isPublicIPv4/, "TLS inspection must reject non-public IPv4 addresses");

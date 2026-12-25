@@ -99,7 +99,7 @@ Example generic JSON shape (adapt the outer property names to the client):
 3. `doma_get_domain_activity` — read indexed activity history for a domain.
 4. `doma_get_wallet_profile` — read wallet level, indexed activity counts, and leaderboard information.
 5. `doma_get_wallet_activity` — read one bounded page of wallet activities.
-6. `dns_lookup` — query public DNS record types.
+6. `dns_lookup` — query public DNS record types, including service-label names such as `_dmarc.example.com` and `_sip._tcp.example.com`.
 7. `https_reachability_check` — perform a guarded public HTTPS reachability check.
 8. `tld_registry_search` — search IANA TLD registry records.
 9. `domain_intelligence_report` — combine DNS, email-authentication presence, HTTPS, Doma and IANA evidence with Ethereum ENS and Base Basenames indexed observations. Ethereum and Base data comes from Goldsky's indexed API, not live RPC verification.
@@ -110,7 +110,7 @@ Example generic JSON shape (adapt the outer property names to the client):
 
 - Preserve source labels and retrieval timestamps returned by tools.
 - Doma activity is indexed upstream data and may not represent complete raw-chain history.
-- DNS, HTTPS and TLS results are point-in-time observations, not proof of domain ownership or a full security audit.
+- DNS service-label queries such as `_dmarc` are supported for TXT presence checks. DNS, HTTPS and TLS results are point-in-time observations, not proof of domain ownership or a full security audit.
 - TLS certificate inspection is a diagnostic only; it is not a vulnerability scan or compliance certification.
 - ENS and Base Basenames observations are indexed data; they may be incomplete or delayed and do not prove legal ownership.
 - Do not infer missing values, ranks, ownership, or financial value.
