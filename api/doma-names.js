@@ -1,4 +1,5 @@
 import { enforceRateLimit } from "../lib/guard.js";
+import { fetchDomaGraphQL } from "../lib/doma-graphql.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -44,13 +45,11 @@ export default async function handler(req, res) {
   `;
 
   try {
-    const upstream = await fetch('https://api.doma.xyz/graphql', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey },
-      body: JSON.stringify({ query, variables: { name: rawName || null, take, skip } })
+    const { response: upstream, payload } = await fetchDomaGraphQL({
+      apiKey,
+      query,
+      variables: { name: rawName || null, take, skip }
     });
-
-    const payload = await upstream.json().catch(() => null);
     if (!upstream.ok || payload?.errors?.length || !payload?.data?.names) {
       return res.status(502).json({
         ok: false,
@@ -64,7 +63,12 @@ export default async function handler(req, res) {
       checkedAt: new Date().toISOString(),
       ...payload.data.names
     });
-  } catch {
-    return res.status(502).json({ ok: false, error: 'Could not reach Doma Subgraph.' });
+  } catch (error) {
+    return res.status(502).json({
+      ok: false,
+      error: error?.name === 'AbortError'
+        ? 'Doma domain search timed out. Please try again.'
+        : 'Could not reach Doma Subgraph.'
+    });
   }
 }

@@ -1,4 +1,5 @@
 import { enforceRateLimit } from "../lib/guard.js";
+import { fetchDomaGraphQL } from "../lib/doma-graphql.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -23,12 +24,7 @@ export default async function handler(req, res) {
 
   const endpoint = 'https://api.doma.xyz/graphql';
   const postGraphQL = async (query, variables = {}) => {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey },
-      body: JSON.stringify({ query, variables })
-    });
-    const payload = await response.json().catch(() => null);
+    const { response, payload } = await fetchDomaGraphQL({ apiKey, query, variables });
     if (!response.ok || payload?.errors?.length) {
       throw new Error('Doma Subgraph request failed.');
     }
@@ -134,10 +130,12 @@ export default async function handler(req, res) {
         hasNextPage: page?.hasNextPage ?? false
       }
     });
-  } catch {
+  } catch (error) {
     return res.status(502).json({
       ok: false,
-      error: 'Could not retrieve activity history from Doma Subgraph. Please try again later.'
+      error: error?.name === 'AbortError'
+        ? 'Doma activity lookup timed out. Please try again later.'
+        : 'Could not retrieve activity history from Doma Subgraph. Please try again later.'
     });
   }
 }
