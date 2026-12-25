@@ -1,4 +1,5 @@
 import { enforceRateLimit } from "../lib/guard.js";
+import { fetchDomaGraphQL } from "../lib/doma-graphql.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -26,12 +27,7 @@ export default async function handler(req, res) {
   const safeName = value => /^[A-Za-z_][A-Za-z0-9_]*$/.test(value || '');
 
   const post = async (query, variables = {}) => {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey },
-      body: JSON.stringify({ query, variables })
-    });
-    const payload = await response.json().catch(() => null);
+    const { response, payload } = await fetchDomaGraphQL({ apiKey, query, variables });
     if (!response.ok || payload?.errors?.length) {
       const message = payload?.errors?.map(error => error.message).filter(Boolean).slice(0, 2).join('; ');
       throw new Error(message || 'Doma Subgraph request failed.');
@@ -196,7 +192,9 @@ export default async function handler(req, res) {
     return res.status(502).json({
       ok: false,
       error: 'Could not retrieve detailed wallet activity from Doma Subgraph.',
-      diagnostic: String(error?.message || 'Unknown upstream error').slice(0, 240)
+      diagnostic: error?.name === 'AbortError'
+        ? 'Doma upstream request timed out after 8 seconds.'
+        : String(error?.message || 'Unknown upstream error').slice(0, 240)
     });
   }
 }

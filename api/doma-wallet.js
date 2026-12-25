@@ -1,4 +1,5 @@
 import { enforceRateLimit } from "../lib/guard.js";
+import { fetchDomaGraphQL } from "../lib/doma-graphql.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -43,12 +44,11 @@ export default async function handler(req, res) {
   `;
 
   try {
-    const response = await fetch('https://api.doma.xyz/graphql', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey },
-      body: JSON.stringify({ query, variables: { addresses: [address], walletAddress: address } })
+    const { response, payload } = await fetchDomaGraphQL({
+      apiKey,
+      query,
+      variables: { addresses: [address], walletAddress: address }
     });
-    const payload = await response.json().catch(() => null);
 
     if (!response.ok || payload?.errors?.length || !payload?.data?.all) {
       return res.status(502).json({
@@ -129,7 +129,12 @@ export default async function handler(req, res) {
         activity: 'Indexed activity counts are separate from Doma leaderboard points and are not used to infer wallet level.'
       }
     });
-  } catch {
-    return res.status(502).json({ ok: false, error: 'Doma wallet lookup is temporarily unavailable.' });
+  } catch (error) {
+    return res.status(502).json({
+      ok: false,
+      error: error?.name === 'AbortError'
+        ? 'Doma wallet lookup timed out. Please try again.'
+        : 'Doma wallet lookup is temporarily unavailable.'
+    });
   }
 }

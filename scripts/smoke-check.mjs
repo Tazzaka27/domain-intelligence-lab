@@ -69,3 +69,24 @@ assert.ok(passportSchema.properties.ecosystems.properties.ethereum, "Passport mu
 assert.ok(passportSchema.properties.ecosystems.properties.base, "Passport must explicitly describe Base coverage");
 
 console.log("DomainScope smoke checks passed.");
+
+const [domaGraphqlHelper, domaNamesApi, domaActivitiesApi, domaSchemaApi, domaWalletApi, domaWalletActivityApi] = await Promise.all([
+  read("lib/doma-graphql.js"),
+  read("api/doma-names.js"),
+  read("api/doma-activities.js"),
+  read("api/doma-schema.js"),
+  read("api/doma-wallet.js"),
+  read("api/doma-wallet-activity.js")
+]);
+assert.match(domaGraphqlHelper, /AbortController/, "Shared Doma GraphQL helper must abort timed-out requests");
+assert.match(domaGraphqlHelper, /setTimeout/, "Shared Doma GraphQL helper must enforce a timeout");
+assert.match(domaGraphqlHelper, /clearTimeout/, "Shared Doma GraphQL helper must clear its timeout");
+for (const [name, source] of [
+  ["Doma names", domaNamesApi],
+  ["Doma activities", domaActivitiesApi],
+  ["Doma schema", domaSchemaApi],
+  ["Doma wallet", domaWalletApi],
+  ["Doma wallet activity", domaWalletActivityApi]
+]) {
+  assert.match(source, /fetchDomaGraphQL/, name + " must use the shared timeout-protected GraphQL client");
+}

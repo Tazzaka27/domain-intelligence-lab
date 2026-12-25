@@ -8,10 +8,11 @@
     "zod": "^4.0.0"
   },
   "scripts": {
-    "check:syntax": "node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/domain-ecosystem.js && node --check api/doma-leaderboard.js && node --check assets/app.js",
+    "check:syntax": "node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/domain-ecosystem.js && node --check api/doma-leaderboard.js && node --check assets/app.js && node --check api/doma-names.js && node --check api/doma-activities.js && node --check api/doma-schema.js && node --check api/doma-wallet.js && node --check api/doma-wallet-activity.js && node --check lib/doma-graphql.js",
     "test:smoke": "node scripts/smoke-check.mjs",
-    "check": "npm run check:syntax && npm run test:smoke",
-    "build": "npm run check"
+    "check": "npm run check:syntax && npm run test:smoke && npm run test:doma-timeout",
+    "build": "npm run check",
+    "test:doma-timeout": "node scripts/test-doma-graphql-timeout.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.19.0"
