@@ -114,7 +114,8 @@ const expectedTools = [
   "dns_lookup",
   "https_reachability_check",
   "tld_registry_search",
-  "domain_intelligence_report"
+  "domain_intelligence_report",
+  "rdap_domain_lookup"
 ];
 for (const name of expectedTools) {
   assert.ok(tools.some(tool => tool.name === name), `MCP tool missing: ${name}`);

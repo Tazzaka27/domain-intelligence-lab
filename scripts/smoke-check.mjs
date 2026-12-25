@@ -14,6 +14,7 @@ const packageJson = JSON.parse(packageText);
 assert.equal(openapi.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
 assert.ok(openapi.paths["/api/dns-lookup"], "DNS endpoint must be documented");
 assert.ok(openapi.paths["/api/domain-https"], "HTTPS endpoint must be documented");
+assert.ok(openapi.paths["/api/rdap-lookup"], "RDAP endpoint must be documented");
 assert.equal(openapi["x-mcp-server"]?.url, "https://www.domainscopelab.xyz/api/mcp", "OpenAPI must advertise the MCP endpoint");
 assert.ok(packageJson.dependencies["mcp-handler"], "MCP handler dependency must be installed");
 assert.ok(packageJson.dependencies["@modelcontextprotocol/server"], "MCP server SDK dependency must be installed");
@@ -24,6 +25,7 @@ assert.match(robots, /Sitemap:\s*https:\/\//, "robots.txt must publish the sitem
 assert.match(sitemap, /<urlset[\s\S]*<\/urlset>/, "sitemap must have a urlset");
 assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/privacy\.html/, "sitemap must include the privacy notice");
 assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/security\.html/, "sitemap must include the security policy");
+assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/rdap\.html/, "sitemap must include RDAP page");
 assert.ok(css.trimStart().startsWith("@import"), "Google Fonts import must precede CSS rules");
 assert.match(app, /^\/\* Re-runnable page bootstrap[\s\S]*?\(\(\) => \{/, "Shared app bootstrap must be scoped so it can safely run after internal navigation");
 assert.match(app, /window\.__domainScopePersistentNavigation/, "Persistent navigation must be initialized once");
@@ -39,6 +41,8 @@ assert.match(leaderboardApi, /enforceRateLimit/, "Doma leaderboard endpoint must
 assert.match(leaderboardApi, /AbortController/, "Doma leaderboard endpoint must have an upstream timeout");
 assert.match(leaderboardApi, /eip155:/, "Doma leaderboard endpoint must validate EVM CAIP-10 addresses");
 assert.match(docs, /\/api\/dns-lookup/, "Human docs must describe DNS API");
+assert.match(docs, /\/api\/rdap-lookup/, "Human docs must describe RDAP API");
+assert.match(docs, /rdap_domain_lookup/, "Human docs must describe RDAP MCP tool");
 assert.match(docs, /\/api\/mcp/, "Human docs must describe MCP transport");
 assert.match(docs, /\/api\/domain-ecosystem/, "Human docs must describe indexed Ethereum and Base API");
 assert.match(docs, /domain_intelligence_report/, "Human docs must describe the Domain Passport MCP tool");
@@ -53,6 +57,7 @@ assert.match(knowledge, /Doma & DNS Knowledge: Tokenized Domains — DomainScope
 assert.match(mcp, /doma_search_domains/, "MCP server must expose Doma domain search");
 assert.match(mcp, /dns_lookup/, "MCP server must expose DNS lookup");
 assert.match(mcp, /tld_registry_search/, "MCP server must expose TLD search");
+assert.match(mcp, /rdap_domain_lookup/, "MCP server must expose RDAP lookup");
 assert.doesNotMatch(mcp, /process\.env/, "MCP entrypoint must not read environment secrets directly");
 
 const [domainReportPage, domainReportScript, passportSchemaText, ecosystemApi] = await Promise.all([

@@ -26,7 +26,7 @@ https://www.domainscopelab.xyz
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP.
 - Access: public read-only tools; no authentication required for public data.
-- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report.
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup.
 - The MCP server reuses existing API validation and limits. It does not expose secrets or write operations.
 
 ## API policy
@@ -48,6 +48,7 @@ https://www.domainscopelab.xyz
 - /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records.
 - /api/domain-ecosystem — indexed ENS v1/v2 and Base Basenames search/detail with per-chain block metadata.
 - /api/domain-https
+- /api/rdap-lookup — authoritative HTTPS RDAP metadata; personal registrant contacts omitted.
 - /api/tld-registry
 
 ## Interpretation rules

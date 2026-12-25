@@ -11,6 +11,7 @@ import dnsLookupHandler from "./dns-lookup.js";
 import domainHttpsHandler from "./domain-https.js";
 import tldRegistryHandler from "./tld-registry.js";
 import domainEcosystemHandler from "./domain-ecosystem.js";
+import rdapLookupHandler from "./rdap-lookup.js";
 
 export function rankTldRegistryDomains(domains, query, type, status) {
   const needle = query?.trim().toLowerCase().replace(/^\.+/, "");
@@ -270,6 +271,8 @@ const handler = createMcpHandler((server) => {
       });
     }
   );
+  server.registerTool("rdap_domain_lookup",{description:"Look up public domain registration metadata through the authoritative HTTPS RDAP service discovered from IANA bootstrap data. Returns registrar, registration events, status, nameservers and DNSSEC delegation while omitting personal registrant contacts.",inputSchema:z.object({domain:z.string().trim().min(3).max(253)})},async({domain})=>resultForMcp(await invokeApi(rdapLookupHandler,{domain})));
+
   server.registerTool(
     "domain_intelligence_report",
     {
