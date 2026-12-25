@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DomainScope privacy notice covering analytics, browser-local activity, public research requests, and third-party services.">
+  <meta name="theme-color" content="#07111b">
+  <title>Privacy Notice — DomainScope</title>
+  <link rel="canonical" href="https://www.domainscopelab.xyz/privacy.html">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
+  <style>
+    .policy-page{max-width:900px;margin:55px auto;padding:0 22px;line-height:1.8}
+    .policy-page section{background:#0d1c29;border:1px solid #203647;border-radius:14px;padding:24px;margin:20px 0}
+    .policy-page h1,.policy-page h2{color:#f1f7fb}
+    .policy-page h1{font-size:clamp(32px,6vw,46px);line-height:1.2}
+    .policy-page h2{font-size:21px}
+    .policy-page p,.policy-page li{color:#b8c8d5}
+    .policy-page a{color:#5bd6c5}
+    .policy-page .eyebrow{color:#5bd6c5;font-family:monospace;letter-spacing:2px;text-transform:uppercase}
+    .policy-page .note{border-left:3px solid #5bd6c5;padding-left:15px}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav"><a href="/doma.html">Doma Explorer</a><a href="/research.html">DNS Research</a><a href="/tlds.html">TLD Explorer</a><a href="/agent-hub.html">Agent Hub</a><a href="/docs.html">Docs</a><a href="/about.html">About</a></nav>
+  <a class="header-link" href="/security.html">Security ↗</a>
+</header>
+<main class="policy-page">
+  <p class="eyebrow">TRANSPARENCY / PRIVACY</p>
+  <h1>Privacy notice.</h1>
+  <p>Last updated: 25 December 2026</p>
+  <p>This notice explains the information that may be processed when you browse DomainScope or use its public research tools. DomainScope is an independent research project. The site does not require you to create an account to use its public pages and read-only tools.</p>
+
+  <section>
+    <h2>1. Analytics</h2>
+    <p>DomainScope uses Google Analytics 4 to understand general website usage, such as which pages are viewed and how visitors use the site. The analytics script may use cookies or similar technologies and may process browser, device, and usage information. Google processes this information under its own terms and privacy documentation.</p>
+    <p>Learn more in <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>. You can manage cookies through your browser settings and review the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics opt-out browser add-on</a>.</p>
+  </section>
+
+  <section>
+    <h2>2. Activity streak and browser storage</h2>
+    <p>The optional activity and streak feature stores check-in dates, streak counts, and a short activity log in your browser using local storage. A temporary dismissal preference may be stored in session storage. This information is kept in that browser and is not an account-based cross-device profile. Clearing browser site data may erase it.</p>
+  </section>
+
+  <section>
+    <h2>3. Public research requests</h2>
+    <p>When you use a research tool, the domain name, TLD query, or public wallet address you enter is sent to the relevant DomainScope API route. Depending on the tool, the request may be processed with public data providers such as Google Public DNS, the Doma Subgraph, Goldsky indexed data, or the IANA Root Zone Database.</p>
+    <p>These tools are intended for public research. Do not submit passwords, private keys, API keys, personal documents, or other secrets. DomainScope does not need those details to provide its documented public tools.</p>
+  </section>
+
+  <section>
+    <h2>4. Hosting and operational information</h2>
+    <p>Like most websites, the hosting and delivery infrastructure may process technical request information such as IP address, request URL, browser or user-agent details, timestamps, and security-related events to deliver, maintain, and protect the service. The infrastructure provider's own privacy terms and retention practices also apply. DomainScope does not control the provider's internal retention systems.</p>
+    <p>DomainScope is hosted on Vercel. See <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel's Privacy Policy</a>.</p>
+  </section>
+
+  <section>
+    <h2>5. Third-party services and links</h2>
+    <p>Research results may rely on third-party public services. When a request is sent to one of those services, that provider may process the request under its own terms. External links are provided for convenience; their privacy practices are not controlled by DomainScope.</p>
+  </section>
+
+  <section>
+    <h2>6. Contact and updates</h2>
+    <p>For privacy questions or corrections, contact <a href="mailto:algamerz172@gmail.com">algamerz172@gmail.com</a>. This notice may be updated when the site's features or service providers change. The date at the top identifies the latest revision.</p>
+    <p class="note">This is a plain-language project notice, not a legal opinion. It does not replace the privacy obligations or terms of the third-party providers described above.</p>
+  </section>
+</main>
+<footer class="site-footer">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <p>© <span id="year"></span> DomainScope. Independent research project.</p>
+  <a href="/docs.html">Documentation ↗</a><a href="/security.html">Security ↗</a><a href="/about.html">About ↗</a>
+</footer>
+<script>document.querySelectorAll('#year').forEach(e=>e.textContent=new Date().getFullYear());</script>
+</body>
+</html>

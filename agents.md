@@ -56,3 +56,9 @@ https://www.domainscopelab.xyz
 - DNS and HTTPS checks are observations at a particular time, not security certifications. The HTTPS checker only connects to validated public IPv4 addresses and does not follow redirects.
 - Missing values must remain unknown; do not manufacture estimates.
 - DomainScope is an independent project and is not endorsed by Doma or D3.
+
+
+## Policies and security
+- /privacy.html — privacy notice covering analytics, local browser activity, API requests, and upstream services.
+- /security.html — responsible vulnerability disclosure policy. Do not perform intrusive or destructive testing.
+- /.well-known/security.txt — security contact and policy location.

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DomainScope responsible vulnerability disclosure policy and security contact.">
+  <meta name="theme-color" content="#07111b">
+  <title>Security & Responsible Disclosure — DomainScope</title>
+  <link rel="canonical" href="https://www.domainscopelab.xyz/security.html">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
+  <style>
+    .policy-page{max-width:900px;margin:55px auto;padding:0 22px;line-height:1.8}
+    .policy-page section{background:#0d1c29;border:1px solid #203647;border-radius:14px;padding:24px;margin:20px 0}
+    .policy-page h1,.policy-page h2{color:#f1f7fb}
+    .policy-page h1{font-size:clamp(32px,6vw,46px);line-height:1.2}
+    .policy-page h2{font-size:21px}
+    .policy-page p,.policy-page li{color:#b8c8d5}
+    .policy-page a{color:#5bd6c5}
+    .policy-page .eyebrow{color:#5bd6c5;font-family:monospace;letter-spacing:2px;text-transform:uppercase}
+    .policy-page .note{border-left:3px solid #5bd6c5;padding-left:15px}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav"><a href="/doma.html">Doma Explorer</a><a href="/research.html">DNS Research</a><a href="/tlds.html">TLD Explorer</a><a href="/agent-hub.html">Agent Hub</a><a href="/docs.html">Docs</a><a href="/about.html">About</a></nav>
+  <a class="header-link" href="/privacy.html">Privacy ↗</a>
+</header>
+<main class="policy-page">
+  <p class="eyebrow">SECURITY / RESPONSIBLE DISCLOSURE</p>
+  <h1>Help us keep DomainScope safer.</h1>
+  <p>Last updated: 25 December 2026</p>
+  <p>We welcome good-faith reports of security issues affecting DomainScope systems that we operate. Please report suspected vulnerabilities privately so they can be reviewed and addressed before details are made public.</p>
+
+  <section>
+    <h2>1. Report a vulnerability</h2>
+    <p>Email <a href="mailto:algamerz172@gmail.com?subject=DomainScope%20security%20report">algamerz172@gmail.com</a> with the subject “DomainScope security report”. Include the affected URL or component, a clear description, potential impact, and concise reproduction steps. Screenshots or sanitized request/response examples can help. Never include passwords, private keys, API tokens, or other secrets.</p>
+  </section>
+
+  <section>
+    <h2>2. Safe testing boundaries</h2>
+    <ul>
+      <li>Test only DomainScope systems and features that are publicly operated by this project.</li>
+      <li>Use the minimum interaction needed to demonstrate a suspected issue.</li>
+      <li>Do not access, alter, or delete another person's data.</li>
+      <li>Do not perform denial-of-service, stress, spam, social-engineering, credential-harvesting, or destructive tests.</li>
+      <li>Do not test third-party services or infrastructure, including Doma, D3, Vercel, Google, Goldsky, or IANA. Report a suspected issue in an upstream service to that provider.</li>
+      <li>Stop testing and contact us if you encounter data that does not belong to you.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Coordination</h2>
+    <p>We will review reports in good faith and may contact you for clarification. Please allow reasonable time for investigation and remediation before public disclosure. We cannot promise a response time or a particular outcome.</p>
+    <p class="note">DomainScope does not currently operate a paid bug bounty program. This policy is not permission to test systems beyond normal public use, and it does not create a guarantee of legal safe harbor.</p>
+  </section>
+
+  <section>
+    <h2>4. Scope and contact</h2>
+    <p>This policy covers the DomainScope website and public API endpoints operated by this project at <a href="https://www.domainscopelab.xyz/">www.domainscopelab.xyz</a>. It does not cover third-party providers, their infrastructure, or unrelated domains.</p>
+    <p>Security contact: <a href="mailto:algamerz172@gmail.com">algamerz172@gmail.com</a>.</p>
+  </section>
+</main>
+<footer class="site-footer">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <p>© <span id="year"></span> DomainScope. Independent research project.</p>
+  <a href="/docs.html">Documentation ↗</a><a href="/privacy.html">Privacy ↗</a><a href="/about.html">About ↗</a>
+</footer>
+<script>document.querySelectorAll('#year').forEach(e=>e.textContent=new Date().getFullYear());</script>
+</body>
+</html>
