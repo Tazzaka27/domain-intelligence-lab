@@ -30,6 +30,9 @@ Make DomainScope feel like one coherent, calm, useful Web3 & Internet Intelligen
 ## Changes started in this branch
 
 - Added `assets/design-system.css` as an additive visual layer.
+- Reworked the homepage hero visual into an evidence-led research overview; removed the decorative glyph and misleading static LIVE label.
+- Added visible RPC source attribution to Network Pulse cards, with HTTPS and PublicNode-host validation before rendering links.
+- Added `scripts/design-refresh-check.mjs` and wired it into `npm run check` to guard page stylesheet coverage, brand tokens, mobile navigation, accessibility basics, Doma diagnostic removal and RPC source attribution.
 - Applied the design-system stylesheet link to the main site pages.
 - Removed the public Doma connection-test panel from `doma.html`; it was a developer diagnostic rather than a user-facing research feature.
 - Removed the obsolete client-side Doma connection-test handler from `assets/app.js`. The old handler called `/api/doma-status`, which is not present in the current planning branch.
@@ -56,7 +59,8 @@ Make DomainScope feel like one coherent, calm, useful Web3 & Internet Intelligen
 - [ ] Check browser console and keyboard focus behavior.
 
 ### Roadmap features
-- [ ] Finish Network Pulse source provenance display and cache-aware refresh behavior.
+- [x] Add Network Pulse source provenance display with safe PublicNode host validation.
+- [ ] Review cache-aware refresh behavior and ensure the displayed checked time is not confused with block time.
 - [ ] Only then proceed to Multi-Chain Explorer, initially Ethereum and Base; expand networks after source verification.
 - [ ] Keep Daily Intelligence research-only until official feeds and terms are verified.
 - [ ] Do not invent live data, source feeds, network health, agent traffic, or adoption metrics.
