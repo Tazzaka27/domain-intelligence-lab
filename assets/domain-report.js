@@ -189,6 +189,18 @@
     document.removeEventListener("domainscope:pagechange", cleanup);
   };
   document.addEventListener("domainscope:pagechange", cleanup);
+
+  const initialDomain = new URLSearchParams(window.location.search).get("domain");
+  if (initialDomain && hostnamePattern.test(initialDomain.trim())) {
+    $("report-domain").value = initialDomain.trim().toLowerCase();
+    generate(initialDomain.trim().toLowerCase()).catch(() => {
+      generating = false;
+      activeController = null;
+      $("report-submit").disabled = false;
+      $("report-refresh").disabled = false;
+      $("report-status").textContent = "The report could not be generated. Please retry in a moment.";
+    });
+  }
   $("passport-copy").addEventListener("click", async () => {
     if (!latestPassport) return;
     try { await navigator.clipboard.writeText(JSON.stringify(latestPassport, null, 2)); $("passport-copy").textContent = "Copied"; }
