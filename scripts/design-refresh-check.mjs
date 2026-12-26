@@ -44,7 +44,6 @@ for (const page of pages.filter(name => name !== "research.html")) {
   assert.match(await read(page), /src=["']\/assets\/site-shell\.js["']/,
     page + " must load the shared navigation shell");
 }
-assert.match(pulsePage, /What these measurements mean/, "Network Pulse must explain its metrics to visitors");
 assert.match(domainReportScript, /generating = false; activeController = null;/,
   "Domain Report must reset its busy state after navigation cancellation");
 
@@ -54,6 +53,7 @@ assert.ok(app.indexOf('dispatchEvent(new CustomEvent("domainscope:pagechange"') 
   app.indexOf('for (const oldScript of nextScripts)'),
   "Outgoing page cleanup must run before incoming page scripts initialize");
 const pulsePage = htmlPages[pages.indexOf("network-pulse.html")];
+assert.match(pulsePage, /What these measurements mean/, "Network Pulse must explain its metrics to visitors");
 assert.match(pulsePage, /src=["']\/assets\/app\.js["']/,
   "Network Pulse must load shared navigation and radio behavior");
 assert.match(pulsePage, /src=["']\/assets\/activity\.js["']/,
