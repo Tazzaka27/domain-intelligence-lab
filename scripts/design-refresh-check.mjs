@@ -9,12 +9,13 @@ const pages = [
   "streak.html", "tlds.html", "doma.html"
 ];
 
-const [htmlPages, designCss, app, pulseScript, ecosystemApi] = await Promise.all([
+const [htmlPages, designCss, app, pulseScript, ecosystemApi, domainReportScript] = await Promise.all([
   Promise.all(pages.map(read)),
   read("assets/design-system.css"),
   read("assets/app.js"),
   read("assets/network-pulse.js"),
-  read("api/domain-ecosystem.js")
+  read("api/domain-ecosystem.js"),
+  read("assets/domain-report.js")
 ]);
 
 for (let i = 0; i < pages.length; i += 1) {
@@ -45,6 +46,11 @@ assert.match(designCss, /\.site-header\.ds-mobile-nav-open \.main-nav/, "Design 
 assert.match(pulseScript, /RPC SOURCE/, "Network Pulse must display RPC source attribution");
 assert.ok(pulseScript.includes('endsWith(".publicnode.com")'), "Network Pulse must restrict source links to PublicNode hosts");
 assert.match(ecosystemApi, /source:\s*network\.rpc/, "Network Pulse API must provide its fixed RPC source");
+assert.match(domainReportScript, /if \(generating \|\| !form\.isConnected\) return;/, "Domain Report must prevent overlapping generation requests");
+assert.match(domainReportScript, /new AbortController\(\)/, "Domain Report must support cancellation of upstream requests");
+assert.match(domainReportScript, /signal: signal/, "Domain Report source requests must use the cancellation signal");
+assert.match(domainReportScript, /domainscope:pagechange/, "Domain Report must cancel requests when navigating away");
+assert.match(domainReportScript, /setTimeout\(\(\) => URL\.revokeObjectURL\(url\), 1000\)/, "Domain Passport download URL must remain available while the browser starts the download");
 assert.doesNotMatch(app, /doma-test-button|doma-connection-result/,
   "Removed Doma developer diagnostic must not retain a stale client handler");
 
