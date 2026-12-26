@@ -9,13 +9,17 @@ Agent Utility Hub: https://www.domainscopelab.xyz/agent-hub.html
 Public MCP endpoint: `https://www.domainscopelab.xyz/api/mcp`  
 Public project contact: algamerz172@gmail.com
 
+## Network Pulse
+
+The Network Pulse dashboard is available at https://www.domainscopelab.xyz/network-pulse.html. It reads Ethereum and Base latest block height, block timestamp/age, RPC-reported gas price and request latency from public JSON-RPC endpoints. The existing `/api/domain-ecosystem?mode=network-pulse` route is reused to avoid adding another Vercel Function. The MCP tool is `web3_network_pulse`. Values are point-in-time observations, not finality, fee quotes, or uptime guarantees.
+
 ## MCP server and agent discovery
 
 DomainScope is published in the official [Model Context Protocol Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Tazzaka27%2Fdomainscope) and listed on [Glama](https://glama.ai/mcp/connectors/io.github.Tazzaka27/domainscope).
 
 - **Transport:** Streamable HTTP
 - **Access:** Public read-only tools; no API key required for the documented tools
-- **Tools:** 11
+- **Tools:** 12
 - **Domain research:** Doma indexed-name and activity data, wallet profile and activity, indexed Ethereum ENS and Base Basenames
 - **Infrastructure research:** Public DNS records, guarded HTTPS reachability, IANA RDAP registration metadata, TLS certificate inspection, and IANA TLD registry search
 - **Composite report:** Domain Intelligence Report / Domain Passport combining DNS, email-authentication presence, HTTPS, TLS certificate observations, Doma, IANA, ENS and Base indexed evidence
@@ -37,6 +41,7 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 9. `domain_intelligence_report`
 10. `rdap_domain_lookup`
 11. `tls_certificate_inspect`
+12. `web3_network_pulse`
 
 ### Data coverage and limitations
 
