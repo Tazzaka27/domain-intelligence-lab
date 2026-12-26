@@ -15,6 +15,7 @@ on:
       - planning/domainscope-web3-expansion
       - design/unified-experience-refresh
       - design/wallet-first-intelligence
+      - fix/domainscope-stabilization
 
 permissions:
   contents: read
