@@ -42,7 +42,7 @@
 <main class="docs-page">
   <p class="eyebrow">TECHNICAL REFERENCE / V1</p>
   <h1>Build with DomainScope.</h1>
-  <p class="lead">A practical map of the site's public tools and data interfaces. Use the examples as a starting point, inspect the live JSON response, and always preserve the source and timestamp returned by each endpoint.</p>
+  <p class="lead">A practical guide to DomainScope's research tools and public data interfaces. Check each response's source, timestamp and limitations before drawing conclusions.</p>
 
   <section>
     <h2>01 / System map</h2>
@@ -74,7 +74,6 @@ PUBLIC READ-ONLY API
     <table>
       <thead><tr><th>Endpoint</th><th>Parameters</th><th>Purpose</th></tr></thead>
       <tbody>
-        <tr><td class="endpoint">GET /api/doma-status</td><td>None</td><td>Checks server-side authentication and basic reachability of the Doma Subgraph.</td></tr>
         <tr><td class="endpoint">GET /api/doma-names</td><td><code>name</code> optional, <code>take</code>, <code>skip</code></td><td>Searches or browses indexed tokenized domain records.</td></tr>
         <tr><td class="endpoint">GET /api/doma-activities</td><td><code>name</code> required, <code>take</code>, <code>skip</code></td><td>Returns indexed activity history for a domain.</td></tr>
         <tr><td class="endpoint">GET /api/doma-schema</td><td>None</td><td>Returns selected GraphQL schema metadata used to inspect available Doma fields.</td></tr>
