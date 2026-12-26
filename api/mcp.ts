@@ -271,6 +271,15 @@ const handler = createMcpHandler((server) => {
       });
     }
   );
+  server.registerTool(
+    "web3_network_pulse",
+    {
+      description: "Read point-in-time Ethereum and Base mainnet observations: chain ID, latest block, block age, estimated gas price, and public RPC response latency. Shared public endpoints are best-effort and are not an uptime guarantee.",
+      inputSchema: z.object({})
+    },
+    async () => resultForMcp(await invokeApi(domainEcosystemHandler, { mode: "network-pulse" }))
+  );
+
   server.registerTool("tls_certificate_inspect",{
     description:"Inspect a public TLS certificate: hostname match, chain trust, validity dates, expiry, issuer, subject, fingerprint, negotiated protocol and cipher. Only public IPv4 destinations are contacted and the selected address is pinned. Point-in-time diagnostic, not a full vulnerability audit.",
     inputSchema:z.object({domain:z.string().trim().min(3).max(253).regex(HOSTNAME).describe("Public DNS hostname, such as example.com.")})
