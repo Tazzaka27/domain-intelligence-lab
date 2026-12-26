@@ -1,12 +1,13 @@
 # DomainScope
 
-> Independent domain research workspace for public DNS, TLD registry data, Doma tokenized-domain research, and domain infrastructure.
+> Independent Web3 and internet intelligence platform for blockchain network observations, domain ecosystems, public DNS, security diagnostics, and developer tools.
 
 ## Canonical website
 - https://www.domainscopelab.xyz/
 
 ## Main pages
-- https://www.domainscopelab.xyz/doma.html — Doma tokenized-domain and wallet research
+- https://www.domainscopelab.xyz/doma.html — Doma tokenized-domain, activity, and wallet-rank research
+- https://www.domainscopelab.xyz/network-pulse.html — point-in-time Ethereum and Base network observations
 - https://www.domainscopelab.xyz/research.html — public DNS and domain checks
 - https://www.domainscopelab.xyz/tlds.html — TLD registry explorer
 - https://www.domainscopelab.xyz/knowledge.html — learning resources
@@ -40,7 +41,7 @@
 ## Model Context Protocol (MCP)
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP
-- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect, web3_network_pulse
 - Public read-only access. Doma credentials remain server-side.
 - No token transfers, DNS edits, wallet transactions, or account-changing operations are exposed.
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
@@ -54,6 +55,7 @@
 - GET /api/doma-wallet-activity
 - GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records
 - GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail.
+- GET /api/network-pulse — point-in-time Ethereum and Base latest-block, gas-estimate, and public RPC-latency observations.
 - GET /api/domain-https
 - GET /api/tls-inspect?domain=example.com — public TLS certificate metadata with hostname match, chain trust, validity and expiry; pinned public IPv4 destination
 - GET /api/rdap-lookup?domain=example.com — authoritative HTTPS RDAP registration metadata
@@ -88,3 +90,8 @@ Base URL: https://www.domainscopelab.xyz
 ## DNS service labels and DMARC
 - The DNS API and `dns_lookup` accept service-label query names such as `_dmarc.example.com`, `_domainkey.example.com`, and `_sip._tcp.example.com`.
 - Domain Passport includes `emailAuthentication.dmarcDnsStatus` and `dmarcAnswers`. Empty/NXDOMAIN results are reported as no record observed at check time, not as a resolver outage.
+
+## Web3 Network Pulse
+- Page: https://www.domainscopelab.xyz/network-pulse.html
+- MCP tool: `web3_network_pulse`.
+- Public RPC observations are shared, rate-limited, and best-effort; they are not an uptime guarantee.
