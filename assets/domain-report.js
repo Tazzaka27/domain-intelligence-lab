@@ -94,7 +94,7 @@
       getJson("/api/tld-registry", {}, signal),
       getJson("/api/domain-ecosystem", { name: domain }, signal)
     ]);
-    if (signal.aborted || !form.isConnected) return;
+    if (signal.aborted || !form.isConnected) { generating = false; activeController = null; if (form.isConnected) { $("report-submit").disabled = false; $("report-refresh").disabled = false; } return; }
     const results = { errors: {}, sources: {} };
     settled.forEach((item, index) => {
       const key = labels[index];
