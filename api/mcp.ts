@@ -143,7 +143,7 @@ const handler = createMcpHandler((server) => {
   server.registerTool(
     "domainscope_health",
     {
-      description: "Check whether DomainScope can authenticate to the Doma Mainnet Subgraph. Returns the source and check timestamp; does not reveal credentials.",
+      description: "Check whether DomainScope can authenticate to the Doma Mainnet Subgraph. This is an agent-facing health tool, not a public website connection-test panel. Returns the source and check timestamp; does not reveal credentials.",
       inputSchema: z.object({})
     },
     async () => resultForMcp(await invokeApi(domaStatusHandler, { mode: "status" }))
