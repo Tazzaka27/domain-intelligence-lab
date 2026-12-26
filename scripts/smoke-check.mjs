@@ -120,3 +120,14 @@ for (const [name, source] of [
 ]) {
   assert.match(source, /fetchDomaGraphQL/, name + " must use the shared timeout-protected GraphQL client");
 }
+
+const [networkPulsePage, networkPulseScript, networkPulseApi, networkPulseHelper] = await Promise.all([
+  read("network-pulse.html"), read("assets/network-pulse.js"), read("api/domain-ecosystem.js"), read("lib/network-pulse.js")
+]);
+assert.match(networkPulsePage, /Web3 Network Pulse/, "Network Pulse page must be present");
+assert.match(networkPulseScript, /\/api\/network-pulse/, "Network Pulse UI must call its same-origin API");
+assert.match(networkPulseApi, /mode === "network-pulse"/, "Existing ecosystem API must expose Network Pulse mode");
+assert.match(networkPulseHelper, /eth_getBlockByNumber/, "Network Pulse must retrieve the latest block");
+assert.match(mcp, /web3_network_pulse/, "MCP server must expose the Web3 Network Pulse tool");
+assert.ok(openapi.paths["/api/network-pulse"], "Network Pulse endpoint must be documented in OpenAPI");
+assert.ok(vercelConfig.rewrites.some(item => item.source === "/api/network-pulse" && item.destination === "/api/domain-ecosystem?mode=network-pulse"), "Network Pulse route must reuse an existing function");
