@@ -10,6 +10,7 @@ on:
       - main
       - feature/domainscope-mcp-server
       - feature/universal-domain-intelligence
+      - feature/web3-network-pulse-mvp
 
 permissions:
   contents: read
