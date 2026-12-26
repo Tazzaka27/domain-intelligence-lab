@@ -14,7 +14,8 @@ https://www.domainscopelab.xyz
 6. Use /sitemap.xml to discover public pages.
 
 ## Agent Utility Hub
-- https://www.domainscopelab.xyz/agent-hub.html — workflow guide for Doma, wallet, DNS/HTTPS and TLD research using MCP.
+- https://www.domainscopelab.xyz/agent-hub.html — workflow guide for domain, Doma, Web3 network, DNS/HTTPS and TLD research using MCP.
+- https://www.domainscopelab.xyz/network-pulse.html — point-in-time Ethereum and Base public RPC observations.
 
 ## Domain Intelligence Report and Domain Passport
 - Human workflow: /domain-report.html
@@ -26,7 +27,7 @@ https://www.domainscopelab.xyz
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP.
 - Access: public read-only tools; no authentication required for public data.
-- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect.
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect, web3_network_pulse.
 - The MCP server reuses existing API validation and limits. It does not expose secrets or write operations.
 
 ## API policy
@@ -47,6 +48,7 @@ https://www.domainscopelab.xyz
 - /api/doma-wallet-activity
 - /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records.
 - /api/domain-ecosystem — indexed ENS v1/v2 and Base Basenames search/detail with per-chain block metadata.
+- /api/network-pulse — point-in-time Ethereum and Base chain ID, latest block, block age, gas estimate, and public RPC latency. Shared best-effort endpoints.
 - /api/domain-https
 - /api/tls-inspect — public TLS certificate metadata, hostname match, trust, validity and expiry; pinned public IPv4 destination.
 - /api/rdap-lookup — authoritative HTTPS RDAP metadata; personal registrant contacts omitted.
@@ -69,3 +71,8 @@ https://www.domainscopelab.xyz
 ## DMARC DNS evidence
 - Use `_dmarc.example.com` with `dns_lookup` and TXT to check DMARC presence.
 - Domain Passport preserves the DNS response status in `emailAuthentication.dmarcDnsStatus` and TXT answers in `emailAuthentication.dmarcAnswers`. An empty answer/NXDOMAIN is not a policy validation and must not be described as a resolver outage.
+
+## Web3 Network Pulse
+- MCP tool: `web3_network_pulse`.
+- REST endpoint: `/api/network-pulse`.
+- Preserve endpoint source and checkedAt metadata. An available RPC response is not a guarantee of overall network health.
