@@ -235,3 +235,19 @@ main > .eyebrow { margin-top: 0; }
 @media(max-width:420px) {
   .ds-compact-modules .explore-card:not(.ds-feature-card) { grid-column:span 2; }
 }
+
+
+/* Transparent chain coverage and a compact Doma Rank destination */
+.ds-chain-coverage { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 22px; }
+.ds-chain-coverage span { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid var(--ds-line); border-radius:999px; color:var(--ds-muted); background:rgba(7,17,27,.42); font-size:11px; line-height:1.35; }
+.ds-chain-coverage .is-live { color:var(--ds-accent); border-color:rgba(91,214,197,.3); }
+.ds-chain-coverage i { width:6px; height:6px; border-radius:50%; background:var(--ds-accent); box-shadow:0 0 10px rgba(91,214,197,.6); }
+.ds-rank-footer { display:flex; align-items:center; justify-content:space-between; gap:24px; margin:32px 0 58px; padding:22px 24px; border:1px solid rgba(91,214,197,.24); border-radius:var(--ds-radius); background:linear-gradient(110deg,rgba(16,42,58,.82),rgba(13,28,41,.7)); }
+.ds-rank-footer h2 { margin:5px 0; font-size:24px; }
+.ds-rank-footer p:not(.eyebrow) { max-width:680px; margin:0; color:var(--ds-muted); font-size:13px; }
+@media(max-width:650px) {
+  .ds-rank-footer { align-items:stretch; flex-direction:column; gap:14px; padding:18px; }
+  .ds-rank-footer .button { width:100%; text-align:center; }
+  .ds-chain-coverage { gap:6px; }
+  .ds-chain-coverage span { font-size:10px; }
+}
