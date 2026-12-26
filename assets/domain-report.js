@@ -173,8 +173,15 @@
     if (!latestPassport) return;
     const blob = new Blob([JSON.stringify(latestPassport, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob); const link = document.createElement("a");
-    link.href = url; link.download = lastDomain + "-domain-passport.json"; link.click(); URL.revokeObjectURL(url);
+    link.href = url; link.download = lastDomain + "-domain-passport.json"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+  const cleanup = () => {
+    if (form.isConnected) return;
+    activeController?.abort();
+    document.removeEventListener("domainscope:pagechange", cleanup);
+  };
+  document.addEventListener("domainscope:pagechange", cleanup);
   $("passport-copy").addEventListener("click", async () => {
     if (!latestPassport) return;
     try { await navigator.clipboard.writeText(JSON.stringify(latestPassport, null, 2)); $("passport-copy").textContent = "Copied"; }
