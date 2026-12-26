@@ -90,5 +90,12 @@
   }
   refreshButton.addEventListener("click", load);
   load();
-  window.setInterval(load, 30000);
+  let refreshTimer = window.setInterval(load, 30000);
+  document.addEventListener("domainscope:pagechange", () => {
+    if (!root.isConnected && refreshTimer) {
+      window.clearInterval(refreshTimer);
+      refreshTimer = null;
+      window.__domainScopeNetworkPulse = false;
+    }
+  });
 })();
