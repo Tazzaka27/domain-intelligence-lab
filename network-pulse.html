@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Monitor point-in-time Ethereum and Base network observations with DomainScope Web3 Network Pulse.">
+<meta name="theme-color" content="#07111b"><title>Web3 Network Pulse — DomainScope</title>
+<link rel="canonical" href="https://www.domainscopelab.xyz/network-pulse.html">
+<link rel="icon" type="image/png" href="/assets/domainscope-logo.png"><link rel="stylesheet" href="/assets/styles.css">
+<script defer src="/assets/app.js"></script><script defer src="/assets/network-pulse.js"></script>
+<style>
+.pulse-page{max-width:1120px;margin:48px auto;padding:0 22px 64px}.pulse-page h1,.pulse-page h2{color:#f1f7fb}.pulse-page h1{font-size:clamp(34px,6vw,52px);line-height:1.12;margin:10px 0 18px}.pulse-page p,.pulse-page li{color:#b8c8d5;line-height:1.7}.pulse-page a{color:#5bd6c5}.pulse-kicker{color:#5bd6c5;font:12px monospace;letter-spacing:2px;text-transform:uppercase}.pulse-lead{max-width:780px;font-size:18px}.pulse-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 16px}.pulse-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}.pulse-card,.pulse-note{background:#0d1c29;border:1px solid #203647;border-radius:14px;padding:22px}.pulse-card h2{font-size:21px;margin:0 0 12px}.pulse-status{display:inline-flex;align-items:center;gap:8px;font:12px monospace;text-transform:uppercase;letter-spacing:1px}.pulse-dot{width:8px;height:8px;border-radius:50%;background:#8394a2}.pulse-status[data-status="available"] .pulse-dot{background:#5bd6c5;box-shadow:0 0 10px #5bd6c5}.pulse-status[data-status="unavailable"] .pulse-dot{background:#e18b8b}.pulse-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.pulse-metric{background:#07111b;border:1px solid #203647;border-radius:9px;padding:12px;min-width:0}.pulse-metric span{display:block;color:#8da2b2;font:11px monospace;letter-spacing:1px;text-transform:uppercase}.pulse-metric strong{display:block;color:#f1f7fb;font-size:19px;margin-top:6px;overflow-wrap:anywhere}.pulse-meta,.pulse-message{font-size:13px;color:#8da2b2;overflow-wrap:anywhere}.pulse-action{border:1px solid #5bd6c5;border-radius:8px;padding:10px 14px;background:transparent;color:#5bd6c5;font-weight:700;cursor:pointer}.pulse-action:disabled{opacity:.55;cursor:wait}.pulse-note{margin-top:22px}@media(max-width:600px){.pulse-page{margin-top:30px}.pulse-card,.pulse-note{padding:17px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
+<nav class="main-nav"><a href="/doma.html">Doma Explorer</a><a href="/network-pulse.html" aria-current="page">Network Pulse</a><a href="/research.html">DNS Research</a><a href="/tlds.html">TLD Explorer</a><a href="/agent-hub.html">Agent Hub</a><a href="/docs.html">Docs</a></nav>
+<a class="header-link" href="/doma.html#wallet-explorer">Doma Wallet Rank ↗</a>
+</header>
+<main class="pulse-page">
+<p class="pulse-kicker">WEB3 INFRASTRUCTURE / NETWORK MONITORING</p><h1>Web3 Network Pulse<span style="color:#79b8ff">.</span></h1>
+<p class="pulse-lead">A lightweight snapshot of public Ethereum and Base RPC observations. Compare latest block data, estimated gas prices, and endpoint response latency from one place.</p>
+<div class="pulse-toolbar"><div><p id="pulse-message" class="pulse-message" aria-live="polite">Loading network observations…</p><p id="pulse-updated" class="pulse-meta">Waiting for first check.</p></div><button id="pulse-refresh" class="pulse-action" type="button">Refresh observations</button></div>
+<section id="pulse-grid" class="pulse-grid" aria-live="polite"><article class="pulse-card"><p class="pulse-message">Loading Ethereum and Base observations…</p></article></section>
+<section class="pulse-note"><p class="pulse-kicker">METHODOLOGY & LIMITATIONS</p><h2>Endpoint observations, not an uptime guarantee.</h2>
+<p>“Available” means the selected public RPC endpoint returned a valid chain ID, latest block, and gas-price response at the time of checking. It does not certify the entire blockchain network or guarantee transaction inclusion.</p>
+<ul><li>Ethereum source: <a href="https://ethereum.publicnode.com/" target="_blank" rel="noopener noreferrer">PublicNode shared Ethereum RPC</a>.</li><li>Base source: <a href="https://docs.base.org/get-started/connect-to-base" target="_blank" rel="noopener noreferrer">Base Mainnet public RPC documentation</a>.</li><li>Public endpoints are shared, rate-limited, and best-effort.</li><li>Gas values are endpoint estimates in Gwei, not transaction-fee quotes.</li></ul>
+<p>For Doma-specific wallet levels and the existing rank system, visit <a href="/doma.html#wallet-explorer">Doma Wallet Rank</a>.</p></section>
+</main>
+<footer class="site-footer"><a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a><p>© <span id="year"></span> DomainScope. Independent research project.</p><a href="/docs.html">Documentation ↗</a><a href="/agent-hub.html">Agent Utility Hub ↗</a></footer>
+</body></html>
