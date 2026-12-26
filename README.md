@@ -2,7 +2,7 @@
 
 [![DomainScope MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.Tazzaka27/domainscope/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Tazzaka27/domainscope)
 
-DomainScope is an independent, read-only domain intelligence platform for Doma tokenized domains, indexed Ethereum ENS and Base Basenames, public DNS, HTTPS reachability, authoritative IANA RDAP registration data, TLS certificate inspection, and the IANA top-level-domain registry.
+DomainScope is an independent, read-only Web3 and internet intelligence platform for domain ecosystems, Doma tokenized domains, indexed Ethereum ENS and Base Basenames, public DNS, HTTPS/TLS diagnostics, authoritative RDAP data, IANA TLD records, and point-in-time blockchain network observations.
 
 Website: https://www.domainscopelab.xyz  
 Agent Utility Hub: https://www.domainscopelab.xyz/agent-hub.html  
@@ -15,9 +15,9 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 
 - **Transport:** Streamable HTTP
 - **Access:** Public read-only tools; no API key required for the documented tools
-- **Tools:** 11
+- **Tools:** 12
 - **Domain research:** Doma indexed-name and activity data, wallet profile and activity, indexed Ethereum ENS and Base Basenames
-- **Infrastructure research:** Public DNS records, guarded HTTPS reachability, IANA RDAP registration metadata, TLS certificate inspection, and IANA TLD registry search
+- **Infrastructure research:** Public DNS records, guarded HTTPS reachability, IANA RDAP registration metadata, TLS certificate inspection, IANA TLD registry search, and Ethereum/Base Network Pulse observations
 - **Composite report:** Domain Intelligence Report / Domain Passport combining DNS, email-authentication presence, HTTPS, TLS certificate observations, Doma, IANA, ENS and Base indexed evidence
 - **Endpoint:** `https://www.domainscopelab.xyz/api/mcp`
 - **Human setup guide:** [MCP.md](./MCP.md)
@@ -37,6 +37,7 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 9. `domain_intelligence_report`
 10. `rdap_domain_lookup`
 11. `tls_certificate_inspect`
+12. `web3_network_pulse`
 
 ### Data coverage and limitations
 
@@ -72,3 +73,12 @@ Start at https://ai.d3.com/docs/getting-started and use the install plan for the
 ## Project independence
 
 DomainScope is an independent research project and is not affiliated with or endorsed by Doma or D3. Third-party names and services remain the property of their respective owners.
+
+
+## Web3 Network Pulse
+
+- Page: https://www.domainscopelab.xyz/network-pulse.html
+- REST endpoint: `GET /api/network-pulse`
+- MCP tool: `web3_network_pulse`
+- Returns point-in-time Ethereum and Base chain ID, latest block, block timestamp/age, estimated gas price, and public RPC latency.
+- Uses shared public endpoints. Results are best-effort, may be rate-limited, and are not an uptime guarantee or transaction-fee quote.
