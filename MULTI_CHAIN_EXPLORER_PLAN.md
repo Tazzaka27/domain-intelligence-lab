@@ -1,0 +1,113 @@
+# DomainScope Multi-Chain Explorer — MVP Plan
+
+Status: planning only. Do not deploy or merge until Network Pulse has passed local runtime tests and the user approves implementation.
+
+## Product goal
+
+Give people and MCP-compatible AI clients one read-only place to inspect supported public blockchain networks. Every observation must identify its chain, source, retrieval time, and limitations. The explorer must never imply that a chain is healthy based on a single successful RPC call.
+
+## Relationship to Network Pulse
+
+- Network Pulse remains the first operational milestone and must be tested locally before this feature is implemented.
+- Reuse the existing `api/domain-ecosystem.js` Vercel function with a new explicit mode (proposed: `mode=multi-chain`) rather than adding a new API route/function.
+- Share a small internal RPC helper only if it reduces duplication without making the existing ENS/Basenames lookup harder to maintain.
+- Preserve existing `mode=network-pulse` and default ENS/Basenames behavior unchanged.
+- Keep separate rate-limit scopes, but remember the existing global `domain-ecosystem` limit also applies.
+
+## Proposed first supported networks
+
+| Network | Chain ID | Type | Native asset | Explorer |
+|---|---:|---|---|---|
+| Ethereum | 1 | L1 | ETH | https://etherscan.io |
+| Base | 8453 | L2 | ETH | https://basescan.org |
+| Arbitrum One | 42161 | L2 | ETH | https://arbiscan.io |
+| Optimism | 10 | L2 | ETH | https://optimistic.etherscan.io |
+| Polygon PoS | 137 | Sidechain / EVM | POL | https://polygonscan.com |
+
+These are proposed product targets, not yet verified live RPC integrations. Before implementation, verify each provider's published endpoint, acceptable usage policy, chain ID response, CORS behavior if browser access is considered, and reliability. Prefer server-side calls from the existing API. Do not commit provider secrets or depend on an API key for the free MVP.
+
+Monad is a later candidate. Add it only after its network identity, public RPC policy, and stable endpoint are independently verified.
+
+## MVP scope
+
+1. Network overview cards: network name, chain ID, network category, native asset, explorer link, and current availability.
+2. Live public-RPC observations: latest block number, block timestamp/age, request latency, and RPC-reported gas price where the network supports the same method.
+3. Per-network source URL and `checkedAt` timestamp.
+4. Explicit states: `online`, `degraded`, and `unavailable`. One network failing must not hide healthy results from other networks.
+5. Manual refresh and modest polling interval; do not poll aggressively.
+6. Accessible responsive UI matching DomainScope's existing navy/turquoise/blue identity.
+7. MCP read-only tool (proposed: `web3_multi_chain_status`) with a bounded optional network filter. The tool must return the same provenance and limitations as the HTTP API.
+
+## Explicitly out of scope for MVP
+
+- Wallet connection, transaction signing, broadcasting, or private-key handling.
+- Transaction submission or any write operation.
+- Portfolio balances, token prices, DeFi positions, bridge tracking, or arbitrary contract calls.
+- Claiming decentralization, security, uptime SLA, finality, or canonical chain health from a public RPC snapshot.
+- Adding new Vercel function routes.
+- Adding paid APIs or mandatory API keys.
+
+## Data contract (proposed)
+
+Top-level fields:
+- `ok`
+- `checkedAt` (ISO-8601 UTC)
+- `sourceType: "public-rpc"`
+- `status` (`operational | degraded | unavailable`)
+- `summary` (`networksChecked`, `networksOnline`)
+- `networks[]`
+- `methodology`
+
+Each network record:
+- `id`, `name`, `chainId`, `networkType`, `nativeAsset`
+- `status`
+- `blockNumber`, `blockTimestamp`, `blockAgeSeconds`
+- `gasPriceGwei` only when the value is valid and meaningful; otherwise null or omitted
+- `latencyMs`
+- `rpcSource`, `explorerUrl`
+- `error` as a safe generic message on failure (never expose upstream stack traces)
+
+## Reliability and security requirements
+
+- Verify `eth_chainId` for every endpoint and compare it to the configured expected chain ID.
+- Validate hexadecimal RPC results before converting them; reject unsafe block numbers, invalid timestamps, negative values, and malformed payloads.
+- Use per-network AbortController timeouts and cancel outstanding requests after a network fails.
+- Run network checks concurrently, but bound the number of configured networks.
+- Treat partial failures as degraded service, not total failure.
+- Do not trust arbitrary user-supplied RPC URLs. The first release uses a fixed server-side allowlist.
+- Do not return raw upstream errors, credentials, internal IPs, or stack traces.
+- Apply rate limits and short shared caching. Avoid a browser refresh storm.
+- Make clear that latency is measured from the API region and is not the user's latency.
+- Make clear that block age is an observation, not a finality guarantee.
+- Gas prices across L1/L2 networks are not directly comparable total transaction fees. Do not create a cross-chain “cheapest network” ranking from `eth_gasPrice` alone.
+
+## Test plan before release
+
+1. Every provider returns its expected chain ID.
+2. Healthy responses produce valid block metadata and bounded latency.
+3. Wrong chain ID marks only that network unavailable.
+4. One provider timing out or returning HTTP 5xx leaves other networks visible and sets overall status to degraded.
+5. Malformed JSON, missing result, invalid hex, unsafe block number, and invalid timestamp are rejected safely.
+6. POST is rejected; only GET is supported.
+7. Rate limits and cache headers are verified.
+8. MCP tool returns the same schema, source metadata, and partial-failure behavior as the API.
+9. Existing ENS/Basenames mode and Network Pulse tests remain green.
+10. Browser checks cover mobile layout, refresh state, accessibility, and no console errors.
+
+## Delivery sequence
+
+1. Finish Network Pulse local tests and review the actual production-safe behavior.
+2. Verify provider policies and chain IDs for the five proposed networks.
+3. Implement the API mode and mocked tests in the existing API function.
+4. Add the responsive page and safe DOM rendering.
+5. Add the MCP tool and documentation.
+6. Run the full project check suite locally.
+7. Review the diff and test evidence with the user.
+8. Only after explicit approval, prepare a production release.
+
+## Brand and operating constraints
+
+- Keep the DomainScope palette: `#07111b`, `#0d1c29`, `#5bd6c5`, `#79b8ff`; never use yellow.
+- Reuse the official DomainScope logo and existing site components.
+- Keep the feature read-only, transparent, source-backed, and free-first.
+- Do not fabricate agent visits, network statistics, or adoption metrics.
