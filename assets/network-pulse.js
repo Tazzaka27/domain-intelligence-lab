@@ -34,6 +34,25 @@
     meta.className = "pulse-meta";
     meta.textContent = "CHAIN ID " + network.chainId + " · " + (network.status === "online" ? "RPC ONLINE" : "DATA UNAVAILABLE");
     card.append(heading, meta);
+
+    // The API only returns the fixed, server-side allowlisted public RPC endpoints.
+    if (typeof network.source === "string") {
+      try {
+        const sourceUrl = new URL(network.source);
+        if (sourceUrl.protocol === "https:" && sourceUrl.hostname === "publicnode.com") {
+          const source = document.createElement("a");
+          source.className = "pulse-meta pulse-source";
+          source.href = sourceUrl.href;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "RPC SOURCE ↗ " + sourceUrl.hostname;
+          card.append(source);
+        }
+      } catch {
+        // Ignore malformed provider metadata; never render an unvalidated URL.
+      }
+    }
+
     if (network.status !== "online") {
       const message = document.createElement("p");
       message.className = "pulse-meta";
