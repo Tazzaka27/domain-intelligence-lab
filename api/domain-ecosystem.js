@@ -23,6 +23,69 @@ export default async function handler(req, res) {
   }
   if (!enforceRateLimit(req, res, { limit: 8, scope: "domain-ecosystem" })) return;
 
+  if (req.query.mode === "network-pulse") {
+    if (!enforceRateLimit(req, res, { limit: 12, scope: "network-pulse" })) return;
+    const checkedAt = new Date().toISOString();
+    const networks = [
+      { id: "ethereum", name: "Ethereum", chainId: 1, rpc: "https://ethereum-rpc.publicnode.com" },
+      { id: "base", name: "Base", chainId: 8453, rpc: "https://base-rpc.publicnode.com" }
+    ];
+    const inspect = async network => {
+      const startedAt = Date.now();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 6500);
+      let requestId = 0;
+      const rpc = async (method, params = []) => {
+        const response = await fetch(network.rpc, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: ++requestId, method, params }),
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error("RPC HTTP " + response.status);
+        const payload = await response.json();
+        if (payload.error || payload.result == null) throw new Error(payload.error?.message || "RPC returned no result");
+        return payload.result;
+      };
+      try {
+        const [heightHex, gasHex, block] = await Promise.all([
+          rpc("eth_blockNumber"),
+          rpc("eth_gasPrice"),
+          rpc("eth_getBlockByNumber", ["latest", false])
+        ]);
+        const latencyMs = Date.now() - startedAt;
+        const blockTimestamp = Number.parseInt(block.timestamp, 16);
+        const blockAgeSeconds = Math.max(0, Math.floor(Date.now() / 1000) - blockTimestamp);
+        const gasGwei = Number(BigInt(gasHex)) / 1e9;
+        return {
+          id: network.id, name: network.name, chainId: network.chainId,
+          status: "online", blockNumber: Number.parseInt(heightHex, 16),
+          blockTimestamp: new Date(blockTimestamp * 1000).toISOString(),
+          blockAgeSeconds, gasPriceGwei: Number.isFinite(gasGwei) ? gasGwei : null,
+          latencyMs, source: network.rpc
+        };
+      } catch (error) {
+        return {
+          id: network.id, name: network.name, chainId: network.chainId,
+          status: "unavailable", latencyMs: Date.now() - startedAt,
+          source: network.rpc,
+          error: error?.name === "AbortError" ? "RPC request timed out." : "Public RPC temporarily unavailable."
+        };
+      } finally {
+        clearTimeout(timeout);
+      }
+    };
+    const results = await Promise.all(networks.map(inspect));
+    const online = results.filter(item => item.status === "online").length;
+    return res.status(200).json({
+      ok: true, checkedAt, sourceType: "public-rpc",
+      status: online === results.length ? "operational" : online ? "degraded" : "unavailable",
+      summary: { networksChecked: results.length, networksOnline: online },
+      networks: results,
+      methodology: "Point-in-time observations from public JSON-RPC endpoints. Latency is measured from this API instance and can vary by region. Block age is not a finality guarantee; gas price is the RPC-reported execution gas price and may not represent total transaction fees."
+    });
+  }
+
   const name = typeof req.query.name === "string" ? req.query.name.trim().toLowerCase().replace(/\.$/, "") : "";
   if (!HOSTNAME.test(name) || name.startsWith("-") || name.includes("..")) {
     return res.status(400).json({ ok: false, error: "Enter a valid public domain or ENS/Basename name." });
