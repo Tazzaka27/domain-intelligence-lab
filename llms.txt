@@ -46,7 +46,6 @@
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
 
 ## Public read-only API
-- GET /api/doma-status
 - GET /api/doma-names
 - GET /api/doma-activities
 - GET /api/doma-schema
