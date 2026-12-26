@@ -1,6 +1,6 @@
 # Connect an AI agent to DomainScope
 
-DomainScope is a public, read-only Model Context Protocol (MCP) server for Doma domain intelligence, public DNS lookups, guarded HTTPS reachability checks, public TLS certificate inspection, authoritative RDAP registration metadata, and IANA TLD data.
+DomainScope is a public, read-only Model Context Protocol (MCP) server for Web3 and domain intelligence, including Doma wallet/domain research, Ethereum and Base network observations, public DNS, guarded HTTPS reachability, TLS certificates, authoritative RDAP metadata, and IANA TLD data.
 
 ## Server details
 
@@ -105,6 +105,7 @@ Example generic JSON shape (adapt the outer property names to the client):
 9. `domain_intelligence_report` — combine DNS, email-authentication presence, HTTPS, Doma and IANA evidence with Ethereum ENS and Base Basenames indexed observations. Ethereum and Base data comes from Goldsky's indexed API, not live RPC verification.
 10. `rdap_domain_lookup` — retrieve public registration metadata from authoritative RDAP services while omitting personal registrant contacts.
 11. `tls_certificate_inspect` — inspect public TLS certificate hostname match, chain trust, validity dates, expiry, issuer, subject, fingerprint, protocol and cipher. Only public IPv4 destinations are contacted and the selected address is pinned.
+12. `web3_network_pulse` — read point-in-time Ethereum and Base chain ID, latest block, block age, estimated gas price, and public RPC response latency. Public endpoints are shared and best-effort, not an uptime guarantee.
 
 ## Data handling
 
@@ -146,3 +147,12 @@ DomainScope is published in the [official MCP Registry](https://registry.modelco
 - Responsible disclosure: https://www.domainscopelab.xyz/security.html
 - Security contact: mailto:algamerz172@gmail.com
 - Use only public read-only tools and do not send credentials, private keys, or other secrets.
+
+
+## Web3 Network Pulse
+
+- Page: https://www.domainscopelab.xyz/network-pulse.html
+- REST endpoint: `GET /api/network-pulse`
+- MCP tool: `web3_network_pulse`
+- The endpoint reuses the existing domain ecosystem function through a Vercel rewrite; it does not add another Serverless Function.
+- Results are endpoint observations, not proof of overall network health. Respect rate limits and preserve source and checkedAt fields.
