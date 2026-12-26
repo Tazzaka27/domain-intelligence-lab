@@ -15,7 +15,22 @@
   <link rel="apple-touch-icon" href="/assets/domainscope-logo.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta property="og:image" content="https://www.domainscopelab.xyz/assets/domainscope-logo.png">
-</head>
+
+<style>
+.ds-observatory,.ds-launchpad{margin:42px 0;padding:clamp(20px,3vw,34px);border:1px solid rgba(121,184,255,.2);border-radius:20px;background:radial-gradient(ellipse at 90% 0%,rgba(91,214,197,.10),transparent 36%),linear-gradient(145deg,#102333,#091722);box-shadow:0 22px 60px rgba(0,0,0,.16)}
+.ds-observatory-head{display:flex;align-items:center;justify-content:space-between;gap:24px}.ds-observatory-head h2,.ds-launchpad h2{margin:6px 0;font-size:clamp(25px,3.5vw,38px)}.ds-observatory-head h2 span{color:var(--ds-accent)}.ds-observatory-head p:not(.eyebrow){max-width:650px;color:var(--ds-muted);font-size:14px}
+.ds-orbit{position:relative;display:grid;place-items:center;flex:0 0 138px;width:138px;height:138px;border:1px solid rgba(91,214,197,.24);border-radius:50%;color:var(--ds-accent);font:700 26px 'Space Grotesk';background:radial-gradient(circle,rgba(91,214,197,.12),transparent 68%)}
+.ds-orbit:before,.ds-orbit:after{content:"";position:absolute;inset:13px;border:1px solid rgba(121,184,255,.2);border-radius:50%;transform:rotate(45deg) scaleX(.55)}
+.ds-orbit:after{transform:rotate(-45deg) scaleX(.55)}.ds-orbit i,.ds-orbit b{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ds-accent);box-shadow:0 0 14px var(--ds-accent)}.ds-orbit i{top:13px;right:28px}.ds-orbit b{bottom:20px;left:23px;background:var(--ds-blue)}
+.ds-observatory-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 0 12px;padding:11px 14px;border:1px solid var(--ds-line);border-radius:10px;color:var(--ds-muted);font:10px 'DM Mono',monospace}
+.ds-observatory-bar>div{display:flex;align-items:center;gap:9px}.ds-live-dot{width:7px;height:7px;border-radius:50%;background:var(--ds-blue)}.ds-live-dot.online{background:var(--ds-accent);box-shadow:0 0 10px #5bd6c577}
+.ds-pulse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ds-pulse-card{padding:18px;border:1px solid var(--ds-line);border-radius:13px;background:rgba(7,17,27,.55);min-width:0}.ds-pulse-card>span{color:var(--ds-blue);font:10px 'DM Mono',monospace;letter-spacing:1.2px}.ds-pulse-card strong{display:block;margin:7px 0 3px;font:600 clamp(23px,3vw,32px) 'Space Grotesk';overflow-wrap:anywhere}.ds-pulse-card small{color:var(--ds-muted);font:10px 'DM Mono',monospace;letter-spacing:0}
+.ds-observatory-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px}.ds-observatory-actions a{font-size:12px;font-weight:700;text-decoration:none}.ds-observatory-actions button{padding:9px 12px;border:1px solid var(--ds-line);border-radius:8px;background:transparent;color:var(--ds-text);font-size:11px;cursor:pointer}
+.ds-launchpad-title{margin-bottom:18px}.ds-quick-search{max-width:none;margin:0;padding:18px;border:1px solid var(--ds-line);border-radius:13px;background:rgba(7,17,27,.45)}.ds-quick-search label{font:10px 'DM Mono',monospace;letter-spacing:1.2px}.ds-quick-search>div{display:flex;gap:10px}.ds-quick-search input{flex:1;min-width:0}.ds-quick-search small{display:block;margin-top:8px;color:var(--ds-muted);font-size:10px;letter-spacing:0}
+.ds-quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}.ds-quick-links a{display:grid;gap:4px;padding:16px;border:1px solid var(--ds-line);border-radius:12px;text-decoration:none;background:rgba(16,35,51,.55)}.ds-quick-links a>span{color:var(--ds-accent);font-size:19px}.ds-quick-links b{color:var(--ds-text);font-size:13px}.ds-quick-links small{color:var(--ds-muted);font-size:10px;letter-spacing:0}.ds-quick-links a:hover,.ds-observatory-actions button:hover{border-color:rgba(91,214,197,.5)}
+@media(max-width:650px){.ds-observatory-head{align-items:flex-start}.ds-orbit{flex-basis:88px;width:88px;height:88px;font-size:19px}.ds-observatory-bar{align-items:flex-start;flex-direction:column}.ds-pulse-grid,.ds-quick-links{grid-template-columns:1fr}.ds-observatory-actions{align-items:stretch;flex-direction:column}.ds-observatory-actions button{width:100%}.ds-quick-search>div{flex-direction:column}.ds-quick-search .button{width:100%;text-align:center}}
+</style>
+\n</head>
 <body>
 <header class="site-header">
   <a class="brand" href="/">
@@ -64,7 +79,37 @@
     <div><span class="section-number">01 / START HERE</span><h2>What are you looking for?</h2><p>Explore public domain records, on-chain context, and technical signals across the internet ecosystem.</p></div>
     <a class="button" href="/domain-report.html">Open Domain Intelligence →</a>
   </section>
-  <section class="explore-section">
+
+  <section class="ds-observatory" aria-labelledby="ds-observatory-title">
+    <div class="ds-observatory-head">
+      <div><p class="eyebrow">DOMAIN SCOPE / OBSERVATORY</p><h2 id="ds-observatory-title">The internet is always moving<span>.</span></h2>
+      <p>One place to explore domain infrastructure, on-chain signals and agent tools. Start with a live public-network snapshot.</p></div>
+      <div class="ds-orbit" aria-hidden="true"><i></i><b></b><span>DS</span></div>
+    </div>
+    <div class="ds-observatory-bar"><div><span class="ds-live-dot"></span><strong id="ds-pulse-status">Connecting to public networks…</strong></div><span id="ds-pulse-time">Waiting for first observation</span></div>
+    <div class="ds-pulse-grid" id="ds-pulse-grid">
+      <article class="ds-pulse-card"><span>ETHEREUM</span><strong>—</strong><small>Fetching public RPC observation</small></article>
+      <article class="ds-pulse-card"><span>BASE</span><strong>—</strong><small>Fetching public RPC observation</small></article>
+    </div>
+    <div class="ds-observatory-actions">
+      <a href="/network-pulse.html">Open Network Observatory <span>↗</span></a>
+      <button id="ds-pulse-refresh" type="button">Refresh snapshot ↻</button>
+    </div>
+  </section>
+  <section class="ds-launchpad" aria-label="Quick intelligence tools">
+    <div class="ds-launchpad-title"><p class="eyebrow">YOUR NEXT DISCOVERY</p><h2>What do you want to investigate?</h2></div>
+    <form id="ds-quick-domain" class="ds-quick-search">
+      <label for="ds-domain-input">DOMAIN INTELLIGENCE</label>
+      <div><input id="ds-domain-input" name="domain" type="text" placeholder="example.com" autocomplete="url" spellcheck="false" required><button class="button" type="submit">Analyze domain ↗</button></div>
+      <small>Public DNS, registration, HTTPS, TLS and indexed name observations.</small>
+    </form>
+    <div class="ds-quick-links">
+      <a href="/doma.html"><span>◉</span><b>Wallet Explorer</b><small>Trace supported wallet activity</small></a>
+      <a href="/tlds.html"><span>⌁</span><b>TLD Explorer</b><small>Explore the domain namespace</small></a>
+      <a href="/agent-hub.html"><span>⌘</span><b>Agent Utility Hub</b><small>Connect tools to AI agents</small></a>
+    </div>
+  </section>
+\n  <section class="explore-section">
     <div class="section-heading"><div><p class="eyebrow">EXPLORE THE PLATFORM</p><h2>Start with the evidence you need.</h2></div><span class="section-note">RESEARCH MODULES</span></div>
     <div class="explore-grid ds-compact-modules">
       <a class="explore-card ds-feature-card" href="/doma.html"><span class="card-index">01 / PRIMARY</span><span class="card-icon">◉</span><h3>Wallet Explorer</h3><p>Explore wallet intelligence, indexed activity and supported chain data. Doma wallet insights are available now, with broader chain coverage clearly identified as it arrives.</p><span class="card-link">Explore wallets →</span></a>
@@ -90,5 +135,18 @@
   <a href="/privacy.html">Privacy ↗</a>
   <a href="/security.html">Security ↗</a>
 </footer>
-</body>
+
+<script>
+(() => {
+ const grid=document.getElementById("ds-pulse-grid"),status=document.getElementById("ds-pulse-status"),time=document.getElementById("ds-pulse-time"),refresh=document.getElementById("ds-pulse-refresh");
+ if(!grid||!refresh||window.__dsHomePulse)return;window.__dsHomePulse=true;
+ const fmt=n=>Number(n).toLocaleString("en-US");
+ function card(n){const el=document.createElement("article");el.className="ds-pulse-card";const name=document.createElement("span");name.textContent=n.name.toUpperCase();const value=document.createElement("strong");value.textContent=n.status==="online"?"#"+fmt(n.blockNumber):"Data unavailable";const note=document.createElement("small");note.textContent=n.status==="online"?"Block age "+Math.max(0,Math.round(n.blockAgeSeconds))+"s · RPC "+n.latencyMs+"ms":(n.error||"Public RPC did not respond");el.append(name,value,note);return el}
+ let busy=false;
+ async function load(){if(busy)return;busy=true;refresh.disabled=true;refresh.textContent="Checking…";try{const r=await fetch("/api/domain-ecosystem?mode=network-pulse",{cache:"no-store",headers:{Accept:"application/json"}});const d=await r.json();if(!r.ok||!d.ok||!Array.isArray(d.networks))throw new Error("Public network snapshot is temporarily unavailable");grid.replaceChildren(...d.networks.map(card));const ok=d.networks.filter(n=>n.status==="online").length;status.textContent=ok===d.networks.length?"Public networks responding":ok?"Partial network response":"Network data unavailable";document.querySelector(".ds-live-dot")?.classList.toggle("online",ok>0);time.textContent="Observed "+new Date(d.checkedAt).toLocaleTimeString();}catch(e){status.textContent="Snapshot unavailable";time.textContent=e.message;grid.replaceChildren();}finally{busy=false;refresh.disabled=false;refresh.textContent="Refresh snapshot ↻";}}
+ refresh.addEventListener("click",load);load();const timer=setInterval(load,60000);document.addEventListener("domainscope:pagechange",()=>clearInterval(timer),{once:true});
+ const form=document.getElementById("ds-quick-domain");form?.addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("ds-domain-input");const value=input.value.trim().toLowerCase();if(value)location.href="/domain-report.html?domain="+encodeURIComponent(value);});
+})();
+</script>
+\n</body>
 </html>
