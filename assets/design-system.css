@@ -291,3 +291,8 @@ main > .eyebrow { margin-top: 0; }
 .pulse-note{line-height:1.7;border-radius:0 10px 10px 0}
 @media(max-width:700px){.pulse-top{align-items:flex-start}.pulse-actions{width:100%;justify-content:space-between}.pulse-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.pulse-metrics{grid-template-columns:1fr}.pulse-metric{min-height:0}}
+
+@media(max-width:760px){
+ .site-header .main-nav{display:none}
+ .site-header.ds-mobile-nav-open .main-nav{display:flex}
+}
