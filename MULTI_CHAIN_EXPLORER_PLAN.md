@@ -145,3 +145,16 @@ Verified against the implementation on the planning branch:
 - A successful point-in-time probe does not establish uptime, reliability, or an SLA.
 
 Decision gate: choose a single documented Base endpoint for the first Multi-Chain Explorer release only after the controlled comparison. Do not silently rotate providers or combine their latency measurements.
+
+
+## Pre-implementation review findings (2026-12-26)
+
+Reviewed the current Network Pulse API, page, client script, smoke checks, and expansion roadmap. These are review notes only; no Network Pulse runtime code was changed.
+
+1. **Provider provenance is returned by the API but not yet shown on each UI card.** The API includes a per-network `source` URL, while `assets/network-pulse.js` currently renders chain ID, status, block metrics, and block timestamp without rendering that source URL. Before calling the dashboard release-ready, display a safe, human-readable provider/source link for each network (and a clear unavailable state when the source did not return usable data).
+2. **The API-level timestamp and per-network latency should remain distinct.** Keep the top-level `checkedAt` visible as the retrieval time and the per-network latency as a measurement from the API runtime, not the visitor's device.
+3. **Rate limiting is layered.** The existing `domain-ecosystem` handler applies a shared 8-request/minute limit before the Network Pulse-specific 12-request/minute limit. Effective requests are therefore also constrained by the shared 8/minute bucket. Any future polling or refresh guidance must respect the tighter shared limit and avoid multiple overlapping requests.
+4. **The page currently polls every 30 seconds.** Keep this only if the local runtime test confirms the shared limit behavior is acceptable; consider a longer interval or server-side cache-aware refresh if real users would otherwise share the same rate-limit bucket.
+5. **The page's status text should not overstate network health.** “All networks responding” means the configured public RPC calls returned valid observations at check time; it is not a chain-health, finality, or uptime guarantee.
+
+Release gate: after local testing, decide whether to expose source links and adjust refresh behavior before treating Network Pulse as complete. Preserve the existing API response shape unless a separately tested compatibility change is justified.
