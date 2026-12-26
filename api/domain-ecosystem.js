@@ -49,23 +49,32 @@ export default async function handler(req, res) {
         return payload.result;
       };
       try {
-        const [heightHex, gasHex, block] = await Promise.all([
+        const [chainIdHex, heightHex, gasHex, block] = await Promise.all([
+          rpc("eth_chainId"),
           rpc("eth_blockNumber"),
           rpc("eth_gasPrice"),
           rpc("eth_getBlockByNumber", ["latest", false])
         ]);
+        if (BigInt(chainIdHex) !== BigInt(network.chainId)) {
+          throw new Error("RPC chain ID mismatch");
+        }
         const latencyMs = Date.now() - startedAt;
-        const blockTimestamp = Number.parseInt(block.timestamp, 16);
+        const blockTimestamp = Number.parseInt(block?.timestamp, 16);
+        const blockNumber = Number.parseInt(heightHex, 16);
+        if (!Number.isSafeInteger(blockNumber) || !Number.isFinite(blockTimestamp) || blockTimestamp <= 0) {
+          throw new Error("RPC returned invalid block metadata");
+        }
         const blockAgeSeconds = Math.max(0, Math.floor(Date.now() / 1000) - blockTimestamp);
         const gasGwei = Number(BigInt(gasHex)) / 1e9;
         return {
           id: network.id, name: network.name, chainId: network.chainId,
-          status: "online", blockNumber: Number.parseInt(heightHex, 16),
+          status: "online", blockNumber,
           blockTimestamp: new Date(blockTimestamp * 1000).toISOString(),
           blockAgeSeconds, gasPriceGwei: Number.isFinite(gasGwei) ? gasGwei : null,
           latencyMs, source: network.rpc
         };
       } catch (error) {
+        controller.abort();
         return {
           id: network.id, name: network.name, chainId: network.chainId,
           status: "unavailable", latencyMs: Date.now() - startedAt,
