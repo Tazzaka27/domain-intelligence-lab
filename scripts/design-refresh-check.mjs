@@ -33,7 +33,7 @@ assert.match(designCss, /:focus-visible/, "Design layer must provide visible key
 assert.match(designCss, /prefers-reduced-motion/, "Design layer must respect reduced motion preferences");
 assert.match(designCss, /\.site-header\.ds-mobile-nav-open \.main-nav/, "Design layer must expose the expanded mobile navigation");
 assert.match(pulseScript, /RPC SOURCE/, "Network Pulse must display RPC source attribution");
-assert.match(pulseScript, /endsWith\("\\.publicnode\\.com"\)/, "Network Pulse must restrict source links to PublicNode hosts");
+assert.ok(pulseScript.includes('endsWith(".publicnode.com")'), "Network Pulse must restrict source links to PublicNode hosts");
 assert.match(ecosystemApi, /source:\s*network\.rpc/, "Network Pulse API must provide its fixed RPC source");
 assert.doesNotMatch(app, /doma-test-button|doma-connection-result/,
   "Removed Doma developer diagnostic must not retain a stale client handler");
