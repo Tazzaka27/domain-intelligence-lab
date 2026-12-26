@@ -1073,6 +1073,9 @@ if (!window.__domainScopeLogoMotionBound) {
     if (pushState) history.pushState({ domainscope: true }, "", url.href);
     window.scrollTo(0, 0);
 
+    // Let the outgoing page release timers and listeners before incoming scripts initialize.
+    document.dispatchEvent(new CustomEvent("domainscope:pagechange", { detail: { url: url.href } }));
+
     // Re-run page scripts in their authored order so page-specific tools initialize.
     for (const oldScript of nextScripts) {
       const script = document.createElement("script");
@@ -1090,7 +1093,7 @@ if (!window.__domainScopeLogoMotionBound) {
       }
     }
 
-    document.dispatchEvent(new CustomEvent("domainscope:pagechange", { detail: { url: url.href } }));
+
   }
 
   document.addEventListener("click", event => {
