@@ -52,4 +52,21 @@ const doma = htmlPages[pages.indexOf("doma.html")];
 assert.doesNotMatch(doma, /id=["']doma-test-button["']|id=["']doma-connection-result["']/,
   "Public Doma Explorer must not show the removed connection diagnostic");
 
+assert.doesNotMatch(app, /doma-test-button|doma-connection-result|doma-schema-button|doma-schema-result/,
+  "Removed Doma connection and unused schema-test UI must not retain stale client handlers");
+const domaApi = await read("api/doma-schema.js");
+assert.doesNotMatch(domaApi, /DomainScopeConnectionTest|mode === ["']status["']|connection test/,
+  "Doma schema API must not expose the removed connection-test mode");
+const routing = await read("vercel.json");
+assert.doesNotMatch(routing, /doma-status/,
+  "Legacy Doma connection-test route must be removed");
+const docs = await read("docs.html");
+const agents = await read("agents.md");
+const llms = await read("llms.txt");
+const openapi = await read("openapi.json");
+for (const [name, content] of [["docs", docs], ["agents", agents], ["llms", llms], ["OpenAPI", openapi]]) {
+  assert.doesNotMatch(content, /doma-status|Check Doma Subgraph connection|connection test/i,
+    name + " must not advertise the removed Doma connection test");
+}
+
 console.log("DomainScope design refresh checks passed.");
