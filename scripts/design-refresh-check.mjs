@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+const pages = [
+  "index.html", "about.html", "agent-hub.html", "docs.html",
+  "domain-report.html", "knowledge.html", "network-pulse.html",
+  "privacy.html", "rdap.html", "research.html", "security.html",
+  "streak.html", "tlds.html", "doma.html"
+];
+
+const [htmlPages, designCss, app] = await Promise.all([
+  Promise.all(pages.map(read)),
+  read("assets/design-system.css"),
+  read("assets/app.js")
+]);
+
+for (let i = 0; i < pages.length; i += 1) {
+  assert.match(htmlPages[i], /href=["']\/assets\/design-system\.css["']/,
+    pages[i] + " must load the shared design system");
+  assert.match(htmlPages[i], /href=["']\/assets\/styles\.css["']/,
+    pages[i] + " must retain the original site stylesheet");
+}
+
+assert.match(designCss, /--ds-bg:\s*#07111b/i, "Design layer must preserve DomainScope navy");
+assert.match(designCss, /--ds-panel:\s*#0d1c29/i, "Design layer must preserve DomainScope panel");
+assert.match(designCss, /--ds-accent:\s*#5bd6c5/i, "Design layer must preserve turquoise accent");
+assert.match(designCss, /--ds-blue:\s*#79b8ff/i, "Design layer must preserve blue accent");
+assert.match(designCss, /@media\s*\(max-width:\s*760px\)/, "Design layer must include mobile navigation rules");
+assert.match(designCss, /:focus-visible/, "Design layer must provide visible keyboard focus");
+assert.match(designCss, /prefers-reduced-motion/, "Design layer must respect reduced motion preferences");
+assert.match(designCss, /\.site-header\.ds-mobile-nav-open \.main-nav/, "Design layer must expose the expanded mobile navigation");
+assert.doesNotMatch(app, /doma-test-button|doma-connection-result/,
+  "Removed Doma developer diagnostic must not retain a stale client handler");
+
+const doma = htmlPages[pages.indexOf("doma.html")];
+assert.doesNotMatch(doma, /id=["']doma-test-button["']|id=["']doma-connection-result["']/,
+  "Public Doma Explorer must not show the removed connection diagnostic");
+
+console.log("DomainScope design refresh checks passed.");
