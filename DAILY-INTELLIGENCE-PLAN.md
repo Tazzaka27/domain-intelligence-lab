@@ -24,6 +24,8 @@ Start with a small, high-confidence source set. Prefer official RSS/Atom feeds w
 
 Secondary security sources can be considered after the Web3 source pipeline is stable. CISA advisories are authoritative for broad cybersecurity alerts but are not chain-specific; label them separately and only include alerts with a clear relevance to Web3 infrastructure. Do not imply that a general advisory is a vulnerability in a listed chain.
 
+| Doma Foundation | https://blog.doma.xyz/ | Official Ghost-powered blog confirmed; feed URL not verified | Doma protocol / product / ecosystem | Add as official editorial source; do not assume a Ghost RSS path until the publisher's feed link or endpoint is verified |
+
 ### Source admission checklist
 
 A source may be enabled only after:
