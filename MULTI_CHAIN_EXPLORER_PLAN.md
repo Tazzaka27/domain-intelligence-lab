@@ -14,15 +14,19 @@ Give people and MCP-compatible AI clients one read-only place to inspect support
 - Preserve existing `mode=network-pulse` and default ENS/Basenames behavior unchanged.
 - Keep separate rate-limit scopes, but remember the existing global `domain-ecosystem` limit also applies.
 
-## Proposed first supported networks
+## Proposed network rollout
 
-| Network | Chain ID | Type | Native asset | Recommended RPC candidate | Explorer |
-|---|---:|---|---|---|---|
-| Ethereum | 1 | L1 | ETH | https://ethereum-rpc.publicnode.com | https://etherscan.io |
-| Base | 8453 | L2 | ETH | https://mainnet.base.org | https://basescan.org |
-| Arbitrum One | 42161 | L2 rollup | ETH | https://arb1.arbitrum.io/rpc | https://arbiscan.io |
-| OP Mainnet | 10 | L2 rollup | ETH | https://mainnet.optimism.io | https://explorer.optimism.io |
-| Polygon PoS | 137 | EVM-compatible PoS chain | POL | https://polygon.drpc.org | https://polygonscan.com |
+Do not launch all five networks at once. Start with the two networks already used by Network Pulse, then expand only after their data contract and operational behavior are stable.
+
+| Rollout | Network | Chain ID | Type | Native asset | Recommended RPC candidate | Explorer |
+|---|---|---:|---|---|---|---|
+| MVP | Ethereum | 1 | L1 | ETH | https://ethereum-rpc.publicnode.com | https://etherscan.io |
+| MVP | Base | 8453 | L2 rollup | ETH | https://mainnet.base.org | https://basescan.org |
+| Expansion 1 | Arbitrum One | 42161 | L2 rollup | ETH | https://arb1.arbitrum.io/rpc | https://arbiscan.io |
+| Expansion 1 | OP Mainnet | 10 | L2 rollup | ETH | https://mainnet.optimism.io | https://explorer.optimism.io |
+| Expansion 2 | Polygon PoS | 137 | EVM-compatible PoS chain | POL | https://polygon.drpc.org | https://polygonscan.com |
+
+Each expansion is separately gated by endpoint policy review, same-region live probes, chain-ID verification, rate-limit behavior, and a successful mocked test suite. A network may be listed as planned without being enabled in the live product.
 
 ### RPC source notes
 
@@ -44,13 +48,14 @@ Monad is a later candidate. Add it only after its network identity, public RPC p
 
 ## MVP scope
 
-1. Network overview cards: network name, chain ID, network category, native asset, explorer link, and current availability.
-2. Live public-RPC observations: latest block number, block timestamp/age, request latency, and RPC-reported gas price where the network supports the same method.
-3. Per-network source URL and `checkedAt` timestamp.
-4. Explicit states: `online`, `degraded`, and `unavailable`. One network failing must not hide healthy results from other networks.
-5. Manual refresh and modest polling interval; do not poll aggressively.
-6. Accessible responsive UI matching DomainScope's existing navy/turquoise/blue identity.
-7. MCP read-only tool (proposed: `web3_multi_chain_status`) with a bounded optional network filter. The tool must return the same provenance and limitations as the HTTP API.
+1. Enable only Ethereum and Base initially; keep later networks disabled until their expansion gates pass.
+2. Network overview cards: network name, chain ID, network category, native asset, explorer link, and current availability.
+3. Live public-RPC observations: latest block number, block timestamp/age, request latency, and RPC-reported gas price where the network supports the same method.
+4. Per-network source URL and `checkedAt` timestamp.
+5. Explicit states: `online`, `degraded`, and `unavailable`. One network failing must not hide healthy results from other networks.
+6. Manual refresh and modest polling interval; do not poll aggressively.
+7. Accessible responsive UI matching DomainScope's existing navy/turquoise/blue identity.
+8. MCP read-only tool (proposed: `web3_multi_chain_status`) with a bounded optional network filter. The tool must return the same provenance and limitations as the HTTP API.
 
 ## Explicitly out of scope for MVP
 
