@@ -103,6 +103,9 @@ assert.match(networkPulsePage, /assets\/network-pulse\.js/, "Network Pulse dashb
 assert.match(networkPulseScript, /api\/domain-ecosystem\?mode=network-pulse/, "Network Pulse dashboard must use the existing same-origin API route");
 assert.match(ecosystemApi, /eth_chainId/, "Network Pulse must verify the identity of each RPC network");
 assert.match(ecosystemApi, /controller\.abort\(\)/, "Network Pulse must abort outstanding RPC requests after a failed check");
+assert.match(ecosystemApi, /payload\.jsonrpc !== "2\.0"/, "Network Pulse must validate JSON-RPC response envelopes");
+assert.match(ecosystemApi, /isHexQuantity/, "Network Pulse must validate hexadecimal RPC quantities");
+assert.match(ecosystemApi, /future block timestamp/, "Network Pulse must reject future-dated block metadata");
 assert.match(mcp, /web3_network_pulse/, "MCP server must expose the read-only Network Pulse tool");
 
 
