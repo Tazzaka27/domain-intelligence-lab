@@ -3,7 +3,7 @@
   "info": {
     "title": "DomainScope Public Research API",
     "version": "1.2.0",
-    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route."
+    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route. A Web3 Network Pulse endpoint provides point-in-time Ethereum and Base public RPC observations; endpoints are shared, rate-limited, and best-effort."
   },
   "servers": [
     {
@@ -604,6 +604,66 @@
           },
           "429": {
             "description": "Best-effort per-instance rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/network-pulse": {
+      "get": {
+        "summary": "Read point-in-time Ethereum and Base network observations",
+        "description": "Uses shared public JSON-RPC endpoints to retrieve chain ID, latest block, block timestamp, gas-price estimate, and request latency. This is not an uptime guarantee or a transaction-fee quote.",
+        "responses": {
+          "200": {
+            "description": "Both or at least one public RPC endpoint returned valid observations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "partial",
+                        "unavailable"
+                      ]
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "networks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "methodology": {
+                      "type": "string"
+                    },
+                    "limitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Best-effort per-instance rate limit exceeded."
+          },
+          "502": {
+            "description": "No valid observations were returned by the selected public RPC endpoints."
           }
         }
       }
