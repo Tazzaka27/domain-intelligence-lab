@@ -37,15 +37,16 @@ export default async function handler(req, res) {
       const timeout = setTimeout(() => controller.abort(), 6500);
       let requestId = 0;
       const rpc = async (method, params = []) => {
+        const id = ++requestId;
         const response = await fetch(network.rpc, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ jsonrpc: "2.0", id: ++requestId, method, params }),
+          body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
           signal: controller.signal
         });
         if (!response.ok) throw new Error("RPC HTTP " + response.status);
         const payload = await response.json();
-        if (!payload || typeof payload !== "object" || payload.jsonrpc !== "2.0" || payload.id !== requestId) {
+        if (!payload || typeof payload !== "object" || payload.jsonrpc !== "2.0" || payload.id !== id) {
           throw new Error("RPC returned an invalid response envelope");
         }
         if (payload.error || !Object.prototype.hasOwnProperty.call(payload, "result") || payload.result == null) {
