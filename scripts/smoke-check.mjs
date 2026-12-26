@@ -77,8 +77,9 @@ assert.match(mcp, /rdap_domain_lookup/, "MCP server must expose RDAP lookup");
 assert.match(mcp, /tls_certificate_inspect/, "MCP server must expose TLS certificate inspection");
 assert.doesNotMatch(mcp, /process\.env/, "MCP entrypoint must not read environment secrets directly");
 
-const [domainReportPage, domainReportScript, passportSchemaText, ecosystemApi] = await Promise.all([
-  read("domain-report.html"), read("assets/domain-report.js"), read("schemas/domain-passport-v1.schema.json"), read("api/domain-ecosystem.js")
+const [domainReportPage, domainReportScript, passportSchemaText, ecosystemApi, networkPulsePage, networkPulseScript] = await Promise.all([
+  read("domain-report.html"), read("assets/domain-report.js"), read("schemas/domain-passport-v1.schema.json"), read("api/domain-ecosystem.js"),
+  read("network-pulse.html"), read("assets/network-pulse.js")
 ]);
 const passportSchema = JSON.parse(passportSchemaText);
 assert.match(domainReportPage, /Domain Intelligence Report/, "Domain Report page must be present");
@@ -97,6 +98,13 @@ assert.match(mcp, /tls: successful\(tls\)/, "MCP Domain Passport must include TL
 assert.equal(passportSchema.properties.schemaVersion.const, "1.0.0", "Domain Passport schema version must be stable");
 assert.ok(passportSchema.properties.ecosystems.properties.ethereum, "Passport must explicitly describe Ethereum coverage");
 assert.ok(passportSchema.properties.ecosystems.properties.base, "Passport must explicitly describe Base coverage");
+assert.match(networkPulsePage, /Network Pulse/, "Network Pulse dashboard must be present");
+assert.match(networkPulsePage, /assets\/network-pulse\.js/, "Network Pulse dashboard must load its client script");
+assert.match(networkPulseScript, /api\/domain-ecosystem\?mode=network-pulse/, "Network Pulse dashboard must use the existing same-origin API route");
+assert.match(ecosystemApi, /eth_chainId/, "Network Pulse must verify the identity of each RPC network");
+assert.match(ecosystemApi, /controller\.abort\(\)/, "Network Pulse must abort outstanding RPC requests after a failed check");
+assert.match(mcp, /web3_network_pulse/, "MCP server must expose the read-only Network Pulse tool");
+
 
 console.log("DomainScope smoke checks passed.");
 
