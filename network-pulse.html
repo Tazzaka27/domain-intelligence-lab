@@ -60,7 +60,17 @@
     <article class="pulse-card"><h2>Ethereum</h2><p class="pulse-meta">Loading public RPC observations…</p></article>
     <article class="pulse-card"><h2>Base</h2><p class="pulse-meta">Loading public RPC observations…</p></article>
   </section>
-  <p class="pulse-note" id="pulse-methodology">Network metrics are point-in-time observations. Block age is not a finality guarantee, RPC latency depends on server region, and gas estimates are not complete transaction-fee quotes.</p>
+  <section class="pulse-explainer" aria-labelledby="pulse-explainer-title">
+    <p class="eyebrow">HOW TO READ THE SNAPSHOT</p>
+    <h2 id="pulse-explainer-title">What these measurements mean</h2>
+    <div class="pulse-grid">
+      <article class="pulse-card"><h2>Latest block</h2><p class="pulse-meta">The newest block number returned by the selected public RPC endpoint. It is a point-in-time observation, not a complete chain health assessment.</p></article>
+      <article class="pulse-card"><h2>Block age</h2><p class="pulse-meta">How many seconds have passed since the timestamp of that block. A changing value is expected as new blocks arrive.</p></article>
+      <article class="pulse-card"><h2>Gas price</h2><p class="pulse-meta">The gas price reported by the endpoint in Gwei. It is not a fee quote for a specific transaction and may differ from the final fee.</p></article>
+      <article class="pulse-card"><h2>RPC latency</h2><p class="pulse-meta">The time DomainScope took to receive a response from the public RPC endpoint. It depends on network route, provider load and region.</p></article>
+    </div>
+  </section>
+  <p class="pulse-note" id="pulse-methodology">Network metrics are point-in-time observations. Block age is not a finality guarantee, RPC latency depends on server region, and gas estimates are not complete transaction-fee quotes. “Online” means the selected endpoint responded to this check; it does not certify the entire network.</p>
 </main>
 <footer class="site-footer">
   <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
