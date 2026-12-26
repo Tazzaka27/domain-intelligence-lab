@@ -53,6 +53,7 @@
         +--> /tlds.html -------- IANA TLD registry explorer
         +--> /knowledge.html --- learning material
         +--> /domain-report.html - evidence-backed Domain Passport
+        +--> /network-pulse.html - Ethereum + Base network observations
         +--> /agent-hub.html ---- MCP and agent workflows
         +--> /docs.html -------- this technical reference
         |
@@ -64,6 +65,7 @@ PUBLIC READ-ONLY API
         +--> /api/domain-https - guarded HTTPS reachability check
         +--> /api/tls-inspect -- pinned TLS certificate metadata
         +--> /api/domain-ecosystem - indexed Ethereum ENS + Base Basenames
+        +--> /api/network-pulse -- Ethereum + Base public RPC observations (rewrite)
         +--> /api/tld-registry - IANA TLD registry source</code></pre>
   </section>
 
@@ -85,6 +87,7 @@ PUBLIC READ-ONLY API
         <tr><td class="endpoint">GET /api/tls-inspect</td><td><code>domain</code> required</td><td>Inspects the public TLS certificate, hostname match, trust, validity, expiry, issuer, fingerprint, and negotiated protocol/cipher.</td></tr>
         <tr><td class="endpoint">GET /api/rdap-lookup</td><td><code>domain</code> required</td><td>Uses IANA RDAP bootstrap to discover the authoritative HTTPS registration service. Returns registrar, dates, status, nameservers and DNSSEC status.</td></tr>
         <tr><td class="endpoint">GET /api/tld-registry</td><td>None</td><td>Returns a cached view of IANA's public TLD registry dataset.</td></tr>
+      <tr><td class="endpoint">GET /api/network-pulse</td><td>None</td><td>Returns point-in-time Ethereum and Base chain ID, latest block, block age, estimated gas price, and public RPC response latency. Shared best-effort endpoints.</td></tr>
       </tbody>
     </table>
     <p class="callout">A successful HTTP response does not mean the upstream dataset is complete. Read the <code>source</code>, <code>checkedAt</code>, <code>methodology</code>, and <code>note</code> fields when present.</p>
