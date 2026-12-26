@@ -6,12 +6,15 @@ on:
       - main
       - fix/https-check-and-tld-ranking
       - planning/domainscope-web3-expansion
+      - design/unified-experience-refresh
   push:
     branches:
       - main
       - feature/domainscope-mcp-server
       - feature/universal-domain-intelligence
       - planning/domainscope-web3-expansion
+      - design/unified-experience-refresh
+      - design/wallet-first-intelligence
 
 permissions:
   contents: read
