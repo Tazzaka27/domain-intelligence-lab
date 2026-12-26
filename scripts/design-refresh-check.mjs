@@ -55,8 +55,12 @@ assert.doesNotMatch(doma, /id=["']doma-test-button["']|id=["']doma-connection-re
 assert.doesNotMatch(app, /doma-test-button|doma-connection-result|doma-schema-button|doma-schema-result/,
   "Removed Doma connection and unused schema-test UI must not retain stale client handlers");
 const domaApi = await read("api/doma-schema.js");
-assert.doesNotMatch(domaApi, /DomainScopeConnectionTest|mode === ["']status["']|connection test/,
-  "Doma schema API must not expose the removed connection-test mode");
+assert.match(domaApi, /DomainScopeHealthCheck/,
+  "The agent-facing Doma health check must remain available");
+assert.doesNotMatch(domaApi, /DomainScopeConnectionTest|connection test/,
+  "The old website connection-test implementation must stay removed");
+assert.match(await read("api/mcp.ts"), /domainscope_health/,
+  "The read-only MCP health tool must remain available");
 const routing = await read("vercel.json");
 assert.doesNotMatch(routing, /doma-status/,
   "Legacy Doma connection-test route must be removed");
@@ -66,7 +70,7 @@ const llms = await read("llms.txt");
 const openapi = await read("openapi.json");
 for (const [name, content] of [["docs", docs], ["agents", agents], ["llms", llms], ["OpenAPI", openapi]]) {
   assert.doesNotMatch(content, /doma-status|Check Doma Subgraph connection|connection test/i,
-    name + " must not advertise the removed Doma connection test");
+    name + " must not advertise the removed public website connection test");
 }
 
 console.log("DomainScope design refresh checks passed.");
