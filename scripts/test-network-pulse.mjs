@@ -114,6 +114,24 @@ try {
   assert.equal(futureTimestamp.body.status, "degraded");
   assert.equal(futureTimestamp.body.networks.find(item => item.id === "base").status, "unavailable");
 
+  globalThis.fetch = async (url, options = {}) => {
+    const body = JSON.parse(options.body);
+    const network = String(url).includes("base-rpc") ? "base" : "ethereum";
+    if (network === "base" && body.method === "eth_blockNumber") {
+      throw new DOMException("Simulated RPC timeout", "AbortError");
+    }
+    return makeResponse({
+      jsonrpc: "2.0",
+      id: body.id,
+      result: rpcResult(body.method, network === "base" ? "0x2105" : "0x1")
+    });
+  };
+  const timedOut = makeRes();
+  await domainEcosystemHandler(makeReq("192.0.2.208"), timedOut);
+  assert.equal(timedOut.body.status, "degraded");
+  assert.equal(timedOut.body.networks.find(item => item.id === "base").status, "unavailable");
+  assert.equal(timedOut.body.networks.find(item => item.id === "base").error, "RPC request timed out.");
+
   const methodNotAllowed = makeRes();
   await domainEcosystemHandler(makeReq("192.0.2.204", "POST"), methodNotAllowed);
   assert.equal(methodNotAllowed.statusCode, 405);
