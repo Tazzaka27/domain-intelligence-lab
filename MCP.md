@@ -1,6 +1,6 @@
 # Connect an AI agent to DomainScope
 
-DomainScope is a public, read-only Model Context Protocol (MCP) server for Doma domain intelligence, public DNS lookups, guarded HTTPS reachability checks, public TLS certificate inspection, authoritative RDAP registration metadata, and IANA TLD data.
+DomainScope is a public, read-only Model Context Protocol (MCP) server for Doma domain intelligence, Ethereum and Base Network Pulse observations, public DNS lookups, guarded HTTPS reachability checks, public TLS certificate inspection, authoritative RDAP registration metadata, and IANA TLD data.
 
 ## Server details
 
@@ -105,6 +105,14 @@ Example generic JSON shape (adapt the outer property names to the client):
 9. `domain_intelligence_report` — combine DNS, email-authentication presence, HTTPS, Doma and IANA evidence with Ethereum ENS and Base Basenames indexed observations. Ethereum and Base data comes from Goldsky's indexed API, not live RPC verification.
 10. `rdap_domain_lookup` — retrieve public registration metadata from authoritative RDAP services while omitting personal registrant contacts.
 11. `tls_certificate_inspect` — inspect public TLS certificate hostname match, chain trust, validity dates, expiry, issuer, subject, fingerprint, protocol and cipher. Only public IPv4 destinations are contacted and the selected address is pinned.
+12. `web3_network_pulse` — read Ethereum and Base latest block height, block age, RPC-reported gas price and public RPC latency from fixed public JSON-RPC endpoints.
+
+## Network Pulse
+
+- Dashboard: https://www.domainscopelab.xyz/network-pulse.html
+- REST mode: `GET /api/domain-ecosystem?mode=network-pulse`
+- MCP tool: `web3_network_pulse` (no inputs)
+- Data is a point-in-time public RPC observation. Block age is not a finality guarantee, gas price is not a complete fee quote, and RPC latency is measured from the server region.
 
 ## Data handling
 
