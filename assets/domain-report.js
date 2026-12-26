@@ -120,14 +120,15 @@
     setText("result-domain", domain);
     setText("result-generated", "Generated " + new Date(latestPassport.generatedAt).toLocaleString());
     const successful = labels.filter(key => results[key] && (key !== "tls" || results.tls.tlsAvailable)).length;
-    setText("result-summary", successful + " of " + labels.length + " source checks returned data. Review each source and timestamp below.");
-    setText("https-value", results.https ? (results.https.httpsReachable ? "Reachable" : "Not reachable") : "Unavailable");
+    const attention = (results.https?.httpStatus >= 300 && results.https?.httpStatus < 400 ? 1 : 0) + (results.tls?.tlsAvailable && results.tls?.certificate?.status !== "trusted" ? 1 : 0);
+    setText("result-summary", successful + " of " + labels.length + " sources returned data · " + attention + " item(s) need review. A response does not mean a domain is secure or healthy.");
+    setText("https-value", results.https ? (results.https.httpStatus >= 300 && results.https.httpStatus < 400 ? "Redirect detected" : results.https.httpsReachable ? "Reachable" : "Not confirmed") : "Unavailable");
     setText("https-detail", results.https ? "HTTP status " + (results.https.httpStatus ?? "not returned") + ". " + (results.https.note || "") : results.errors.https);
     const tlsCert = results.tls?.certificate;
     setText("tls-value", results.tls?.tlsAvailable ? (tlsCert?.status === "trusted" ? "Trusted" : "Untrusted") : "Unavailable");
     setText("tls-detail", results.tls?.tlsAvailable ? [tlsCert?.hostnameMatched ? "Hostname matches" : "Hostname mismatch", tlsCert?.chainTrusted ? "Trusted chain" : "Untrusted chain", tlsCert?.validity || "Validity unknown", Number.isFinite(tlsCert?.daysUntilExpiry) ? tlsCert.daysUntilExpiry + " days until expiry" : "", "Protocol " + (results.tls.protocol || "n/a")].filter(Boolean).join(" · ") : results.tls?.note || results.errors.tls || "No TLS certificate observation returned.");
-    setText("doma-value", results.doma ? String(results.doma.items?.length || 0) + " matches" : "Unavailable");
-    setText("doma-detail", results.doma ? "Doma indexed search returned " + (results.doma.totalCount ?? results.doma.items?.length ?? 0) + " record(s)." : results.errors.doma);
+    setText("doma-value", results.doma ? ((results.doma.items?.length || 0) ? String(results.doma.items.length) + " matches" : "No indexed match") : "Unavailable");
+    setText("doma-detail", results.doma ? ((results.doma.items?.length || 0) ? "Doma indexed search returned " + (results.doma.totalCount ?? results.doma.items.length) + " record(s)." : "The source responded, but no matching indexed Doma name was found. This is not a failed check.") : results.errors.doma);
     setText("tld-value", results.tld?.record ? "." + results.tld.record.name : "Unavailable");
     setText("tld-detail", results.tld?.record ? [results.tld.record.type, results.tld.record.status, results.tld.record.manager].filter(Boolean).join(" · ") : results.errors.tld || "No registry match.");
     if (results.dns) renderDns(results.dns); else $("dns-records").textContent = results.errors.dns;
@@ -156,7 +157,7 @@
     setText("ecosystem-base", results.ecosystem ? (baseExact ? "Exact: " + baseExact.name + " · " + baseExact.status : (results.ecosystem.base?.items?.length || 0) + " indexed matches") + " · block " + (results.ecosystem.base?.asOf?.["8453"]?.block_number || "n/a") : "Unavailable");
     $("report-evidence").innerHTML = Object.entries(results.sources).map(([key, source]) => '<li><strong>' + safe(key.toUpperCase()) + ':</strong> ' + safe(source.state) + ' · ' + safe(source.source) + ' · ' + safe(source.checkedAt || "timestamp unavailable") + (source.error ? ' — ' + safe(source.error) : "") + '</li>').join("");
     $("report-results").classList.remove("report-hidden");
-    $("report-status").textContent = "Report generated. " + successful + " of " + labels.length + " sources returned data; unavailable sources are clearly marked.";
+    $("report-status").textContent = "Report generated. Source responses are available below; review flags and limitations before drawing conclusions.";
     generating = false;
     activeController = null;
     $("report-submit").disabled = false;
@@ -188,6 +189,18 @@
     document.removeEventListener("domainscope:pagechange", cleanup);
   };
   document.addEventListener("domainscope:pagechange", cleanup);
+
+  const initialDomain = new URLSearchParams(window.location.search).get("domain");
+  if (initialDomain && hostnamePattern.test(initialDomain.trim())) {
+    $("report-domain").value = initialDomain.trim().toLowerCase();
+    generate(initialDomain.trim().toLowerCase()).catch(() => {
+      generating = false;
+      activeController = null;
+      $("report-submit").disabled = false;
+      $("report-refresh").disabled = false;
+      $("report-status").textContent = "The report could not be generated. Please retry in a moment.";
+    });
+  }
   $("passport-copy").addEventListener("click", async () => {
     if (!latestPassport) return;
     try { await navigator.clipboard.writeText(JSON.stringify(latestPassport, null, 2)); $("passport-copy").textContent = "Copied"; }
