@@ -16,15 +16,29 @@ Give people and MCP-compatible AI clients one read-only place to inspect support
 
 ## Proposed first supported networks
 
-| Network | Chain ID | Type | Native asset | Explorer |
-|---|---:|---|---|---|
-| Ethereum | 1 | L1 | ETH | https://etherscan.io |
-| Base | 8453 | L2 | ETH | https://basescan.org |
-| Arbitrum One | 42161 | L2 | ETH | https://arbiscan.io |
-| Optimism | 10 | L2 | ETH | https://optimistic.etherscan.io |
-| Polygon PoS | 137 | Sidechain / EVM | POL | https://polygonscan.com |
+| Network | Chain ID | Type | Native asset | Recommended RPC candidate | Explorer |
+|---|---:|---|---|---|---|
+| Ethereum | 1 | L1 | ETH | https://ethereum-rpc.publicnode.com | https://etherscan.io |
+| Base | 8453 | L2 | ETH | https://mainnet.base.org | https://basescan.org |
+| Arbitrum One | 42161 | L2 rollup | ETH | https://arb1.arbitrum.io/rpc | https://arbiscan.io |
+| OP Mainnet | 10 | L2 rollup | ETH | https://mainnet.optimism.io | https://explorer.optimism.io |
+| Polygon PoS | 137 | EVM-compatible PoS chain | POL | https://polygon.drpc.org | https://polygonscan.com |
 
-These are proposed product targets, not yet verified live RPC integrations. Before implementation, verify each provider's published endpoint, acceptable usage policy, chain ID response, CORS behavior if browser access is considered, and reliability. Prefer server-side calls from the existing API. Do not commit provider secrets or depend on an API key for the free MVP.
+### RPC source notes
+
+The endpoints above are documented public candidates, not production-grade service commitments. Ethereum's PublicNode endpoint is free without an account but shared and rate-limited. Base's official public endpoint is free, rate-limited, and best-effort, and its docs say it is not suitable for production apps. Arbitrum documents its public RPC for general use but provides no uptime, latency, or rate-limit guarantees. OP Mainnet's official public RPC is rate-limited. Polygon's official developer documentation lists dRPC as a public RPC and warns that public RPCs may have rate limits or traffic restrictions.
+
+Use server-side calls from the existing API. Never expose provider secrets or place arbitrary user-supplied RPC URLs into fetch requests. A secondary endpoint may be added only after its owner documents the endpoint and its usage policy; do not silently rotate between providers and mix their latency observations.
+
+Before implementation, run a controlled probe for each endpoint from the same server-side environment, verify `eth_chainId`, `eth_blockNumber`, `eth_getBlockByNumber`, and `eth_gasPrice`, and record success/failure, response latency, and HTTP status. This is a readiness check, not an uptime guarantee.
+
+Official references:
+- Ethereum JSON-RPC overview: https://ethereum.org/developers/docs/apis/json-rpc/
+- PublicNode Ethereum endpoint and shared-rate-limit notes: https://ethereum.publicnode.com/
+- Base network details and public RPC limitations: https://docs.base.org/get-started/connect-to-base
+- Arbitrum One public RPC and operational caveats: https://docs.arbitrum.io/chain-info
+- OP Mainnet network details and public RPC limitations: https://docs.optimism.io/op-mainnet/network-information/connecting-to-op
+- Polygon PoS RPC endpoints and POL gas token: https://docs.polygon.technology/pos/reference/rpc-endpoints
 
 Monad is a later candidate. Add it only after its network identity, public RPC policy, and stable endpoint are independently verified.
 
