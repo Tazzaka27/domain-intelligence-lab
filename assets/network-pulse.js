@@ -39,7 +39,7 @@
     if (typeof network.source === "string") {
       try {
         const sourceUrl = new URL(network.source);
-        if (sourceUrl.protocol === "https:" && sourceUrl.hostname === "publicnode.com") {
+        if (sourceUrl.protocol === "https:" && (sourceUrl.hostname === "publicnode.com" || sourceUrl.hostname.endsWith(".publicnode.com"))) {
           const source = document.createElement("a");
           source.className = "pulse-meta pulse-source";
           source.href = sourceUrl.href;
