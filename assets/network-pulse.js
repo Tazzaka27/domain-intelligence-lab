@@ -34,6 +34,25 @@
     meta.className = "pulse-meta";
     meta.textContent = "CHAIN ID " + network.chainId + " · " + (network.status === "online" ? "RPC ONLINE" : "DATA UNAVAILABLE");
     card.append(heading, meta);
+
+    // The API only returns the fixed, server-side allowlisted public RPC endpoints.
+    if (typeof network.source === "string") {
+      try {
+        const sourceUrl = new URL(network.source);
+        if (sourceUrl.protocol === "https:" && (sourceUrl.hostname === "publicnode.com" || sourceUrl.hostname.endsWith(".publicnode.com"))) {
+          const source = document.createElement("a");
+          source.className = "pulse-meta pulse-source";
+          source.href = sourceUrl.href;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "RPC SOURCE ↗ " + sourceUrl.hostname;
+          card.append(source);
+        }
+      } catch {
+        // Ignore malformed provider metadata; never render an unvalidated URL.
+      }
+    }
+
     if (network.status !== "online") {
       const message = document.createElement("p");
       message.className = "pulse-meta";
@@ -57,7 +76,12 @@
     return card;
   };
 
+  let loading = false;
+  let activeController = null;
   async function load() {
+    if (loading) return;
+    loading = true;
+    activeController = new AbortController();
     refreshButton.disabled = true;
     refreshButton.textContent = "Checking…";
     statusLabel.textContent = "Querying public RPC endpoints";
@@ -65,7 +89,8 @@
     try {
       const response = await fetch("/api/domain-ecosystem?mode=network-pulse", {
         headers: { Accept: "application/json" },
-        cache: "no-store"
+        cache: "no-store",
+        signal: activeController.signal
       });
       const payload = await response.json();
       if (!response.ok || !payload.ok || !Array.isArray(payload.networks)) {
@@ -84,6 +109,8 @@
       message.textContent = error.message || "Network pulse is temporarily unavailable.";
       root.append(message);
     } finally {
+      loading = false;
+      activeController = null;
       refreshButton.disabled = false;
       refreshButton.textContent = "Refresh data ↻";
     }
@@ -91,11 +118,13 @@
   refreshButton.addEventListener("click", load);
   load();
   let refreshTimer = window.setInterval(load, 30000);
-  document.addEventListener("domainscope:pagechange", () => {
-    if (!root.isConnected && refreshTimer) {
-      window.clearInterval(refreshTimer);
-      refreshTimer = null;
-      window.__domainScopeNetworkPulse = false;
-    }
-  });
+  const cleanup = () => {
+    if (root.isConnected) return;
+    if (refreshTimer) window.clearInterval(refreshTimer);
+    refreshTimer = null;
+    activeController?.abort();
+    window.__domainScopeNetworkPulse = false;
+    document.removeEventListener("domainscope:pagechange", cleanup);
+  };
+  document.addEventListener("domainscope:pagechange", cleanup);
 })();

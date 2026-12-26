@@ -9,6 +9,7 @@
   <link rel="canonical" href="https://www.domainscopelab.xyz/network-pulse.html">
   <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
   <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/design-system.css">
   <style>
     .pulse-page{max-width:1120px;margin:48px auto;padding:0 22px 64px}
     .pulse-page h1{font-size:clamp(36px,6vw,58px);line-height:1.08;margin:12px 0}
@@ -21,6 +22,8 @@
     .pulse-card{background:linear-gradient(145deg,#102333,#0b1925);border:1px solid #1d3446;border-radius:15px;padding:23px;min-width:0}
     .pulse-card h2{margin:0 0 5px;font-size:23px}
     .pulse-meta{color:#9db0bf;font:11px 'DM Mono',monospace}
+    .pulse-source{display:inline-block;margin-top:10px;color:#79b8ff;text-decoration:none}
+    .pulse-source:hover{text-decoration:underline;color:#5bd6c5}
     .pulse-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:23px}
     .pulse-metric{background:#071722;border:1px solid #1d3446;border-radius:10px;padding:14px;min-width:0}
     .pulse-metric span{display:block;color:#9db0bf;font:10px 'DM Mono',monospace;letter-spacing:1px}
@@ -32,6 +35,8 @@
     #pulse-refresh:hover{border-color:#5bd6c5}
     @media(max-width:700px){.pulse-grid{grid-template-columns:1fr}.pulse-page{margin-top:28px}.pulse-card{padding:18px}}
   </style>
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/activity.js"></script>
   <script defer src="/assets/network-pulse.js"></script>
 </head>
 <body>
