@@ -45,7 +45,12 @@ export default async function handler(req, res) {
         });
         if (!response.ok) throw new Error("RPC HTTP " + response.status);
         const payload = await response.json();
-        if (payload.error || payload.result == null) throw new Error(payload.error?.message || "RPC returned no result");
+        if (!payload || typeof payload !== "object" || payload.jsonrpc !== "2.0" || payload.id !== requestId) {
+          throw new Error("RPC returned an invalid response envelope");
+        }
+        if (payload.error || !Object.prototype.hasOwnProperty.call(payload, "result") || payload.result == null) {
+          throw new Error("RPC returned no result");
+        }
         return payload.result;
       };
       try {
@@ -55,16 +60,30 @@ export default async function handler(req, res) {
           rpc("eth_gasPrice"),
           rpc("eth_getBlockByNumber", ["latest", false])
         ]);
-        if (BigInt(chainIdHex) !== BigInt(network.chainId)) {
+        const isHexQuantity = value => typeof value === "string" && /^0x[0-9a-f]+$/i.test(value);
+        if (!isHexQuantity(chainIdHex) || BigInt(chainIdHex) !== BigInt(network.chainId)) {
           throw new Error("RPC chain ID mismatch");
         }
-        const latencyMs = Date.now() - startedAt;
-        const blockTimestamp = Number.parseInt(block?.timestamp, 16);
-        const blockNumber = Number.parseInt(heightHex, 16);
-        if (!Number.isSafeInteger(blockNumber) || !Number.isFinite(blockTimestamp) || blockTimestamp <= 0) {
+        if (!isHexQuantity(heightHex) || !isHexQuantity(gasHex) ||
+            !block || typeof block !== "object" || Array.isArray(block) ||
+            !isHexQuantity(block.timestamp)) {
           throw new Error("RPC returned invalid block metadata");
         }
-        const blockAgeSeconds = Math.max(0, Math.floor(Date.now() / 1000) - blockTimestamp);
+        const latencyMs = Date.now() - startedAt;
+        const blockNumberBigInt = BigInt(heightHex);
+        const blockTimestampBigInt = BigInt(block.timestamp);
+        if (blockNumberBigInt > BigInt(Number.MAX_SAFE_INTEGER) ||
+            blockTimestampBigInt > BigInt(Number.MAX_SAFE_INTEGER) ||
+            blockTimestampBigInt <= 0n) {
+          throw new Error("RPC returned unsafe block metadata");
+        }
+        const blockNumber = Number(blockNumberBigInt);
+        const blockTimestamp = Number(blockTimestampBigInt);
+        const nowSeconds = Math.floor(Date.now() / 1000);
+        if (blockTimestamp > nowSeconds + 120) {
+          throw new Error("RPC returned a future block timestamp");
+        }
+        const blockAgeSeconds = Math.max(0, nowSeconds - blockTimestamp);
         const gasGwei = Number(BigInt(gasHex)) / 1e9;
         return {
           id: network.id, name: network.name, chainId: network.chainId,
