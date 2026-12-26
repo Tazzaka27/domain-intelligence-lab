@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { getNetworkPulse, inspectNetwork, parseRpcQuantity } from "../lib/network-pulse.js";
+assert.equal(parseRpcQuantity("0x1"),1);
+assert.equal(parseRpcQuantity("0x2105"),8453);
+assert.equal(parseRpcQuantity("invalid"),null);
+assert.equal(parseRpcQuantity(null),null);
+const fixedNow=()=>Date.parse("2026-12-26T00:00:10.000Z");
+const makeFetch=chainId=>async(_url,options)=>{
+ const request=JSON.parse(options.body),results={eth_chainId:"0x"+chainId.toString(16),eth_getBlockByNumber:{number:"0x100",timestamp:"0x694f0a00"},eth_gasPrice:"0x3b9aca00"};
+ return {ok:true,status:200,json:async()=>({jsonrpc:"2.0",id:request.id,result:results[request.method]})};
+};
+const network={id:"ethereum",name:"Ethereum Mainnet",chainId:1,endpoint:"https://rpc.example.test",sourceName:"Test RPC",sourceUrl:"https://example.test"};
+const valid=await inspectNetwork(network,{fetchImpl:makeFetch(1),now:fixedNow});
+assert.equal(valid.status,"available");assert.equal(valid.chainId,1);assert.equal(valid.latestBlock.number,256);assert.equal(valid.gasPriceGwei,1);assert.equal(valid.latencyMs,0);
+const wrongChain=await inspectNetwork(network,{fetchImpl:makeFetch(8453),now:fixedNow});
+assert.equal(wrongChain.status,"unavailable");assert.match(wrongChain.error,/invalid data/i);
+const failed=await inspectNetwork(network,{fetchImpl:async()=>({ok:false,status:429,json:async()=>({})}),now:fixedNow});
+assert.equal(failed.status,"unavailable");assert.match(failed.error,/unavailable/i);
+const pulse=await getNetworkPulse({fetchImpl:async(url,options)=>{const request=JSON.parse(options.body),id=url.includes("ethereum")?"0x1":"0x2105",results={eth_chainId:id,eth_getBlockByNumber:{number:"0x10",timestamp:"0x694f0a00"},eth_gasPrice:"0x3b9aca00"};return {ok:true,status:200,json:async()=>({jsonrpc:"2.0",id:request.id,result:results[request.method]})};},now:fixedNow});
+assert.equal(pulse.ok,true);assert.equal(pulse.status,"available");assert.equal(pulse.networks.length,2);
+console.log("Web3 Network Pulse helper tests passed.");
