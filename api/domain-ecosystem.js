@@ -1,4 +1,5 @@
 import { enforceRateLimit } from "../lib/guard.js";
+import { getNetworkPulse } from "../lib/network-pulse.js";
 
 const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const SOURCE = "https://ens-api.goldsky.com";
@@ -21,6 +22,13 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
+  if (req.query.mode === "network-pulse") {
+    if (!enforceRateLimit(req, res, { limit: 8, scope: "network-pulse" })) return;
+    const pulse = await getNetworkPulse();
+    res.setHeader("Cache-Control", pulse.status === "available" ? "s-maxage=60, stale-while-revalidate=300" : "s-maxage=15, stale-while-revalidate=60");
+    return res.status(pulse.ok ? 200 : 502).json(pulse);
+  }
+
   if (!enforceRateLimit(req, res, { limit: 8, scope: "domain-ecosystem" })) return;
 
   const name = typeof req.query.name === "string" ? req.query.name.trim().toLowerCase().replace(/\.$/, "") : "";
