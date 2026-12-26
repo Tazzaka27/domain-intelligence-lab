@@ -5,6 +5,48 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
+  if (req.query?.mode === "status") {
+    if (!enforceRateLimit(req, res, { limit: 10, scope: "doma-status" })) return;
+
+    const apiKey = process.env.DOMA_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({
+        ok: false,
+        error: 'DOMA_API_KEY is not configured for this deployment.'
+      });
+    }
+
+    try {
+      const { response, payload } = await fetchDomaGraphQL({
+        apiKey,
+        query: 'query DomainScopeHealthCheck { __typename }'
+      });
+
+      if (!response.ok || payload?.errors?.length) {
+        return res.status(502).json({
+          ok: false,
+          error: 'Doma Subgraph health check failed.',
+          upstreamStatus: response.status
+        });
+      }
+
+      return res.status(200).json({
+        ok: true,
+        service: 'Doma Multi-Chain Subgraph',
+        network: 'mainnet',
+        message: 'Authenticated connection successful.',
+        checkedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      return res.status(502).json({
+        ok: false,
+        error: error?.name === 'AbortError'
+          ? 'Doma Subgraph health check timed out.'
+          : 'Could not reach the Doma Subgraph.'
+      });
+    }
+  }
+
   if (!enforceRateLimit(req, res, { limit: 6, scope: "doma-schema" })) return;
 
   const apiKey = process.env.DOMA_API_KEY;
