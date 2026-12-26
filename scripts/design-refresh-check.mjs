@@ -9,7 +9,7 @@ const pages = [
   "streak.html", "tlds.html", "doma.html"
 ];
 
-const [htmlPages, designCss, app] = await Promise.all([
+const [htmlPages, designCss, app, pulseScript, ecosystemApi] = await Promise.all([
   Promise.all(pages.map(read)),
   read("assets/design-system.css"),
   read("assets/app.js")
@@ -30,7 +30,7 @@ assert.match(designCss, /@media\s*\(max-width:\s*760px\)/, "Design layer must in
 assert.match(designCss, /:focus-visible/, "Design layer must provide visible keyboard focus");
 assert.match(designCss, /prefers-reduced-motion/, "Design layer must respect reduced motion preferences");
 assert.match(designCss, /\.site-header\.ds-mobile-nav-open \.main-nav/, "Design layer must expose the expanded mobile navigation");
-assert.doesNotMatch(app, /doma-test-button|doma-connection-result/,
+assert.match(pulseScript, /RPC SOURCE/, "Network Pulse must display RPC source attribution");\nassert.match(pulseScript, /endsWith\\("\\\\.publicnode\\\\.com"\\)/, "Network Pulse must restrict source links to PublicNode hosts");\nassert.match(ecosystemApi, /source:\\s*network\\.rpc/, "Network Pulse API must provide its fixed RPC source");\n\nassert.doesNotMatch(app, /doma-test-button|doma-connection-result/,
   "Removed Doma developer diagnostic must not retain a stale client handler");
 
 const doma = htmlPages[pages.indexOf("doma.html")];
