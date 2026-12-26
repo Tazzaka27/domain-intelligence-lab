@@ -24,6 +24,7 @@ export default async function handler(req, res) {
   if (!enforceRateLimit(req, res, { limit: 8, scope: "domain-ecosystem" })) return;
 
   if (req.query.mode === "network-pulse") {
+    res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=15");
     if (!enforceRateLimit(req, res, { limit: 12, scope: "network-pulse" })) return;
     const checkedAt = new Date().toISOString();
     const networks = [
