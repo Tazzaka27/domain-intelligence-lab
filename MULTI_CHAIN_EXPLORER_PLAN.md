@@ -130,3 +130,18 @@ Each network record:
 - Reuse the official DomainScope logo and existing site components.
 - Keep the feature read-only, transparent, source-backed, and free-first.
 - Do not fabricate agent visits, network statistics, or adoption metrics.
+
+
+## Current Network Pulse endpoint alignment review
+
+Verified against the implementation on the planning branch:
+
+- Ethereum Network Pulse currently uses `https://ethereum-rpc.publicnode.com`.
+- Base Network Pulse currently uses `https://base-rpc.publicnode.com`.
+- The Base endpoint is confirmed by PublicNode's own Base endpoint page as its Mainnet HTTPS JSON-RPC URL; PublicNode describes it as shared and rate-limited.
+- The Multi-Chain Explorer table lists `https://mainnet.base.org` as the official Base public RPC candidate. This is a separate provider endpoint and must not be described as the endpoint currently used by Network Pulse.
+- Do not switch the Network Pulse Base endpoint as part of this planning update. First compare both endpoints from the same runtime after the user completes local testing. Record chain ID, method support, response latency, HTTP errors/rate limits, and observed block metadata.
+- Keep the source URL visible in every result so users can distinguish which provider produced the observation.
+- A successful point-in-time probe does not establish uptime, reliability, or an SLA.
+
+Decision gate: choose a single documented Base endpoint for the first Multi-Chain Explorer release only after the controlled comparison. Do not silently rotate providers or combine their latency measurements.
