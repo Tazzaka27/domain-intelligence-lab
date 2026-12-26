@@ -77,6 +77,43 @@ try {
   assert.equal(partial.body.networks.find(item => item.id === "ethereum").status, "online");
   assert.equal(partial.body.networks.find(item => item.id === "base").status, "unavailable");
 
+  globalThis.fetch = async (url, options = {}) => {
+    const body = JSON.parse(options.body);
+    const network = String(url).includes("base-rpc") ? "base" : "ethereum";
+    const result = rpcResult(body.method, network === "base" ? "0x2105" : "0x1");
+    return makeResponse({ jsonrpc: "2.0", id: body.id + (network === "base" ? 1 : 0), result });
+  };
+  const invalidEnvelope = makeRes();
+  await domainEcosystemHandler(makeReq("192.0.2.205"), invalidEnvelope);
+  assert.equal(invalidEnvelope.body.status, "degraded");
+  assert.equal(invalidEnvelope.body.networks.find(item => item.id === "base").status, "unavailable");
+
+  globalThis.fetch = async (url, options = {}) => {
+    const body = JSON.parse(options.body);
+    const network = String(url).includes("base-rpc") ? "base" : "ethereum";
+    let result = rpcResult(body.method, network === "base" ? "0x2105" : "0x1");
+    if (network === "ethereum" && body.method === "eth_blockNumber") result = "0x12zz";
+    return makeResponse({ jsonrpc: "2.0", id: body.id, result });
+  };
+  const invalidHex = makeRes();
+  await domainEcosystemHandler(makeReq("192.0.2.206"), invalidHex);
+  assert.equal(invalidHex.body.status, "degraded");
+  assert.equal(invalidHex.body.networks.find(item => item.id === "ethereum").status, "unavailable");
+
+  globalThis.fetch = async (url, options = {}) => {
+    const body = JSON.parse(options.body);
+    const network = String(url).includes("base-rpc") ? "base" : "ethereum";
+    let result = rpcResult(body.method, network === "base" ? "0x2105" : "0x1");
+    if (network === "base" && body.method === "eth_getBlockByNumber") {
+      result = { timestamp: "0x" + (nowSeconds + 500).toString(16) };
+    }
+    return makeResponse({ jsonrpc: "2.0", id: body.id, result });
+  };
+  const futureTimestamp = makeRes();
+  await domainEcosystemHandler(makeReq("192.0.2.207"), futureTimestamp);
+  assert.equal(futureTimestamp.body.status, "degraded");
+  assert.equal(futureTimestamp.body.networks.find(item => item.id === "base").status, "unavailable");
+
   const methodNotAllowed = makeRes();
   await domainEcosystemHandler(makeReq("192.0.2.204", "POST"), methodNotAllowed);
   assert.equal(methodNotAllowed.statusCode, 405);
