@@ -166,7 +166,13 @@
     event.preventDefault();
     const domain = $("report-domain").value.trim().toLowerCase().replace(/\.$/, "");
     if (!hostnamePattern.test(domain)) { $("report-status").textContent = "Enter a valid public hostname, for example example.com."; return; }
-    try { await generate(domain); } catch { $("report-submit").disabled = false; $("report-status").textContent = "The report could not be generated. Please retry in a moment."; }
+    try { await generate(domain); } catch {
+      generating = false;
+      activeController = null;
+      $("report-submit").disabled = false;
+      $("report-refresh").disabled = false;
+      $("report-status").textContent = "The report could not be generated. Please retry in a moment.";
+    }
   });
   $("report-refresh").addEventListener("click", () => { if (lastDomain) generate(lastDomain); });
   $("passport-download").addEventListener("click", () => {
