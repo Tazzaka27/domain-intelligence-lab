@@ -1056,7 +1056,9 @@ if (!window.__domainScopeLogoMotionBound) {
     document.querySelectorAll('link[rel="stylesheet"][data-page-style="true"]').forEach(node => node.remove());
     nextStyles.forEach(link => {
       const href = new URL(link.href, location.href);
-      if (href.pathname === "/assets/styles.css") return;
+      // These are shared site-wide stylesheets already present in the document.
+      // Only page-specific stylesheets should be swapped during client navigation.
+      if (href.pathname === "/assets/styles.css" || href.pathname === "/assets/design-system.css") return;
       const clone = link.cloneNode(true);
       clone.dataset.pageStyle = "true";
       document.head.appendChild(clone);
