@@ -36,6 +36,10 @@
     {
       "source": "/api/tls-inspect",
       "destination": "/api/domain-https?mode=tls"
+    },
+    {
+      "source": "/api/network-pulse",
+      "destination": "/api/domain-ecosystem?mode=network-pulse"
     }
   ]
 }
