@@ -32,6 +32,22 @@ assert.match(designCss, /--ds-blue:\s*#79b8ff/i, "Design layer must preserve blu
 assert.match(designCss, /@media\s*\(max-width:\s*760px\)/, "Design layer must include mobile navigation rules");
 assert.match(designCss, /:focus-visible/, "Design layer must provide visible keyboard focus");
 assert.match(designCss, /prefers-reduced-motion/, "Design layer must respect reduced motion preferences");
+assert.match(designCss, /\.report-hidden[^}]*display:none!important/, "Domain Intelligence empty state must stay hidden before a report exists");
+assert.match(designCss, /\.pulse-metric strong[^}]*display:block!important/, "Network Pulse metric values must have their own visual line");
+assert.match(designCss, /\.site-header \.main-nav/, "Shared navigation must have a consistent responsive layout");
+const siteShell = await read("assets/site-shell.js");
+assert.match(siteShell, /Wallet Explorer/);
+assert.match(siteShell, /Domain Intelligence/);
+assert.match(siteShell, /Network Pulse/);
+assert.match(siteShell, /aria-current/);
+for (const page of pages.filter(name => name !== "research.html")) {
+  assert.match(await read(page), /src=["']\/assets\/site-shell\.js["']/,
+    page + " must load the shared navigation shell");
+}
+assert.match(pulsePage, /What these measurements mean/, "Network Pulse must explain its metrics to visitors");
+assert.match(domainReportScript, /generating = false; activeController = null;/,
+  "Domain Report must reset its busy state after navigation cancellation");
+
 assert.match(app, /href\.pathname === "\/assets\/design-system\.css"/,
   "Persistent navigation must not duplicate the shared design stylesheet");
 assert.ok(app.indexOf('dispatchEvent(new CustomEvent("domainscope:pagechange"') <
