@@ -198,3 +198,20 @@ A feature is not complete until:
 4. Validate free Ethereum and Base sources.
 5. Implement a small MVP within the existing infrastructure budget.
 6. Keep all work on feature branches until checks and preview review pass.
+
+
+## 9. Follow-up review notes (2026-12-26)
+
+### Open pull request review
+- One open pull request was found: [#30 — Add current MCP discovery links and setup details](https://github.com/Tazzaka27/domain-intelligence-lab/pull/30).
+- It changes only `about.html` and is documentation/UI copy, not API behavior.
+- Its description says “nine read-only tools”; this count is stale relative to the newer development branch and must be reconciled against the exact target commit before merging.
+- PR #30 targets `main` from `growth/mcp-discovery-about-refresh`. It is not part of `planning/domainscope-web3-expansion`.
+- Do not merge or close it as part of this planning work. Review the final rendered About page and current MCP tool list first.
+
+### Daily Intelligence research
+- Added `DAILY-INTELLIGENCE-PLAN.md` as a research-only plan.
+- Ethereum Foundation's official blog RSS endpoint is a candidate, pending a controlled live fetch and terms review.
+- Base, Optimism, Arbitrum, and Polygon official blogs are identified as human-review sources; no RSS endpoint was verified for them in this pass.
+- Do not invent feed URLs or scrape publisher HTML on a schedule. Keep unverified sources out of automated ingestion.
+- Daily Intelligence implementation is deferred until Network Pulse passes the user's local runtime checks and the source admission checklist is met.
