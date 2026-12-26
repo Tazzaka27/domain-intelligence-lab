@@ -356,6 +356,16 @@ const handler = createMcpHandler((server) => {
     }
   );
 
+
+  server.registerTool(
+    "web3_network_pulse",
+    {
+      description: "Read a point-in-time Network Pulse snapshot for Ethereum and Base, including latest block height, block age, RPC-reported gas price and public RPC latency. No wallet connection or transaction signing. Sources and limitations are included.",
+      inputSchema: z.object({})
+    },
+    async () => resultForMcp(await invokeApi(domainEcosystemHandler, { mode: "network-pulse" }))
+  );
+
 });
 
 function withCors(response) {
