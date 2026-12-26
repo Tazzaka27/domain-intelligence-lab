@@ -23,8 +23,8 @@
     <span>DomainScope<span class="brand-dot">.</span></span>
   </a>
   <nav class="main-nav">
-    <a href="/doma.html">Doma Explorer</a>
-    <a href="/research.html">DNS Research</a>
+    <a href="/doma.html" aria-current="page">Wallet Explorer</a>
+    <a href="/domain-report.html">Domain Intelligence</a>
     <a href="/tlds.html">TLD Explorer</a>
     <a href="/knowledge.html">Knowledge</a>
     <a href="/about.html">About</a>
@@ -34,18 +34,33 @@
 
 <main>
   <p class="eyebrow">BLOCKCHAIN INTELLIGENCE / DOMA</p>
-  <h1>Doma Explorer<span style="color:var(--blue)">.</span></h1>
-  <p class="lead">A focused workspace for researching tokenized domains and activity across the Doma ecosystem.</p>
+  <h1>Wallet Explorer<span style="color:var(--blue)">.</span></h1>
+  <p class="lead">A wallet-first workspace for exploring on-chain identity, indexed activity and ecosystem signals. Doma wallet intelligence is available now, with broader chain coverage being added transparently.</p>
 
   <p class="muted" style="max-width:720px;margin:22px 0 34px">
-    Search indexed Doma records and wallet activity directly. Results are read-only and may depend on the latest indexed data available from the Doma Subgraph.
+    Start with a wallet address. Current wallet profiles and rank data are sourced from Doma Mainnet; Ethereum and Base name-index coverage is available in Domain Intelligence, while broader wallet-level chain support is still expanding.
   </p>
+
+  <section class="explore-section" id="wallet-explorer">
+    <div class="section-heading"><div><p class="eyebrow">MULTI-CHAIN WALLET INTELLIGENCE</p><h2>Explore a wallet</h2></div><span class="section-note">DOMA MAINNET · LIVE</span></div>
+    <p class="muted">Look up a wallet profile, protocol level, leaderboard position, points and indexed activity. Doma Mainnet is the currently supported wallet-profile source. Ethereum and Base wallet-level coverage will be clearly marked as it becomes available.</p>
+    <div class="ds-chain-coverage" aria-label="Wallet chain coverage"><span class="is-live"><i></i>Doma Mainnet · Wallet data live</span><span>Ethereum · Expanding</span><span>Base · Expanding</span></div>
+    <form id="doma-wallet-form">
+      <label for="doma-wallet-input">EVM wallet address</label>
+      <div class="inputrow">
+        <input id="doma-wallet-input" name="address" type="text" placeholder="0x…" maxlength="100" autocomplete="off" spellcheck="false">
+        <button class="button" id="doma-wallet-button" type="submit">Check wallet</button>
+      </div>
+      <p class="muted">Enter a 0x wallet address or Doma CAIP-10 address.</p>
+    </form>
+    <div id="doma-wallet-result" aria-live="polite"><p class="muted">Wallet rank results will appear here.</p></div>
+  </section>
 
   <section class="explore-section" id="domain-lookup">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">EXPLORER MODULES</p>
-        <h2>Search tokenized domains</h2>
+        <p class="eyebrow">DOMA ECOSYSTEM / DOMAIN SEARCH</p>
+        <h2>Doma domain explorer</h2>
       </div>
       <span class="section-note">DOMA FIRST</span>
     </div>
@@ -85,19 +100,9 @@
     </div>
   </section>
 
-  <section class="explore-section" id="wallet-explorer">
-    <div class="section-heading"><div><p class="eyebrow">WALLET INTELLIGENCE / BETA</p><h2>Doma Wallet Rank</h2></div><span class="section-note">DOMA MAINNET</span></div>
-    <p class="muted">Explore Doma Subgraph wallet levels, leaderboard position, points, and indexed activity. Trading activity is shown separately with its data limitations.</p>
-    <form id="doma-wallet-form">
-      <label for="doma-wallet-input">EVM wallet address</label>
-      <div class="inputrow">
-        <input id="doma-wallet-input" name="address" type="text" placeholder="0x…" maxlength="100" autocomplete="off" spellcheck="false">
-        <button class="button" id="doma-wallet-button" type="submit">Check wallet</button>
-      </div>
-      <p class="muted">Enter a 0x wallet address or Doma CAIP-10 address.</p>
-    </form>
-    <div id="doma-wallet-result" aria-live="polite"><p class="muted">Wallet rank results will appear here.</p></div>
-  </section>
+
+
+  <section class="ds-rank-footer" id="doma-rank"><div><p class="eyebrow">DOMA ECOSYSTEM / SPECIALIZED FEATURE</p><h2>Doma Rank</h2><p>Wallet level, leaderboard position and points are shown from official indexed protocol responses in the wallet profile above. DomainScope never estimates missing ranks.</p></div><a class="button" href="#wallet-explorer">Check wallet rank ↗</a></section>
 
   <section class="research-note">
     <span class="eyebrow">DATA STANDARD</span>
