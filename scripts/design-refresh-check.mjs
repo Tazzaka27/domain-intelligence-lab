@@ -31,6 +31,8 @@ assert.match(designCss, /--ds-blue:\s*#79b8ff/i, "Design layer must preserve blu
 assert.match(designCss, /@media\s*\(max-width:\s*760px\)/, "Design layer must include mobile navigation rules");
 assert.match(designCss, /:focus-visible/, "Design layer must provide visible keyboard focus");
 assert.match(designCss, /prefers-reduced-motion/, "Design layer must respect reduced motion preferences");
+assert.match(app, /href\.pathname === "\/assets\/design-system\.css"/,
+  "Persistent navigation must not duplicate the shared design stylesheet");
 assert.match(designCss, /\.site-header\.ds-mobile-nav-open \.main-nav/, "Design layer must expose the expanded mobile navigation");
 assert.match(pulseScript, /RPC SOURCE/, "Network Pulse must display RPC source attribution");
 assert.ok(pulseScript.includes('endsWith(".publicnode.com")'), "Network Pulse must restrict source links to PublicNode hosts");
