@@ -170,3 +170,46 @@ main > .eyebrow { margin-top: 0; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Homepage research preview: real capabilities, no decorative fake-live metrics */
+.ds-research-preview {
+  align-self: center;
+  padding: clamp(20px,3vw,30px);
+  border: 1px solid rgba(121,184,255,.2);
+  background: linear-gradient(155deg,rgba(16,35,51,.98),rgba(8,23,34,.98));
+  box-shadow: 0 22px 60px rgba(0,0,0,.22);
+}
+.ds-research-preview .visual-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  color:var(--ds-muted);
+  font:10px 'DM Mono',monospace;
+  letter-spacing:.12em;
+}
+.ds-preview-state {
+  padding:6px 9px;
+  border:1px solid rgba(91,214,197,.28);
+  border-radius:6px;
+  color:var(--ds-accent);
+  white-space:nowrap;
+}
+.ds-preview-intro { padding:27px 0 19px; border-bottom:1px solid var(--ds-line); }
+.ds-preview-intro .eyebrow { display:block; margin-bottom:9px; color:var(--ds-blue); font:10px 'DM Mono',monospace; }
+.ds-preview-intro strong { display:block; max-width:400px; color:var(--ds-text); font-size:clamp(21px,2.3vw,29px); line-height:1.2; letter-spacing:-.045em; }
+.ds-preview-intro p { max-width:430px; margin:10px 0 0; color:var(--ds-muted); font-size:13px; line-height:1.65; }
+.ds-source-list { display:grid; gap:0; }
+.ds-source-list > div { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:12px; align-items:center; padding:14px 0; border-bottom:1px solid var(--ds-line); }
+.ds-source-index { color:var(--ds-blue); font:11px 'DM Mono',monospace; }
+.ds-source-list b,.ds-source-list small { display:block; letter-spacing:0; }
+.ds-source-list b { color:var(--ds-text); font-size:13px; font-weight:700; }
+.ds-source-list small { margin-top:2px; color:var(--ds-muted); font:10px 'DM Mono',monospace; }
+.ds-source-list em { color:var(--ds-muted); font:9px 'DM Mono',monospace; font-style:normal; letter-spacing:.06em; text-align:right; }
+.ds-preview-foot { display:flex; justify-content:space-between; gap:12px; padding-top:16px; color:var(--ds-accent); font:9px 'DM Mono',monospace; letter-spacing:.08em; }
+@media(max-width:760px) {
+  .ds-research-preview { width:100%; margin-top:12px; }
+  .ds-source-list > div { grid-template-columns:25px minmax(0,1fr); }
+  .ds-source-list em { grid-column:2; text-align:left; }
+}
