@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Read-only Ethereum and Base network pulse: latest blocks, block age, gas estimates and public RPC latency.">
+  <meta name="theme-color" content="#07111b">
+  <title>Network Pulse — DomainScope</title>
+  <link rel="canonical" href="https://www.domainscopelab.xyz/network-pulse.html">
+  <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <style>
+    .pulse-page{max-width:1120px;margin:48px auto;padding:0 22px 64px}
+    .pulse-page h1{font-size:clamp(36px,6vw,58px);line-height:1.08;margin:12px 0}
+    .pulse-lead{max-width:760px;color:#9db0bf;font-size:17px}
+    .pulse-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:28px 0}
+    .pulse-status{display:inline-flex;align-items:center;gap:9px;border:1px solid #1d3446;border-radius:999px;padding:8px 13px;color:#9db0bf;font:12px 'DM Mono',monospace}
+    .pulse-dot{width:8px;height:8px;border-radius:50%;background:#79b8ff}
+    .pulse-dot.online{background:#5bd6c5;box-shadow:0 0 12px #5bd6c577}
+    .pulse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .pulse-card{background:linear-gradient(145deg,#102333,#0b1925);border:1px solid #1d3446;border-radius:15px;padding:23px;min-width:0}
+    .pulse-card h2{margin:0 0 5px;font-size:23px}
+    .pulse-meta{color:#9db0bf;font:11px 'DM Mono',monospace}
+    .pulse-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:23px}
+    .pulse-metric{background:#071722;border:1px solid #1d3446;border-radius:10px;padding:14px;min-width:0}
+    .pulse-metric span{display:block;color:#9db0bf;font:10px 'DM Mono',monospace;letter-spacing:1px}
+    .pulse-metric strong{display:block;color:#e8f0f6;font-size:22px;overflow-wrap:anywhere;margin-top:5px}
+    .pulse-note{margin-top:22px;padding:18px;border-left:2px solid #5bd6c5;background:#0d1c29;color:#9db0bf;font-size:13px}
+    .pulse-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .pulse-actions button{font:inherit}
+    #pulse-refresh{cursor:pointer;border:1px solid #1d3446;border-radius:8px;background:#0d1c29;color:#e8f0f6;padding:10px 14px}
+    #pulse-refresh:hover{border-color:#5bd6c5}
+    @media(max-width:700px){.pulse-grid{grid-template-columns:1fr}.pulse-page{margin-top:28px}.pulse-card{padding:18px}}
+  </style>
+  <script defer src="/assets/network-pulse.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav">
+    <a href="/doma.html">Doma Explorer</a><a href="/research.html">DNS Research</a><a href="/tlds.html">TLD Explorer</a><a href="/network-pulse.html" aria-current="page">Network Pulse</a><a href="/agent-hub.html">Agent Hub</a><a href="/docs.html">Docs</a>
+  </nav>
+  <a class="header-link" href="/agent-hub.html">Agent Hub ↗</a>
+</header>
+<main class="pulse-page">
+  <p class="eyebrow">WEB3 INFRASTRUCTURE / LIVE OBSERVATIONS</p>
+  <h1>Network Pulse<span style="color:#79b8ff">.</span></h1>
+  <p class="pulse-lead">A read-only snapshot of Ethereum and Base network conditions, using public JSON-RPC endpoints. No wallet connection or transaction signing is required.</p>
+  <div class="pulse-top">
+    <div class="pulse-status" aria-live="polite"><span id="pulse-dot" class="pulse-dot"></span><span id="pulse-status">Waiting for first check</span></div>
+    <div class="pulse-actions"><span class="pulse-meta" id="pulse-checked">Not checked yet</span><button id="pulse-refresh" type="button">Refresh data ↻</button></div>
+  </div>
+  <section class="pulse-grid" id="pulse-networks" aria-live="polite">
+    <article class="pulse-card"><h2>Ethereum</h2><p class="pulse-meta">Loading public RPC observations…</p></article>
+    <article class="pulse-card"><h2>Base</h2><p class="pulse-meta">Loading public RPC observations…</p></article>
+  </section>
+  <p class="pulse-note" id="pulse-methodology">Network metrics are point-in-time observations. Block age is not a finality guarantee, RPC latency depends on server region, and gas estimates are not complete transaction-fee quotes.</p>
+</main>
+<footer class="site-footer">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <p>© <span id="year"></span> DomainScope. Independent research project.</p>
+  <a href="/docs.html">Documentation ↗</a><a href="/privacy.html">Privacy ↗</a><a href="/security.html">Security ↗</a>
+</footer>
+</body>
+</html>
