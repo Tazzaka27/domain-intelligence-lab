@@ -76,7 +76,12 @@
     return card;
   };
 
+  let loading = false;
+  let activeController = null;
   async function load() {
+    if (loading) return;
+    loading = true;
+    activeController = new AbortController();
     refreshButton.disabled = true;
     refreshButton.textContent = "Checking…";
     statusLabel.textContent = "Querying public RPC endpoints";
@@ -84,7 +89,8 @@
     try {
       const response = await fetch("/api/domain-ecosystem?mode=network-pulse", {
         headers: { Accept: "application/json" },
-        cache: "no-store"
+        cache: "no-store",
+        signal: activeController.signal
       });
       const payload = await response.json();
       if (!response.ok || !payload.ok || !Array.isArray(payload.networks)) {
@@ -103,6 +109,8 @@
       message.textContent = error.message || "Network pulse is temporarily unavailable.";
       root.append(message);
     } finally {
+      loading = false;
+      activeController = null;
       refreshButton.disabled = false;
       refreshButton.textContent = "Refresh data ↻";
     }
@@ -110,11 +118,13 @@
   refreshButton.addEventListener("click", load);
   load();
   let refreshTimer = window.setInterval(load, 30000);
-  document.addEventListener("domainscope:pagechange", () => {
-    if (!root.isConnected && refreshTimer) {
-      window.clearInterval(refreshTimer);
-      refreshTimer = null;
-      window.__domainScopeNetworkPulse = false;
-    }
-  });
+  const cleanup = () => {
+    if (root.isConnected) return;
+    if (refreshTimer) window.clearInterval(refreshTimer);
+    refreshTimer = null;
+    activeController?.abort();
+    window.__domainScopeNetworkPulse = false;
+    document.removeEventListener("domainscope:pagechange", cleanup);
+  };
+  document.addEventListener("domainscope:pagechange", cleanup);
 })();
