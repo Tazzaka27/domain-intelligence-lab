@@ -29,6 +29,17 @@
 .ds-launchpad-title{margin-bottom:18px}.ds-quick-search{max-width:none;margin:0;padding:18px;border:1px solid var(--ds-line);border-radius:13px;background:rgba(7,17,27,.45)}.ds-quick-search label{font:10px 'DM Mono',monospace;letter-spacing:1.2px}.ds-quick-search>div{display:flex;gap:10px}.ds-quick-search input{flex:1;min-width:0}.ds-quick-search small{display:block;margin-top:8px;color:var(--ds-muted);font-size:10px;letter-spacing:0}
 .ds-quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}.ds-quick-links a{display:grid;gap:4px;padding:16px;border:1px solid var(--ds-line);border-radius:12px;text-decoration:none;background:rgba(16,35,51,.55)}.ds-quick-links a>span{color:var(--ds-accent);font-size:19px}.ds-quick-links b{color:var(--ds-text);font-size:13px}.ds-quick-links small{color:var(--ds-muted);font-size:10px;letter-spacing:0}.ds-quick-links a:hover,.ds-observatory-actions button:hover{border-color:rgba(91,214,197,.5)}
 @media(max-width:650px){.ds-observatory-head{align-items:flex-start}.ds-orbit{flex-basis:88px;width:88px;height:88px;font-size:19px}.ds-observatory-bar{align-items:flex-start;flex-direction:column}.ds-pulse-grid,.ds-quick-links{grid-template-columns:1fr}.ds-observatory-actions{align-items:stretch;flex-direction:column}.ds-observatory-actions button{width:100%}.ds-quick-search>div{flex-direction:column}.ds-quick-search .button{width:100%;text-align:center}}
+
+.ds-agent-prompts{margin:42px 0;padding:clamp(20px,3vw,32px);border:1px solid rgba(91,214,197,.22);border-radius:18px;background:linear-gradient(145deg,rgba(16,35,51,.92),rgba(9,23,34,.96))}
+.ds-agent-prompts-heading{max-width:720px}.ds-agent-prompts-heading h2{margin:6px 0;font-size:clamp(25px,3.5vw,36px)}.ds-agent-prompts-heading>p:last-child{color:var(--ds-muted);font-size:14px}
+.ds-agent-prompt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 12px}
+.ds-agent-prompt-grid article{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:17px;border:1px solid var(--ds-line);border-radius:12px;background:rgba(7,17,27,.48)}
+.ds-agent-prompt-grid article>span{color:var(--ds-accent);font:10px 'DM Mono',monospace;letter-spacing:1px}
+.ds-agent-prompt-grid article p{flex:1;color:var(--ds-text);font-size:13px;line-height:1.7}
+.ds-copy-prompt{padding:9px 11px;border:1px solid rgba(91,214,197,.42);border-radius:8px;background:rgba(91,214,197,.07);color:var(--ds-accent);font-size:11px;font-weight:700;cursor:pointer}
+.ds-copy-prompt:hover{background:rgba(91,214,197,.14)}.ds-agent-prompt-note{color:var(--ds-muted);font-size:11px}
+@media(max-width:760px){.ds-agent-prompt-grid{grid-template-columns:1fr}.ds-agent-prompt-grid article{min-height:0}}
+
 </style>
 
   <script defer src="/assets/site-shell.js"></script>
@@ -107,6 +118,22 @@
     </div>
   </section>
 
+
+  <section class="ds-agent-prompts" aria-labelledby="ds-agent-prompts-title">
+    <div class="ds-agent-prompts-heading">
+      <p class="eyebrow">BUILT FOR PEOPLE & AI AGENTS</p>
+      <h2 id="ds-agent-prompts-title">Coba tanya AI-mu.</h2>
+      <p>Salin salah satu pertanyaan ini ke AI assistant yang kamu gunakan. Agent dapat membuka halaman DomainScope dan merujuk pada data publik yang tersedia.</p>
+    </div>
+    <div class="ds-agent-prompt-grid">
+      <article><span>01 / DNS</span><p>Apa saja record DNS publik untuk doma.xyz, dan apa fungsi record A, MX, TXT, NS, serta DS yang ditemukan?</p><button type="button" class="ds-copy-prompt" data-copy-prompt="Apa saja record DNS publik untuk doma.xyz, dan apa fungsi record A, MX, TXT, NS, serta DS yang ditemukan?">Salin pertanyaan ↗</button></article>
+      <article><span>02 / DOMAIN REPORT</span><p>Buka https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Ringkas temuan HTTPS, TLS, DNS, dan status sumbernya. Pisahkan fakta dari hal yang belum diketahui.</p><button type="button" class="ds-copy-prompt" data-copy-prompt="Buka https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Ringkas temuan HTTPS, TLS, DNS, dan status sumbernya. Pisahkan fakta dari hal yang belum diketahui.">Salin pertanyaan ↗</button></article>
+      <article><span>03 / WEB3 NAMES</span><p>Periksa apakah DomainScope menampilkan kecocokan nama doma.xyz pada Doma, Ethereum ENS, atau Base Basenames. Jelaskan keterbatasan data indeksnya.</p><button type="button" class="ds-copy-prompt" data-copy-prompt="Periksa apakah DomainScope menampilkan kecocokan nama doma.xyz pada Doma, Ethereum ENS, atau Base Basenames. Jelaskan keterbatasan data indeksnya.">Salin pertanyaan ↗</button></article>
+    </div>
+    <p class="ds-agent-prompt-note">Contoh pertanyaan bukan hasil analisis. Data hanya tersedia setelah sumber terkait merespons; tidak ada angka atau temuan yang dijanjikan.</p>
+    <a class="text-link" href="/domain-report.html?domain=doma.xyz">Buka contoh Domain Report untuk doma.xyz →</a>
+  </section>
+
   <section class="explore-section">
     <div class="section-heading"><div><p class="eyebrow">EXPLORE THE PLATFORM</p><h2>Start with the evidence you need.</h2></div><span class="section-note">RESEARCH MODULES</span></div>
     <div class="explore-grid ds-compact-modules">
@@ -138,6 +165,25 @@
  let busy=false;
  async function load(){if(busy)return;busy=true;refresh.disabled=true;refresh.textContent="Checking…";try{const r=await fetch("/api/domain-ecosystem?mode=network-pulse",{cache:"no-store",headers:{Accept:"application/json"}});const d=await r.json();if(!r.ok||!d.ok||!Array.isArray(d.networks))throw new Error("Public network snapshot is temporarily unavailable");grid.replaceChildren(...d.networks.map(card));const ok=d.networks.filter(n=>n.status==="online").length;status.textContent=ok===d.networks.length?"Public networks responding":ok?"Partial network response":"Network data unavailable";document.querySelector(".ds-live-dot")?.classList.toggle("online",ok>0);time.textContent="Observed "+new Date(d.checkedAt).toLocaleTimeString();}catch(e){status.textContent="Snapshot unavailable";time.textContent=e.message;grid.replaceChildren();}finally{busy=false;refresh.disabled=false;refresh.textContent="Refresh snapshot ↻";}}
  refresh.addEventListener("click",load);load();const timer=setInterval(load,60000);document.addEventListener("domainscope:pagechange",()=>clearInterval(timer),{once:true});
+
+ document.querySelectorAll("[data-copy-prompt]").forEach(button => {
+   button.addEventListener("click", async () => {
+     const prompt = button.getAttribute("data-copy-prompt") || "";
+     try {
+       if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(prompt);
+       else {
+         const field = document.createElement("textarea");
+         field.value = prompt; field.setAttribute("readonly", "");
+         field.style.position = "fixed"; field.style.opacity = "0";
+         document.body.appendChild(field); field.select();
+         const copied = document.execCommand("copy"); field.remove();
+         if (!copied) throw new Error("Clipboard unavailable");
+       }
+       button.textContent = "Tersalin ✓";
+     } catch (_) { button.textContent = "Gagal menyalin"; }
+   });
+ });
+
  const form=document.getElementById("ds-quick-domain");form?.addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("ds-domain-input");const value=input.value.trim().toLowerCase();if(value)location.href="/domain-report.html?domain="+encodeURIComponent(value);});
 })();
 </script>
