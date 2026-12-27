@@ -5,6 +5,13 @@ document.querySelectorAll('#year').forEach(e => {
   e.textContent = new Date().getFullYear();
 });
 
+async function readApiJson(response, fallbackMessage) {
+  const contentType = response.headers.get('content-type') || '';
+  if (!/json/i.test(contentType)) throw new Error(fallbackMessage);
+  try { return await response.json(); }
+  catch (_) { throw new Error(fallbackMessage); }
+}
+
 const f = document.querySelector('#dns-form');
 
 if (f) {
@@ -31,7 +38,7 @@ if (f) {
 
     try {
       const response = await fetch('/api/dns-lookup?domain=' + encodeURIComponent(d));
-      const payload = await response.json();
+      const payload = await readApiJson(response, 'DNS lookup is temporarily unavailable. Please try again.');
       if (!response.ok || !payload.ok) throw new Error(payload.error || 'DNS lookup failed.');
       const rows = payload.records || [];
       const totalRecords = payload.summary?.answerCount ?? rows.reduce((sum, row) => sum + (row.answers || []).length, 0);
@@ -47,7 +54,12 @@ if (f) {
         catch (_) { button.textContent = 'Copy unavailable'; }
       }));
     } catch (err) {
-      o.textContent = err.message || 'DNS lookup unavailable right now. Try again later.';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'button secondary';
+      retry.textContent = 'Try again';
+      retry.addEventListener('click', () => f.requestSubmit());
+      o.replaceChildren(document.createTextNode(err.message || 'DNS lookup unavailable right now. Please try again.'), retry);
     }
   });
 }
