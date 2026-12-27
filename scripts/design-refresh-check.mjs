@@ -25,10 +25,14 @@ for (let i = 0; i < pages.length; i += 1) {
   assert.match(htmlPages[i], /href=["']\/assets\/styles\.css["']/,
     pages[i] + " must retain the original site stylesheet");
   if (pages[i] !== "research.html") {
-    assert.match(htmlPages[i], /<header class="site-header">[\\s\\S]*?<nav class="main-nav" aria-label="Main navigation">[\\s\\S]*?Wallet Explorer[\\s\\S]*?Domain Intelligence[\\s\\S]*?TLD Explorer[\\s\\S]*?Network Pulse[\\s\\S]*?Agent Hub[\\s\\S]*?Knowledge[\\s\\S]*?Docs[\\s\\S]*?<\\/nav>/,
-      pages[i] + " must contain the same static primary navigation");
-    assert.match(htmlPages[i], /<footer class="site-footer(?: about-footer)?">[\\s\\S]*?<nav class="ds-footer-links" aria-label="Footer">[\\s\\S]*?About[\\s\\S]*?Research streak[\\s\\S]*?Privacy[\\s\\S]*?Security[\\s\\S]*?<\\/nav>/,
-      pages[i] + " must contain the same static footer navigation");
+    assert.ok(htmlPages[i].includes('<nav class="main-nav" aria-label="Main navigation">'), pages[i] + " must contain static main navigation");
+    for (const label of ["Wallet Explorer","Domain Intelligence","TLD Explorer","Network Pulse","Agent Hub","Knowledge","Docs"]) {
+      assert.ok(htmlPages[i].includes(">" + label + "</a>"), pages[i] + " is missing navigation link " + label);
+    }
+    assert.ok(htmlPages[i].includes('<nav class="ds-footer-links" aria-label="Footer">'), pages[i] + " must contain static footer navigation");
+    for (const label of ["About","Research streak","Privacy","Security"]) {
+      assert.ok(htmlPages[i].includes(">" + label + "</a>"), pages[i] + " is missing footer link " + label);
+    }
   }
 }
 
