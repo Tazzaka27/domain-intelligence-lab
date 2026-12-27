@@ -769,4 +769,31 @@ if (!window.__domainScopeLogoMotionBound) {
 
 
 
+
+
+// Mobile navigation: a dedicated expandable menu for narrow screens.
+(() => {
+  document.querySelectorAll('header').forEach(header => {
+    const nav = header.querySelector('.main-nav, nav');
+    if (!nav || header.querySelector('.ds-mobile-menu-button')) return;
+    const button = document.createElement('button');
+    button.className = 'ds-mobile-menu-button';
+    button.type = 'button';
+    button.textContent = '☰ Menu';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', 'Open site navigation');
+    button.addEventListener('click', () => {
+      const open = header.classList.toggle('ds-mobile-nav-open');
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? '× Close' : '☰ Menu';
+    });
+    nav.parentNode.insertBefore(button, nav);
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      header.classList.remove('ds-mobile-nav-open');
+      button.setAttribute('aria-expanded', 'false');
+      button.textContent = '☰ Menu';
+    }));
+  });
+})();
+
 })();
