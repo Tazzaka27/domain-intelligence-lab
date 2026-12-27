@@ -30,6 +30,8 @@ assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/rdap\.html/, "sitemap
 assert.ok(css.trimStart().startsWith("@import"), "Google Fonts import must precede CSS rules");
 assert.match(app, /^\/\* Shared page bootstrap[\s\S]*?\(\(\) => \{/, "Shared app bootstrap must be scoped so it can safely run after internal navigation");
 assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|ds-mini-radio|ds-radio-/, "Fragile client navigation and the retired radio player must stay removed");
+assert.match(app, /ds-mobile-menu-button/, "Pages using the shared app must retain their responsive menu");
+assert.doesNotMatch(css, /ds-mini-radio|ds-radio-/, "Retired radio styles must stay removed");
 assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must use the same-origin API");
 assert.doesNotMatch(app, /https:\/\/dns\.google\/resolve/, "Browser must not call the DNS resolver directly");
 assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its source");
