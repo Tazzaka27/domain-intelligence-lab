@@ -130,3 +130,24 @@ for (const [name, source] of [
 ]) {
   assert.match(source, /fetchDomaGraphQL/, name + " must use the shared timeout-protected GraphQL client");
 }
+
+
+const [agentHubPage, securityPage, streakPage, dnsReportScript, dnsLookupApi, ecosystemApi, tlsInspector, mcpSource] = await Promise.all([
+  read("agent-hub.html"), read("security.html"), read("streak.html"),
+  read("assets/domain-report.js"), read("api/dns-lookup.js"),
+  read("api/domain-ecosystem.js"), read("lib/tls-inspect.js"), read("api/mcp.ts")
+]);
+for (const [name, page] of [
+  ["Agent Hub", agentHubPage], ["Privacy", privacy],
+  ["RDAP", rdapPage], ["Security", securityPage], ["Streak", streakPage]
+]) {
+  assert.match(page, /assets\/site-shell\.js/, name + " must load the shared mobile navigation shell");
+}
+assert.match(app, /new URL\(/, "Homepage DNS input must normalize pasted URLs to hostnames");
+assert.match(dnsReportScript, /new URL\(/, "Domain Intelligence input must normalize pasted URLs to hostnames");
+for (const [name, source] of [
+  ["DNS query validator", dnsName], ["DNS API", dnsLookupApi],
+  ["Domain ecosystem API", ecosystemApi], ["TLS inspector", tlsInspector], ["MCP API", mcpSource]
+]) {
+  assert.match(source, /xn--\[a-z0-9-\]\{2,59\}/, name + " must accept IDN punycode TLDs");
+}
