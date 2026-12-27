@@ -15,7 +15,7 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 
 - **Transport:** Streamable HTTP
 - **Access:** Public read-only tools; no API key required for the documented tools
-- **Tools:** 11
+- **Tools:** 12
 - **Domain research:** Doma indexed-name and activity data, wallet profile and activity, indexed Ethereum ENS and Base Basenames
 - **Infrastructure research:** Public DNS records, guarded HTTPS reachability, IANA RDAP registration metadata, TLS certificate inspection, and IANA TLD registry search
 - **Composite report:** Domain Intelligence Report / Domain Passport combining DNS, email-authentication presence, HTTPS, TLS certificate observations, Doma, IANA, ENS and Base indexed evidence
@@ -37,6 +37,7 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 9. `domain_intelligence_report`
 10. `rdap_domain_lookup`
 11. `tls_certificate_inspect`
+12. `web3_network_pulse`
 
 ### Data coverage and limitations
 
