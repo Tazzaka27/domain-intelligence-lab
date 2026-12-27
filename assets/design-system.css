@@ -104,12 +104,6 @@ main > .eyebrow { margin-top: 0; }
 .explore-card { min-width: 0; }
 .site-footer { flex-wrap: wrap; }
 
-/* Radio stays opt-in and visually secondary */
-.ds-mini-radio { z-index: 70; }
-.ds-radio-panel { box-shadow: var(--ds-shadow); }
-.ds-radio-toggle-panel { opacity: .82; }
-.ds-radio-toggle-panel:hover { opacity: 1; }
-
 /* Floating streak is removed from the global experience; the streak page remains available. */
 .ds-floating-streak { display: none !important; }
 
