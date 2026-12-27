@@ -29,8 +29,7 @@ assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/security\.html/, "sit
 assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/rdap\.html/, "sitemap must include RDAP page");
 assert.ok(css.trimStart().startsWith("@import"), "Google Fonts import must precede CSS rules");
 assert.match(app, /^\/\* Re-runnable page bootstrap[\s\S]*?\(\(\) => \{/, "Shared app bootstrap must be scoped so it can safely run after internal navigation");
-assert.match(app, /window\.__domainScopePersistentNavigation/, "Persistent navigation must be initialized once");
-assert.match(app, /window\.__domainScopeMiniRadio/, "Radio player must be initialized once and preserved across navigation");
+assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|ds-mini-radio|ds-radio-/, "Fragile client navigation and the retired radio player must stay removed");
 assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must use the same-origin API");
 assert.doesNotMatch(app, /https:\/\/dns\.google\/resolve/, "Browser must not call the DNS resolver directly");
 assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its source");
