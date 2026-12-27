@@ -32,11 +32,10 @@ assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/rdap\.html/, "sitemap
 assert.doesNotMatch(sitemap, /domain-passport-v1\.schema\.json/, "Sitemap must list pages, not the JSON schema asset");
 assert.ok(css.trimStart().startsWith("@import"), "Google Fonts import must precede CSS rules");
 assert.match(app, /^\/\* Shared page bootstrap[\s\S]*?\(\(\) => \{/, "Shared app bootstrap must initialize cleanly on full page loads");
-assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|history\\.pushState|popstate|ds-mini-radio|ds-radio-/, "Fragile client navigation and the retired radio player must stay removed");
+assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|history\.pushState|popstate|ds-mini-radio|ds-radio-/, "Fragile client navigation and the retired radio player must stay removed");
 assert.doesNotMatch(css, /ds-mini-radio|ds-radio-/, "Retired radio styles must stay removed");
 assert.match(siteShell, /ds-mobile-menu-button/, "Shared site shell must provide the responsive menu");
 assert.match(siteShell, /ds-footer-nav/, "Shared site shell must provide consistent footer navigation");
-assert.doesNotMatch(css, /ds-mini-radio|ds-radio-/, "Retired radio styles must stay removed");
 assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must use the same-origin API");
 assert.doesNotMatch(app, /https:\/\/dns\.google\/resolve/, "Browser must not call the DNS resolver directly");
 assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its source");
@@ -152,6 +151,8 @@ for (const [name, page] of [
 }
 assert.match(app, /new URL\(/, "Homepage DNS input must normalize pasted URLs to hostnames");
 assert.match(dnsReportScript, /new URL\(/, "Domain Intelligence input must normalize pasted URLs to hostnames");
+assert.match(reportPage, /\.report-form button[^}]*background:#5bd6c5/, "Domain Intelligence submit button must retain its turquoise style on full page loads");
+assert.match(reportPage, /\.report-action\.secondary\{background:transparent/, "Domain Passport secondary actions must retain their transparent style");
 for (const [name, source] of [
   ["DNS query validator", dnsName], ["DNS API", dnsLookupApiForIdn],
   ["Domain ecosystem API", ecosystemApiForIdn], ["TLS inspector", tlsInspectorForIdn], ["MCP API", mcpSourceForIdn]
