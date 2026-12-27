@@ -12,7 +12,7 @@ const openapi = JSON.parse(openapiText);
 const packageJson = JSON.parse(packageText);
 const vercelConfig = JSON.parse(vercelText);
 const reportPage = await read("domain-report.html");
-const networkPulseScript = await read("assets/network-pulse.js");
+const networkPulseSourceForErrorHandling = await read("assets/network-pulse.js");
 const tldScript = await read("assets/tlds.js");
 
 assert.equal(openapi.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
@@ -41,7 +41,7 @@ assert.match(siteShell, /ds-mobile-menu-button/, "Shared site shell must provide
 assert.doesNotMatch(siteShell, /replaceChildren|footerNav|footerLinks/, "Shared shell must not rebuild static HTML navigation or footer");
 assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must use the same-origin API");
 assert.match(app, /readApiJson\(response, .DNS lookup is temporarily unavailable/, "Homepage DNS errors must use a readable fallback and retry action");
-assert.match(networkPulseScript, /Network Pulse is temporarily unavailable/, "Network Pulse must avoid raw HTML parsing errors");
+assert.match(networkPulseSourceForErrorHandling, /Network Pulse is temporarily unavailable/, "Network Pulse must avoid raw HTML parsing errors");
 assert.match(tldScript, /IANA registry data is temporarily unavailable/, "TLD Explorer must avoid raw HTML parsing errors and offer retry");
 assert.doesNotMatch(app, /https:\/\/dns\.google\/resolve/, "Browser must not call the DNS resolver directly");
 assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its source");
