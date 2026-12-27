@@ -47,6 +47,19 @@ assert.match(pulseScript, /RPC SOURCE/, "Network Pulse must display RPC source a
 assert.ok(pulseScript.includes('endsWith(".publicnode.com")'), "Network Pulse must restrict source links to PublicNode hosts");
 assert.match(ecosystemApi, /source:\s*network\.rpc/, "Network Pulse API must provide its fixed RPC source");
 assert.match(domainReportScript, /if \(generating \|\| !form\.isConnected\) return;/, "Domain Report must prevent overlapping generation requests");
+
+const reportPage = htmlPages[pages.indexOf("domain-report.html")];
+assert.match(reportPage, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,
+  "Domain Intelligence summary must use aligned desktop evidence cards");
+assert.match(reportPage, /@media\(max-width:600px\)/,
+  "Domain Intelligence evidence cards must stack cleanly on mobile");
+assert.match(domainReportScript, /Redirect detected/,
+  "HTTP redirects must be distinguished from ordinary HTTPS reachability");
+assert.match(domainReportScript, /No indexed match/,
+  "Empty Doma search results must be explained as no match, not source failure");
+assert.match(domainReportScript, /does not mean a domain is secure or healthy/,
+  "Report summary must not equate source responses with domain health");
+
 assert.match(domainReportScript, /new AbortController\(\)/, "Domain Report must support cancellation of upstream requests");
 assert.ok(domainReportScript.includes("signal });"), "Domain Report source requests must use the cancellation signal");
 assert.match(domainReportScript, /domainscope:pagechange/, "Domain Report must cancel requests when navigating away");

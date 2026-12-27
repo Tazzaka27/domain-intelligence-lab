@@ -1,5 +1,5 @@
 /* DomainScope unified experience layer — additive, low-risk overrides */
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;650;700;750;800&family=Plus+Jakarta+Sans:wght@500;600;650;700;750;800&display=swap');
+/* Inter and Space Grotesk are loaded by the core stylesheet; DM Mono remains for technical labels. */
 
 :root {
   --ds-bg: #07111b;
@@ -18,7 +18,7 @@
 
 html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 body {
-  font-family: 'Manrope', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.7;
   letter-spacing: -.012em;
@@ -26,7 +26,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 h1,h2,h3,h4,h5,h6,.brand,.button,.header-link {
-  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
   letter-spacing: -.035em;
 }
 h1 { line-height: 1.1; }
@@ -55,7 +55,7 @@ button,.button { transition: color .18s ease, background-color .18s ease, border
 .site-header .brand { flex-shrink: 0; }
 .brand-logo { width: 36px; height: 36px; }
 .main-nav { align-items: center; gap: clamp(12px,1.5vw,22px); }
-.main-nav a,.header-link { font-family: 'Manrope',sans-serif; font-size: 12px; font-weight: 650; }
+.main-nav a,.header-link { font-family: 'Inter',sans-serif; font-size: 12px; font-weight: 650; }
 .header-link { border-radius: 9px; }
 .ds-mobile-menu-button {
   display: none;
@@ -212,4 +212,42 @@ main > .eyebrow { margin-top: 0; }
   .ds-research-preview { width:100%; margin-top:12px; }
   .ds-source-list > div { grid-template-columns:25px minmax(0,1fr); }
   .ds-source-list em { grid-column:2; text-align:left; }
+}
+
+
+/* Wallet-first information architecture and compact report hero */
+.ds-compact-modules { grid-template-columns: repeat(6,minmax(0,1fr)); gap:12px; }
+.ds-compact-modules .explore-card { grid-column: span 2; min-height:190px; padding:20px; }
+.ds-compact-modules .ds-feature-card { grid-column: span 3; min-height:220px; background:linear-gradient(145deg,rgba(16,42,58,.98),rgba(10,25,37,.98)); }
+.ds-compact-modules .explore-card h3 { margin:10px 0 5px; }
+.ds-compact-modules .explore-card p { margin:0; }
+.report-hero { max-width:none; display:grid; grid-template-columns:minmax(0,1fr) 220px; align-items:center; gap:28px; }
+.report-hero-copy { max-width:780px; }
+.report-hero .dns-hero-orbit { width:190px; height:190px; font-size:30px; }
+.report-page .report-section-title { scroll-margin-top:90px; }
+@media(max-width:760px) {
+  .ds-compact-modules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .ds-compact-modules .explore-card,.ds-compact-modules .ds-feature-card { grid-column:span 2; min-height:0; padding:17px; }
+  .ds-compact-modules .explore-card:not(.ds-feature-card) { grid-column:span 1; }
+  .report-hero { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .report-hero .dns-hero-orbit { width:132px; height:132px; justify-self:center; margin:0 auto 6px; font-size:24px; }
+}
+@media(max-width:420px) {
+  .ds-compact-modules .explore-card:not(.ds-feature-card) { grid-column:span 2; }
+}
+
+
+/* Transparent chain coverage and a compact Doma Rank destination */
+.ds-chain-coverage { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 22px; }
+.ds-chain-coverage span { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid var(--ds-line); border-radius:999px; color:var(--ds-muted); background:rgba(7,17,27,.42); font-size:11px; line-height:1.35; }
+.ds-chain-coverage .is-live { color:var(--ds-accent); border-color:rgba(91,214,197,.3); }
+.ds-chain-coverage i { width:6px; height:6px; border-radius:50%; background:var(--ds-accent); box-shadow:0 0 10px rgba(91,214,197,.6); }
+.ds-rank-footer { display:flex; align-items:center; justify-content:space-between; gap:24px; margin:32px 0 58px; padding:22px 24px; border:1px solid rgba(91,214,197,.24); border-radius:var(--ds-radius); background:linear-gradient(110deg,rgba(16,42,58,.82),rgba(13,28,41,.7)); }
+.ds-rank-footer h2 { margin:5px 0; font-size:24px; }
+.ds-rank-footer p:not(.eyebrow) { max-width:680px; margin:0; color:var(--ds-muted); font-size:13px; }
+@media(max-width:650px) {
+  .ds-rank-footer { align-items:stretch; flex-direction:column; gap:14px; padding:18px; }
+  .ds-rank-footer .button { width:100%; text-align:center; }
+  .ds-chain-coverage { gap:6px; }
+  .ds-chain-coverage span { font-size:10px; }
 }
