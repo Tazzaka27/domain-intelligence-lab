@@ -19,6 +19,7 @@ const [htmlPages, designCss, app, pulseScript, ecosystemApi, domainReportScript]
 ]);
 
 for (let i = 0; i < pages.length; i += 1) {
+  if (pages[i] !== "research.html") assert.match(htmlPages[i], /assets\/site-shell\.js/, pages[i] + " must load the shared site shell");
   assert.match(htmlPages[i], /href=["']\/assets\/design-system\.css["']/,
     pages[i] + " must load the shared design system");
   assert.match(htmlPages[i], /href=["']\/assets\/styles\.css["']/,
