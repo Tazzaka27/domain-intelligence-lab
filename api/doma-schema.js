@@ -6,54 +6,45 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
   if (req.query?.mode === "status") {
-      if (!enforceRateLimit(req, res, { limit: 10, scope: "doma-status" })) return;
-    
-      const apiKey = process.env.DOMA_API_KEY;
-    
-      if (!apiKey) {
-        return res.status(500).json({
-          ok: false,
-          error: 'DOMA_API_KEY is not configured for this deployment.'
-        });
-      }
-    
-      try {
-        const { response, payload } = await fetchDomaGraphQL({
-          apiKey,
-          query: 'query DomainScopeConnectionTest { __typename }'
-        });
-    
-        if (!response.ok) {
-          return res.status(response.status).json({
-            ok: false,
-            error: 'Doma Subgraph rejected the connection test.',
-            upstreamStatus: response.status
-          });
-        }
-    
-        if (payload?.errors?.length) {
-          return res.status(502).json({
-            ok: false,
-            error: 'Doma returned a GraphQL error during the connection test.'
-          });
-        }
-    
-        return res.status(200).json({
-          ok: true,
-          service: 'Doma Multi-Chain Subgraph',
-          network: 'mainnet',
-          message: 'Authenticated connection successful.',
-          checkedAt: new Date().toISOString(),
-          data: payload?.data ?? null
-        });
-      } catch (error) {
+    if (!enforceRateLimit(req, res, { limit: 10, scope: "doma-status" })) return;
+
+    const apiKey = process.env.DOMA_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({
+        ok: false,
+        error: 'DOMA_API_KEY is not configured for this deployment.'
+      });
+    }
+
+    try {
+      const { response, payload } = await fetchDomaGraphQL({
+        apiKey,
+        query: 'query DomainScopeHealthCheck { __typename }'
+      });
+
+      if (!response.ok || payload?.errors?.length) {
         return res.status(502).json({
           ok: false,
-          error: error?.name === 'AbortError'
-            ? 'Doma connection test timed out.'
-            : 'Could not reach the Doma Subgraph.'
+          error: 'Doma Subgraph health check failed.',
+          upstreamStatus: response.status
         });
       }
+
+      return res.status(200).json({
+        ok: true,
+        service: 'Doma Multi-Chain Subgraph',
+        network: 'mainnet',
+        message: 'Authenticated connection successful.',
+        checkedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      return res.status(502).json({
+        ok: false,
+        error: error?.name === 'AbortError'
+          ? 'Doma Subgraph health check timed out.'
+          : 'Could not reach the Doma Subgraph.'
+      });
+    }
   }
 
   if (!enforceRateLimit(req, res, { limit: 6, scope: "doma-schema" })) return;
