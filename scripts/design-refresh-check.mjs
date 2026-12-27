@@ -33,7 +33,7 @@ assert.match(designCss, /--ds-blue:\s*#79b8ff/i, "Design layer must preserve blu
 assert.match(designCss, /@media\s*\(max-width:\s*760px\)/, "Design layer must include mobile navigation rules");
 assert.match(designCss, /:focus-visible/, "Design layer must provide visible keyboard focus");
 assert.match(designCss, /prefers-reduced-motion/, "Design layer must respect reduced motion preferences");
-assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio/,
+assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|history\\.pushState|popstate/,
   "Page navigation must use native browser loads and must not recreate the retired radio player");
 const pulsePage = htmlPages[pages.indexOf("network-pulse.html")];
 assert.match(pulsePage, /src=["']\/assets\/app\.js["']/,
