@@ -10,6 +10,7 @@ const [openapiText, robots, sitemap, css, app, dnsApi, dnsName, httpsApi, tlsApi
 ]);
 const openapi = JSON.parse(openapiText);
 const packageJson = JSON.parse(packageText);
+const reportPage = await read("domain-report.html");
 
 assert.equal(openapi.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
 assert.ok(openapi.paths["/api/dns-lookup"], "DNS endpoint must be documented");
