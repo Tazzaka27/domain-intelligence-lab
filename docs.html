@@ -36,9 +36,16 @@
 </head>
 <body>
 <header class="site-header">
-  <a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a>
-  <nav class="main-nav"><a href="/doma.html">Doma Explorer</a><a href="/domain-report.html">Domain Intelligence</a><a href="/tlds.html">TLD Explorer</a><a href="/agent-hub.html">Agent Hub</a><a href="/knowledge.html">Knowledge</a><a href="/about.html">About</a><a href="/domain-report.html">Domain Report</a></nav>
-  <a class="header-link" href="/openapi.json">OpenAPI ↗</a>
+  <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="/doma.html">Wallet Explorer</a>
+    <a href="/domain-report.html">Domain Intelligence</a>
+    <a href="/tlds.html">TLD Explorer</a>
+    <a href="/network-pulse.html">Network Pulse</a>
+    <a href="/agent-hub.html">Agent Hub</a>
+    <a href="/knowledge.html">Knowledge</a>
+    <a href="/docs.html" aria-current="page">Docs</a>
+  </nav>
 </header>
 <main class="docs-page">
   <p class="eyebrow">TECHNICAL REFERENCE / V1</p>
@@ -227,6 +234,10 @@ PUBLIC READ-ONLY API
     <ul><li><a href="https://docs.doma.xyz/" target="_blank" rel="noopener noreferrer">Doma documentation</a></li><li><a href="https://data.iana.org/TLD/" target="_blank" rel="noopener noreferrer">IANA TLD data</a></li><li><a href="/about.html">About DomainScope</a></li></ul>
   </section>
 </main>
-<footer class="site-footer"><a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope Logo"><span>DomainScope<span class="brand-dot">.</span></span></a><p>© <span id="year"></span> DomainScope. Independent research project.</p><a href="/about.html">About this project ↗</a></footer>
+<footer class="site-footer">
+  <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <p>© <span id="year"></span> DomainScope. Independent domain intelligence.</p>
+  <nav class="ds-footer-links" aria-label="Footer"><a href="/about.html">About</a><a href="/streak.html">Research streak</a><a href="/privacy.html">Privacy</a><a href="/security.html">Security</a></nav>
+</footer>
 </body>
 </html>
