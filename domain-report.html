@@ -32,6 +32,13 @@
 @media(max-width:850px){.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.report-grid,.ecosystem-grid{grid-template-columns:1fr}.report-card{min-height:0;padding:17px}.report-actions{display:grid;grid-template-columns:1fr}.report-actions button{width:100%}.report-section-title{margin-top:28px}}
 
+
+.report-methodology{margin:24px 0;background:linear-gradient(145deg,rgba(16,35,51,.94),rgba(8,22,33,.96))}
+.report-methodology h2{margin:14px 0 8px;color:#e8f0f6;font-size:18px}
+.report-methodology>p,.report-methodology li{color:#b7c7d3;font-size:13px;line-height:1.75}
+.report-methodology .report-list{padding-left:20px}.report-methodology .report-list li{margin:7px 0}
+.report-methodology a{color:#5bd6c5}
+
 </style>
   <script defer src="/assets/site-shell.js"></script>
 </head>
@@ -49,8 +56,29 @@
   </nav>
 </header>
 <main class="report-page">
-<section class="report-hero"><div class="report-hero-copy"><p class="eyebrow">UNIVERSAL DOMAIN INTELLIGENCE / EVIDENCE FIRST</p><h1>Domain Intelligence<span style="color:#79b8ff">.</span></h1><p>One search for a complete, evidence-led view of DNS, registration context, email configuration, HTTPS, TLS and indexed Web3 name records. Domain Intelligence now lives inside this unified report.</p></div><div class="dns-hero-orbit" aria-hidden="true"><span>DNS</span><i></i><b></b><em></em></div>
+<section class="report-hero"><div class="report-hero-copy"><p class="eyebrow">UNIVERSAL DOMAIN INTELLIGENCE / EVIDENCE FIRST</p><h1>Domain Intelligence<span style="color:#79b8ff">.</span></h1><p>One search for public DNS records, email-related DNS signals, HTTPS reachability, TLS certificate details, IANA TLD context and indexed Web3 name records. This report brings DNS Research together with related domain observations.</p></div><div class="dns-hero-orbit" aria-hidden="true"><span>DNS</span><i></i><b></b><em></em></div>
 <form class="report-form" id="domain-report-form"><input id="report-domain" name="domain" type="text" placeholder="example.com" autocomplete="url" spellcheck="false" required aria-label="Domain name"><button type="submit" id="report-submit">Generate report ↗</button></form><p class="report-note">Public read-only observations. No ownership verification, vulnerability scan, financial rating or security certification.</p></section>
+<section class="report-card report-methodology" aria-labelledby="report-methodology-title">
+  <span class="report-label">HOW TO USE THIS REPORT</span>
+  <h2 id="report-methodology-title">What DomainScope checks</h2>
+  <p>DomainScope makes read-only requests to public or indexed sources. It does not change domain settings, verify ownership, scan for vulnerabilities, or certify that a domain is safe.</p>
+  <ul class="report-list">
+    <li><strong>DNS records:</strong> queries A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS. A missing answer means no answer was returned by that resolver at check time; it is not proof that a record can never exist.</li>
+    <li><strong>Email signals:</strong> checks for MX answers, SPF text in returned TXT records, and a DMARC TXT record at the _dmarc hostname. Presence alone does not validate policy correctness, DKIM, alignment or email delivery.</li>
+    <li><strong>HTTPS and TLS:</strong> reports whether the guarded HTTPS request was reachable and shows certificate observations such as hostname match, trust, validity and protocol when available. A reachable site or trusted certificate is not a full security assessment.</li>
+    <li><strong>TLD context:</strong> looks up the domain extension in the IANA Root Zone Database. This describes the delegated TLD record, not the registration status of the individual domain.</li>
+    <li><strong>Web3 name records:</strong> checks indexed Doma records and indexed Ethereum ENS / Base Basenames matches. Index results may be incomplete or delayed and are not proof of legal ownership or control.</li>
+  </ul>
+  <h2>How to read the results</h2>
+  <ul class="report-list">
+    <li><strong>Observed / returned:</strong> the source responded with data at the displayed check time.</li>
+    <li><strong>No match / no answer:</strong> the source responded but did not return a matching record. Do not treat this as a universal absence claim.</li>
+    <li><strong>Unavailable:</strong> the source could not provide a usable response. This is unknown, not a negative finding.</li>
+    <li><strong>Review needed:</strong> inspect the underlying detail and source timestamp before drawing a conclusion. The summary counts source responses, not a security or quality score.</li>
+  </ul>
+  <p class="report-muted">All observations are time-bound. Upstream providers, resolvers and indexed datasets may change or become unavailable. Use the evidence and limitations shown in each report rather than assuming missing data is a problem.</p>
+  <p><a href="/domain-report.html?domain=doma.xyz">Open the example report for doma.xyz ↗</a></p>
+</section>
 <div id="report-status" class="report-status" role="status" aria-live="polite">Enter a domain to generate an evidence-backed report.</div>
 <section id="report-results" class="report-hidden">
 <div class="report-actions"><button class="report-action" id="passport-download" type="button">Download Domain Passport JSON</button><button class="report-action secondary" id="passport-copy" type="button">Copy JSON</button><button class="report-action secondary" id="report-refresh" type="button">Refresh observations</button></div>
