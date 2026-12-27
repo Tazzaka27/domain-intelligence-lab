@@ -39,7 +39,6 @@ https://www.domainscopelab.xyz
 
 ## Available interfaces
 - /api/mcp — Streamable HTTP MCP endpoint for agent tool calls.
-- /api/doma-status
 - /api/doma-names
 - /api/doma-activities
 - /api/doma-schema
