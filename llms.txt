@@ -1,13 +1,14 @@
 # DomainScope
 
-> Independent domain research workspace for public DNS, TLD registry data, Doma tokenized-domain research, and domain infrastructure.
+> Wallet-first Web3 and internet intelligence workspace for Doma wallet research, Ethereum and Base network observations, domain infrastructure, DNS, RDAP, TLS, TLD data, and read-only AI-agent tools.
 
 ## Canonical website
 - https://www.domainscopelab.xyz/
 
 ## Main pages
 - https://www.domainscopelab.xyz/doma.html — Doma tokenized-domain and wallet research
-- https://www.domainscopelab.xyz/research.html — public DNS and domain checks
+- https://www.domainscopelab.xyz/domain-report.html — unified Domain Intelligence Report with DNS evidence
+- https://www.domainscopelab.xyz/research.html — legacy route redirecting to the DNS evidence section of Domain Intelligence
 - https://www.domainscopelab.xyz/tlds.html — TLD registry explorer
 - https://www.domainscopelab.xyz/knowledge.html — learning resources
 - https://www.domainscopelab.xyz/about.html — project, scope, and independence
@@ -15,6 +16,7 @@
 - https://www.domainscopelab.xyz/agent-hub.html — Agent Utility Hub and practical MCP research workflows
 - https://www.domainscopelab.xyz/domain-report.html — evidence-backed Universal Domain Intelligence Report and downloadable Domain Passport
 - https://www.domainscopelab.xyz/rdap.html — public domain registration lookup using authoritative RDAP services
+- https://www.domainscopelab.xyz/network-pulse.html — Ethereum and Base public RPC observations
 - https://www.domainscopelab.xyz/MCP.md — MCP connection and agent setup guide
 
 ## Machine-readable references
@@ -26,7 +28,7 @@
 - Official MCP Registry entry: https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Tazzaka27%2Fdomainscope
 
 ## Domain Intelligence Report
-- https://www.domainscopelab.xyz/domain-report.html — combine DNS, email authentication presence, HTTPS and TLS certificate observations, Doma indexed records and IANA TLD context. Exports a JSON Domain Passport with source timestamps and limitations.
+- https://www.domainscopelab.xyz/domain-report.html — combine DNS, email authentication presence, HTTPS and TLS certificate observations, Doma indexed records and IANA TLD context. Exports a JSON Domain Passport with source timestamps and limitations. DNS Research is integrated here.
 - Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 
 ## Domain Intelligence Report and Passport
@@ -35,12 +37,12 @@
 - MCP tool: `domain_intelligence_report`.
 
 ## Agent Utility Hub
-- https://www.domainscopelab.xyz/agent-hub.html — workflows for Doma research, domain activity, wallet intelligence, DNS/HTTPS checks, TLD research, and service health.
+- https://www.domainscopelab.xyz/agent-hub.html — workflows for Doma research, domain activity, wallet intelligence, DNS/HTTPS checks, TLD research, Network Pulse, and service health.
 
 ## Model Context Protocol (MCP)
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP
-- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect
+- Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect, web3_network_pulse
 - Public read-only access. Doma credentials remain server-side.
 - No token transfers, DNS edits, wallet transactions, or account-changing operations are exposed.
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
@@ -53,6 +55,7 @@
 - GET /api/doma-wallet-activity
 - GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records
 - GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail.
+- GET /api/domain-ecosystem?mode=network-pulse — point-in-time Ethereum and Base public RPC snapshot.
 - GET /api/domain-https
 - GET /api/tls-inspect?domain=example.com — public TLS certificate metadata with hostname match, chain trust, validity and expiry; pinned public IPv4 destination
 - GET /api/rdap-lookup?domain=example.com — authoritative HTTPS RDAP registration metadata
