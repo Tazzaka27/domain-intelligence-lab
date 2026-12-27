@@ -122,16 +122,16 @@
   <section class="ds-agent-prompts" aria-labelledby="ds-agent-prompts-title">
     <div class="ds-agent-prompts-heading">
       <p class="eyebrow">BUILT FOR PEOPLE & AI AGENTS</p>
-      <h2 id="ds-agent-prompts-title">Coba tanya AI-mu.</h2>
-      <p>Salin salah satu pertanyaan ini ke AI assistant yang kamu gunakan. Agent dapat membuka halaman DomainScope dan merujuk pada data publik yang tersedia.</p>
+      <h2 id="ds-agent-prompts-title">Ask your AI assistant.</h2>
+      <p>Copy a prompt into your AI assistant and ask it to open DomainScope. The assistant must distinguish information visible in the page's static HTML from data that requires JavaScript or a live API response.</p>
     </div>
     <div class="ds-agent-prompt-grid">
-      <article><span>01 / DNS</span><p>Apa saja record DNS publik untuk doma.xyz, dan apa fungsi record A, MX, TXT, NS, serta DS yang ditemukan?</p><button type="button" class="ds-copy-prompt" data-copy-prompt="Apa saja record DNS publik untuk doma.xyz, dan apa fungsi record A, MX, TXT, NS, serta DS yang ditemukan?">Salin pertanyaan ↗</button></article>
-      <article><span>02 / DOMAIN REPORT</span><p>Buka https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Ringkas temuan HTTPS, TLS, DNS, dan status sumbernya. Pisahkan fakta dari hal yang belum diketahui.</p><button type="button" class="ds-copy-prompt" data-copy-prompt="Buka https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Ringkas temuan HTTPS, TLS, DNS, dan status sumbernya. Pisahkan fakta dari hal yang belum diketahui.">Salin pertanyaan ↗</button></article>
-      <article><span>03 / WEB3 NAMES</span><p>Periksa apakah DomainScope menampilkan kecocokan nama doma.xyz pada Doma, Ethereum ENS, atau Base Basenames. Jelaskan keterbatasan data indeksnya.</p><button type="button" class="ds-copy-prompt" data-copy-prompt="Periksa apakah DomainScope menampilkan kecocokan nama doma.xyz pada Doma, Ethereum ENS, atau Base Basenames. Jelaskan keterbatasan data indeksnya.">Salin pertanyaan ↗</button></article>
+      <article><span>01 / DNS RESEARCH</span><p>Open https://www.domainscopelab.xyz/ and inspect the DomainScope website. Then open https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Explain what DNS records this report is designed to check and what each record type means. Only report actual DNS answers if you can access the live results. If the results are loaded by JavaScript and are not visible to you, say so clearly and do not guess.</p><button type="button" class="ds-copy-prompt" data-copy-prompt="Open https://www.domainscopelab.xyz/ and inspect the DomainScope website. Then open https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Explain what DNS records this report is designed to check and what each record type means. Only report actual DNS answers if you can access the live results. If the results are loaded by JavaScript and are not visible to you, say so clearly and do not guess.">Copy prompt ↗</button></article>
+      <article><span>02 / DOMAIN REPORT</span><p>Visit https://www.domainscopelab.xyz/ and open https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Read the static methodology and explain which checks DomainScope performs for DNS, HTTPS, TLS, IANA context, and indexed Web3 names. Summarize live findings only if you can actually retrieve them. If JavaScript-rendered results are unavailable in your environment, identify them as unavailable rather than inventing values.</p><button type="button" class="ds-copy-prompt" data-copy-prompt="Visit https://www.domainscopelab.xyz/ and open https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Read the static methodology and explain which checks DomainScope performs for DNS, HTTPS, TLS, IANA context, and indexed Web3 names. Summarize live findings only if you can actually retrieve them. If JavaScript-rendered results are unavailable in your environment, identify them as unavailable rather than inventing values.">Copy prompt ↗</button></article>
+      <article><span>03 / WEB3 NAME COVERAGE</span><p>Open https://www.domainscopelab.xyz/ and inspect https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Using the page and its linked public sources, explain what DomainScope currently supports for Doma, Ethereum ENS, and Base Basenames. Separate live, indexed name-search coverage from wallet-level analytics or rankings. If the relevant results require JavaScript or an API you cannot access, state that limitation and do not claim a match or ownership.</p><button type="button" class="ds-copy-prompt" data-copy-prompt="Open https://www.domainscopelab.xyz/ and inspect https://www.domainscopelab.xyz/domain-report.html?domain=doma.xyz. Using the page and its linked public sources, explain what DomainScope currently supports for Doma, Ethereum ENS, and Base Basenames. Separate live, indexed name-search coverage from wallet-level analytics or rankings. If the relevant results require JavaScript or an API you cannot access, state that limitation and do not claim a match or ownership.">Copy prompt ↗</button></article>
     </div>
-    <p class="ds-agent-prompt-note">Contoh pertanyaan bukan hasil analisis. Data hanya tersedia setelah sumber terkait merespons; tidak ada angka atau temuan yang dijanjikan.</p>
-    <a class="text-link" href="/domain-report.html?domain=doma.xyz">Buka contoh Domain Report untuk doma.xyz →</a>
+    <p class="ds-agent-prompt-note">These are research prompts, not precomputed results. Do not infer live findings from static page copy. If a data source or JavaScript-rendered result is inaccessible, report that limitation clearly.</p>
+    <a class="text-link" href="/domain-report.html?domain=doma.xyz">Open the example Domain Report for doma.xyz →</a>
   </section>
 
   <section class="explore-section">
@@ -179,8 +179,8 @@
          const copied = document.execCommand("copy"); field.remove();
          if (!copied) throw new Error("Clipboard unavailable");
        }
-       button.textContent = "Tersalin ✓";
-     } catch (_) { button.textContent = "Gagal menyalin"; }
+       button.textContent = "Copied ✓";
+     } catch (_) { button.textContent = "Copy failed"; }
    });
  });
 

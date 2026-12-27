@@ -7,6 +7,7 @@ on:
       - fix/https-check-and-tld-ranking
       - planning/domainscope-web3-expansion
       - design/unified-experience-refresh
+      - fix/english-agent-prompts
   push:
     branches:
       - main
