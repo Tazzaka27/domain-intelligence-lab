@@ -116,10 +116,18 @@ const expectedTools = [
   "tld_registry_search",
   "domain_intelligence_report",
   "rdap_domain_lookup",
-  "tls_certificate_inspect"
+  "tls_certificate_inspect",
+  "web3_network_pulse"
 ];
+assert.equal(tools.length, 12, "MCP must expose exactly 12 tools.");
 for (const name of expectedTools) {
-  assert.ok(tools.some(tool => tool.name === name), `MCP tool missing: ${name}`);
+  const tool = tools.find(item => item.name === name);
+  assert.ok(tool, `MCP tool missing: ${name}`);
+  assert.ok(tool.title, `MCP title missing: ${name}`);
+  assert.equal(tool.annotations?.readOnlyHint, true, `MCP tool must be read-only: ${name}`);
+  assert.equal(tool.annotations?.destructiveHint, false);
+  assert.equal(tool.annotations?.idempotentHint, true);
+  assert.equal(tool.annotations?.openWorldHint, true);
 }
 
 const called = await rpc("tools/call", 3, {
