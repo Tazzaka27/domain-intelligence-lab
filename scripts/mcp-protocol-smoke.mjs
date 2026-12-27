@@ -32,9 +32,13 @@ globalThis.fetch = async (input, init = {}) => {
   });
 };
 
+const originalLog = console.log;
+const capturedLogs = [];
+console.log = (...args) => capturedLogs.push(args.join(" "));
+
 function decodeRpcBody(body, contentType = "") {
   if (contentType.includes("text/event-stream") || body.startsWith("event:")) {
-    const dataLine = body.split(/\\r?\\n/).find(line => line.startsWith("data:"));
+    const dataLine = body.split(/\r?\n/).find(line => line.startsWith("data:"));
     assert.ok(dataLine, "MCP SSE response must contain a data event.");
     return JSON.parse(dataLine.slice(5).trim());
   }
@@ -144,7 +148,18 @@ try {
   assert.equal(dmarcPayload.ok, true);
   assert.equal(dmarcPayload.domain, "_dmarc.example.com");
   assert.equal(fetchCalls.length, 2, "All external DNS calls must be mocked.");
-  console.log("DomainScope MCP protocol smoke test passed (network-independent mocks).");
+  const usageEvents = capturedLogs
+    .filter(line => line.includes('"event":"mcp_tool_call"'))
+    .map(line => JSON.parse(line));
+  assert.equal(usageEvents.length, 2, "Expected one usage event per MCP tool call.");
+  for (const event of usageEvents) {
+    assert.deepEqual(Object.keys(event).sort(), ["event", "ms", "ok", "tool"]);
+    assert.equal(event.event, "mcp_tool_call");
+    assert.equal(event.ok, true);
+    assert.ok(Number.isFinite(event.ms) && event.ms >= 0);
+  }
+  originalLog("DomainScope MCP protocol smoke test passed (network-independent mocks).");
 } finally {
   globalThis.fetch = originalFetch;
+  console.log = originalLog;
 }
