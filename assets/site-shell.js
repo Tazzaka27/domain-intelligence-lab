@@ -78,6 +78,7 @@
       footerNav.setAttribute("aria-label", "Footer");
       footer.appendChild(footerNav);
     }
+    footerNav.classList.add("ds-footer-nav");
     const footerLinks = [
       ["/domain-report.html", "Domain Intelligence"],
       ["/doma.html", "Wallet Explorer"],
