@@ -4,12 +4,14 @@
   const $ = id => document.getElementById(id);
   let latestPassport = null;
   let lastDomain = "";
+  let generating = false;
+  let activeController = null;
   const hostnamePattern = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
   const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
   const setText = (id, value) => { $(id).textContent = value ?? "—"; };
   const endpoint = (path, params) => path + "?" + new URLSearchParams(params).toString();
-  async function getJson(path, params) {
-    const response = await fetch(endpoint(path, params), { headers: { Accept: "application/json" } });
+  async function getJson(path, params, signal) {
+    const response = await fetch(endpoint(path, params), { headers: { Accept: "application/json" }, signal });
     const data = await response.json().catch(() => null);
     if (!response.ok || !data?.ok) throw new Error(data?.error || "Source temporarily unavailable.");
     return data;
@@ -74,19 +76,25 @@
     };
   }
   async function generate(domain) {
+    if (generating || !form.isConnected) return;
+    generating = true;
+    activeController = new AbortController();
+    const signal = activeController.signal;
+    $("report-refresh").disabled = true;
     $("report-status").textContent = "Collecting DNS, HTTPS, Doma and IANA evidence for " + domain + "…";
     $("report-results").classList.add("report-hidden");
     $("report-submit").disabled = true;
     const labels = ["dns","dmarc","https","tls","doma","tld","ecosystem"];
     const settled = await Promise.allSettled([
-      getJson("/api/dns-lookup", { domain, types: "A,AAAA,CNAME,MX,TXT,NS,DS" }),
-      getJson("/api/dns-lookup", { domain: "_dmarc." + domain, types: "TXT" }),
-      getJson("/api/domain-https", { domain }),
-      getJson("/api/tls-inspect", { domain }),
-      getJson("/api/doma-names", { name: domain, take: "10", skip: "0" }),
-      getJson("/api/tld-registry", {}),
-      getJson("/api/domain-ecosystem", { name: domain })
+      getJson("/api/dns-lookup", { domain, types: "A,AAAA,CNAME,MX,TXT,NS,DS" }, signal),
+      getJson("/api/dns-lookup", { domain: "_dmarc." + domain, types: "TXT" }, signal),
+      getJson("/api/domain-https", { domain }, signal),
+      getJson("/api/tls-inspect", { domain }, signal),
+      getJson("/api/doma-names", { name: domain, take: "10", skip: "0" }, signal),
+      getJson("/api/tld-registry", {}, signal),
+      getJson("/api/domain-ecosystem", { name: domain }, signal)
     ]);
+    if (signal.aborted || !form.isConnected) return;
     const results = { errors: {}, sources: {} };
     settled.forEach((item, index) => {
       const key = labels[index];
@@ -112,14 +120,15 @@
     setText("result-domain", domain);
     setText("result-generated", "Generated " + new Date(latestPassport.generatedAt).toLocaleString());
     const successful = labels.filter(key => results[key] && (key !== "tls" || results.tls.tlsAvailable)).length;
-    setText("result-summary", successful + " of " + labels.length + " source checks returned data. Review each source and timestamp below.");
-    setText("https-value", results.https ? (results.https.httpsReachable ? "Reachable" : "Not reachable") : "Unavailable");
+    const attention = (results.https?.httpStatus >= 300 && results.https?.httpStatus < 400 ? 1 : 0) + (results.tls?.tlsAvailable && results.tls?.certificate?.status !== "trusted" ? 1 : 0);
+    setText("result-summary", successful + " of " + labels.length + " sources returned data · " + attention + " item(s) need review. A response does not mean a domain is secure or healthy.");
+    setText("https-value", results.https ? (results.https.httpStatus >= 300 && results.https.httpStatus < 400 ? "Redirect detected" : results.https.httpsReachable ? "Reachable" : "Not confirmed") : "Unavailable");
     setText("https-detail", results.https ? "HTTP status " + (results.https.httpStatus ?? "not returned") + ". " + (results.https.note || "") : results.errors.https);
     const tlsCert = results.tls?.certificate;
     setText("tls-value", results.tls?.tlsAvailable ? (tlsCert?.status === "trusted" ? "Trusted" : "Untrusted") : "Unavailable");
     setText("tls-detail", results.tls?.tlsAvailable ? [tlsCert?.hostnameMatched ? "Hostname matches" : "Hostname mismatch", tlsCert?.chainTrusted ? "Trusted chain" : "Untrusted chain", tlsCert?.validity || "Validity unknown", Number.isFinite(tlsCert?.daysUntilExpiry) ? tlsCert.daysUntilExpiry + " days until expiry" : "", "Protocol " + (results.tls.protocol || "n/a")].filter(Boolean).join(" · ") : results.tls?.note || results.errors.tls || "No TLS certificate observation returned.");
-    setText("doma-value", results.doma ? String(results.doma.items?.length || 0) + " matches" : "Unavailable");
-    setText("doma-detail", results.doma ? "Doma indexed search returned " + (results.doma.totalCount ?? results.doma.items?.length ?? 0) + " record(s)." : results.errors.doma);
+    setText("doma-value", results.doma ? ((results.doma.items?.length || 0) ? String(results.doma.items.length) + " matches" : "No indexed match") : "Unavailable");
+    setText("doma-detail", results.doma ? ((results.doma.items?.length || 0) ? "Doma indexed search returned " + (results.doma.totalCount ?? results.doma.items.length) + " record(s)." : "The source responded, but no matching indexed Doma name was found. This is not a failed check.") : results.errors.doma);
     setText("tld-value", results.tld?.record ? "." + results.tld.record.name : "Unavailable");
     setText("tld-detail", results.tld?.record ? [results.tld.record.type, results.tld.record.status, results.tld.record.manager].filter(Boolean).join(" · ") : results.errors.tld || "No registry match.");
     if (results.dns) renderDns(results.dns); else $("dns-records").textContent = results.errors.dns;
@@ -148,22 +157,50 @@
     setText("ecosystem-base", results.ecosystem ? (baseExact ? "Exact: " + baseExact.name + " · " + baseExact.status : (results.ecosystem.base?.items?.length || 0) + " indexed matches") + " · block " + (results.ecosystem.base?.asOf?.["8453"]?.block_number || "n/a") : "Unavailable");
     $("report-evidence").innerHTML = Object.entries(results.sources).map(([key, source]) => '<li><strong>' + safe(key.toUpperCase()) + ':</strong> ' + safe(source.state) + ' · ' + safe(source.source) + ' · ' + safe(source.checkedAt || "timestamp unavailable") + (source.error ? ' — ' + safe(source.error) : "") + '</li>').join("");
     $("report-results").classList.remove("report-hidden");
-    $("report-status").textContent = "Report generated. " + successful + " of " + labels.length + " sources returned data; unavailable sources are clearly marked.";
+    $("report-status").textContent = "Report generated. Source responses are available below; review flags and limitations before drawing conclusions.";
+    generating = false;
+    activeController = null;
     $("report-submit").disabled = false;
+    $("report-refresh").disabled = false;
   }
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const domain = $("report-domain").value.trim().toLowerCase().replace(/\.$/, "");
     if (!hostnamePattern.test(domain)) { $("report-status").textContent = "Enter a valid public hostname, for example example.com."; return; }
-    try { await generate(domain); } catch { $("report-submit").disabled = false; $("report-status").textContent = "The report could not be generated. Please retry in a moment."; }
+    try { await generate(domain); } catch {
+      generating = false;
+      activeController = null;
+      $("report-submit").disabled = false;
+      $("report-refresh").disabled = false;
+      $("report-status").textContent = "The report could not be generated. Please retry in a moment.";
+    }
   });
   $("report-refresh").addEventListener("click", () => { if (lastDomain) generate(lastDomain); });
   $("passport-download").addEventListener("click", () => {
     if (!latestPassport) return;
     const blob = new Blob([JSON.stringify(latestPassport, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob); const link = document.createElement("a");
-    link.href = url; link.download = lastDomain + "-domain-passport.json"; link.click(); URL.revokeObjectURL(url);
+    link.href = url; link.download = lastDomain + "-domain-passport.json"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+  const cleanup = () => {
+    if (form.isConnected) return;
+    activeController?.abort();
+    document.removeEventListener("domainscope:pagechange", cleanup);
+  };
+  document.addEventListener("domainscope:pagechange", cleanup);
+
+  const initialDomain = new URLSearchParams(window.location.search).get("domain");
+  if (initialDomain && hostnamePattern.test(initialDomain.trim())) {
+    $("report-domain").value = initialDomain.trim().toLowerCase();
+    generate(initialDomain.trim().toLowerCase()).catch(() => {
+      generating = false;
+      activeController = null;
+      $("report-submit").disabled = false;
+      $("report-refresh").disabled = false;
+      $("report-status").textContent = "The report could not be generated. Please retry in a moment.";
+    });
+  }
   $("passport-copy").addEventListener("click", async () => {
     if (!latestPassport) return;
     try { await navigator.clipboard.writeText(JSON.stringify(latestPassport, null, 2)); $("passport-copy").textContent = "Copied"; }
