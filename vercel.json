@@ -26,6 +26,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/mcpConnect",
+      "destination": "/api/mcp"
+    },
+    {
       "source": "/api/rdap-lookup",
       "destination": "/api/tld-registry?mode=rdap"
     },
