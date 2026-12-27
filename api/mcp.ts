@@ -143,7 +143,7 @@ const handler = createMcpHandler((server) => {
   server.registerTool(
     "domainscope_health",
     {
-      description: "Check whether DomainScope can authenticate to the Doma Mainnet Subgraph. Returns the source and check timestamp; does not reveal credentials.",
+      description: "Check whether DomainScope can authenticate to the Doma Mainnet Subgraph. This is an agent-facing health tool, not a public website connection-test panel. Returns the source and check timestamp; does not reveal credentials.",
       inputSchema: z.object({})
     },
     async () => resultForMcp(await invokeApi(domaStatusHandler, { mode: "status" }))
@@ -354,6 +354,16 @@ const handler = createMcpHandler((server) => {
       };
       return resultForMcp({ statusCode: 200, data: { ok: true, passport } });
     }
+  );
+
+
+  server.registerTool(
+    "web3_network_pulse",
+    {
+      description: "Read a point-in-time Network Pulse snapshot for Ethereum and Base, including latest block height, block age, RPC-reported gas price and public RPC latency. No wallet connection or transaction signing. Sources and limitations are included.",
+      inputSchema: z.object({})
+    },
+    async () => resultForMcp(await invokeApi(domainEcosystemHandler, { mode: "network-pulse" }))
   );
 
 });
