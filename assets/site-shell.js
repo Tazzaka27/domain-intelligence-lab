@@ -71,7 +71,7 @@
 
   const footer = document.querySelector(".site-footer, .about-footer, footer");
   if (footer) {
-    let footerNav = footer.querySelector(".ds-footer-nav");
+    let footerNav = footer.querySelector(".ds-footer-nav, nav[aria-label=\"Footer\"]");
     if (!footerNav) {
       footerNav = document.createElement("nav");
       footerNav.className = "ds-footer-nav";
