@@ -1,5 +1,6 @@
 // Privacy-conscious GA4 page measurement for DomainScope.
-if (!window.__domainscopeGa4Initialized) {
+// Send GA4 events only from the canonical production hostname; ignore Vercel previews and localhost.
+if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4Initialized) {
   window.__domainscopeGa4Initialized = true;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function(){ window.dataLayer.push(arguments); };
