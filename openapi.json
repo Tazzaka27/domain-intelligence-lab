@@ -11,44 +11,6 @@
     }
   ],
   "paths": {
-    "/api/doma-status": {
-      "get": {
-        "summary": "Check Doma Subgraph connection",
-        "responses": {
-          "200": {
-            "description": "Connection test result",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean"
-                    },
-                    "service": {
-                      "type": "string"
-                    },
-                    "network": {
-                      "type": "string"
-                    },
-                    "checkedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Server-side Doma API key is not configured"
-          },
-          "502": {
-            "description": "Upstream connection or GraphQL failure"
-          }
-        }
-      }
-    },
     "/api/doma-names": {
       "get": {
         "summary": "Search or browse indexed Doma domain records",
