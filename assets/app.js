@@ -1,5 +1,4 @@
 /* Shared page bootstrap. Native document navigation keeps page assets in sync. */
-   after each internal page transition. Keep page-scoped declarations local. */
 (() => {
 
 document.querySelectorAll('#year').forEach(e => {
