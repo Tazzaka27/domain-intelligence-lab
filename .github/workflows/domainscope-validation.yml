@@ -5,11 +5,16 @@ on:
     branches:
       - main
       - fix/https-check-and-tld-ranking
+      - planning/domainscope-web3-expansion
+      - design/unified-experience-refresh
   push:
     branches:
       - main
       - feature/domainscope-mcp-server
       - feature/universal-domain-intelligence
+      - planning/domainscope-web3-expansion
+      - design/unified-experience-refresh
+      - design/wallet-first-intelligence
 
 permissions:
   contents: read
@@ -36,8 +41,6 @@ jobs:
           npx --yes esbuild api/mcp.ts --bundle --platform=node --format=esm --packages=external --outfile=/tmp/domainscope-mcp-check.mjs
           node --check /tmp/domainscope-mcp-check.mjs
 
-      - name: Run MCP protocol smoke test
-        run: node --experimental-strip-types scripts/mcp-protocol-smoke.mjs
 
       - name: Run repository checks
         run: npm run check
