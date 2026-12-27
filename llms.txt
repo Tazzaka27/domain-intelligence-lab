@@ -49,17 +49,19 @@
 
 ## Public read-only API
 - GET /api/doma-names
-- GET /api/doma-activities
-- GET /api/doma-schema
-- GET /api/doma-wallet
-- GET /api/doma-wallet-activity
+- GET /api/doma-activities (not allowed to crawlers by robots.txt)
+- GET /api/doma-schema (not allowed to crawlers by robots.txt)
+- GET /api/doma-wallet (wallet endpoint; crawler access disallowed)
+- GET /api/doma-wallet-activity (wallet endpoint; crawler access disallowed)
 - GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records
-- GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail.
-- GET /api/domain-ecosystem?mode=network-pulse — point-in-time Ethereum and Base public RPC snapshot.
+- GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail (not allowed to crawlers; multiple upstream lookups).
+- GET /api/domain-ecosystem?mode=network-pulse — point-in-time Ethereum and Base public RPC snapshot (not allowed to crawlers; multiple upstream RPC calls).
 - GET /api/domain-https
 - GET /api/tls-inspect?domain=example.com — public TLS certificate metadata with hostname match, chain trust, validity and expiry; pinned public IPv4 destination
 - GET /api/rdap-lookup?domain=example.com — authoritative HTTPS RDAP registration metadata
 - GET /api/tld-registry
+
+Crawler policy: robots.txt permits /api/mcp and selected rate-limited public GET research endpoints. Wallet routes and /api/domain-ecosystem remain disallowed; that route can fan out to multiple indexer and RPC requests for Network Pulse.
 
 Base URL: https://www.domainscopelab.xyz
 
