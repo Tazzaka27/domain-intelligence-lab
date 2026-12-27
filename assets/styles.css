@@ -900,35 +900,6 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
 @media(max-width:760px){.dns-page{padding:32px 18px 70px}.dns-hero{grid-template-columns:1fr;padding:27px 22px}.dns-hero-orbit{width:135px;height:135px;font-size:27px}.dns-record-grid,.dns-explain-grid{grid-template-columns:1fr}.dns-search-panel,.dns-output-wrap{padding:20px}.streak-path{padding:18px}.streak-week{gap:5px}.streak-day{padding:9px 2px}.streak-day span{font-size:9px}.streak-day b{width:26px;height:26px}.streak-path-heading{align-items:flex-start;flex-direction:column}}@media(prefers-reduced-motion:reduce){.dns-hero-orbit:before,.dns-hero-orbit:after,.streak-reward.is-unlocked,.reward-spark{animation:none!important}}
 
 
-/* Compact DomainScope Radio: fixed to the lower-left, never covers page cards */
-.ds-mini-radio{position:fixed;left:14px;bottom:14px;z-index:80;font-family:Inter,system-ui,sans-serif;color:var(--text)}
-.ds-radio-toggle-panel{width:42px;height:42px;border-radius:50%;border:1px solid rgba(91,214,197,.5);background:rgba(13,28,41,.96);color:var(--accent);font-size:19px;box-shadow:0 5px 18px rgba(0,0,0,.3);cursor:pointer;backdrop-filter:blur(12px)}
-.ds-radio-panel{width:min(285px,calc(100vw - 28px));margin-bottom:8px;padding:12px;border:1px solid rgba(91,214,197,.32);border-radius:14px;background:rgba(7,17,27,.97);box-shadow:0 12px 34px rgba(0,0,0,.34);backdrop-filter:blur(14px)}
-.ds-radio-panel[hidden]{display:none}
-.ds-radio-head{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font:9px 'DM Mono',monospace;letter-spacing:1px}
-.ds-radio-close{border:0;background:transparent;color:var(--muted);font-size:19px;cursor:pointer}
-.ds-radio-info{display:flex;flex-direction:column;gap:3px;margin:10px 0}
-.ds-radio-title{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ds-radio-artist{font-size:10px;color:var(--muted)}
-.ds-radio-actions{display:flex;align-items:center;gap:7px}
-.ds-radio-actions button{width:29px;height:29px;flex:0 0 29px;border:1px solid var(--line);border-radius:50%;background:#102536;color:var(--text);font-size:10px;cursor:pointer}
-.ds-radio-actions .ds-radio-play{background:var(--accent);border-color:var(--accent);color:#07111b;font-weight:800}
-.ds-radio-volume{width:74px;margin-left:auto;accent-color:var(--accent)}
-.ds-radio-trackline{display:flex;align-items:center;gap:8px;margin-top:10px}
-.ds-radio-current{flex:0 0 auto;color:var(--muted);font:9px 'DM Mono',monospace}
-.ds-radio-select{width:100%;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:#091722;color:var(--text);font-size:10px}
-@media(max-width:520px){.ds-mini-radio{left:10px;bottom:10px}.ds-radio-panel{width:min(265px,calc(100vw - 20px))}}
-
-/* Radio collapsed state: small circular mark only */
-.ds-mini-radio .ds-radio-toggle-panel{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;background:#0d1c29!important;border:1px solid rgba(91,214,197,.55)!important;box-shadow:0 3px 12px rgba(0,0,0,.28)!important}
-.ds-mini-radio .ds-radio-orbit{display:block;width:13px;height:13px;border:2px solid #5bd6c5;border-radius:50%;position:relative}
-.ds-mini-radio .ds-radio-orbit:before{content:"";position:absolute;width:5px;height:5px;right:-3px;top:-3px;border-radius:50%;background:#79b8ff}
-.ds-mini-radio .ds-radio-panel{box-sizing:border-box!important}
-.ds-mini-radio .ds-radio-panel:not([hidden]){display:block!important}
-.ds-mini-radio .ds-radio-actions{display:flex!important}
-.ds-mini-radio .ds-radio-head,.ds-mini-radio .ds-radio-info,.ds-mini-radio .ds-radio-trackline{display:flex!important}
-.ds-mini-radio .ds-radio-info{flex-direction:column!important}
-
 
 /* Mobile homepage spacing correction */
 @media (max-width: 760px) {
@@ -1001,22 +972,6 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
 }
 
 
-/* DomainScope Radio: compact panel and clear close control */
-.ds-mini-radio{left:12px;bottom:12px;max-width:calc(100vw - 24px)}
-.ds-radio-panel{width:min(210px,calc(100vw - 24px));padding:9px;border-radius:11px}
-.ds-radio-head{font-size:8px;min-height:22px}
-.ds-radio-close{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;background:#102536;color:var(--text);font-size:17px;line-height:1}
-.ds-radio-info{margin:6px 0;gap:2px}
-.ds-radio-title{font-size:10px}
-.ds-radio-artist{font-size:8px}
-.ds-radio-actions{gap:4px}
-.ds-radio-actions button{width:25px;height:25px;flex-basis:25px;font-size:9px}
-.ds-radio-volume{width:48px}
-.ds-radio-trackline{margin-top:7px;gap:5px}
-.ds-radio-current{font-size:7px}
-.ds-radio-select{font-size:8px;padding:4px 5px}
-@media(max-width:520px){.ds-mini-radio{left:10px;bottom:10px}.ds-radio-panel{width:min(205px,calc(100vw - 20px));padding:8px}}
-
 
 /* Final responsive system — shared by every DomainScope page */
 .ds-mobile-menu-button{display:none}
@@ -1039,8 +994,8 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
   .grid,.explore-grid,.dns-record-grid,.dns-explain-grid{grid-template-columns:minmax(0,1fr)}
   .inputrow{min-width:0}
   .site-footer{width:100%;padding:22px 16px;flex-wrap:wrap}
-  .ds-mini-radio{left:auto!important;right:12px!important;bottom:14px!important;max-width:calc(100vw - 24px)}
-  .ds-radio-panel{width:min(235px,calc(100vw - 24px))!important}
+
+
   .ds-floating-streak{right:12px;bottom:58px;max-width:calc(100vw - 24px)}
   body:has(.wallet-intelligence-panel) main{padding:26px 12px 110px}
   .wallet-intelligence-panel,.wallet-rank-hero,.wallet-volume-card,.wallet-breakdown,.wallet-rank-guide,.wallet-recent{width:100%;max-width:100%;min-width:0}
@@ -1085,55 +1040,16 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
 
 
 /* Hotfix: neutralize generic aside/card rules on the fixed radio control */
-.ds-mini-radio{
-  position:fixed!important;
-  left:auto!important;
-  right:14px!important;
-  bottom:14px!important;
-  z-index:1000!important;
-  display:block!important;
-  width:auto!important;
-  max-width:calc(100vw - 28px)!important;
-  min-width:0!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  color:var(--text);
-}
-.ds-mini-radio .ds-radio-toggle-panel{
-  display:grid!important;
-  place-items:center!important;
-  width:44px!important;
-  height:44px!important;
-  min-width:44px!important;
-  min-height:44px!important;
-  margin:0!important;
-  padding:0!important;
-  border:1px solid rgba(91,214,197,.55)!important;
-  border-radius:50%!important;
-  background:#0d1c29!important;
-  box-shadow:0 5px 18px rgba(0,0,0,.35)!important;
-}
-.ds-mini-radio .ds-radio-panel{
-  width:min(260px,calc(100vw - 28px))!important;
-  max-width:calc(100vw - 28px)!important;
-  margin:0 0 9px!important;
-  padding:12px!important;
-  border:1px solid rgba(91,214,197,.32)!important;
-  border-radius:14px!important;
-  background:rgba(7,17,27,.98)!important;
-  box-shadow:0 12px 34px rgba(0,0,0,.42)!important;
-}
-.ds-mini-radio .ds-radio-panel[hidden]{display:none!important}
-.ds-mini-radio .ds-radio-actions{display:flex!important;align-items:center;gap:7px}
-.ds-mini-radio .ds-radio-actions button{flex:0 0 30px;width:30px;height:30px;padding:0}
-.ds-mini-radio .ds-radio-volume{width:65px;min-width:40px}
+
+
+
+
+
+
+
 @media(max-width:760px){
-  .ds-mini-radio{right:12px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;left:auto!important}
-  body:has(.wallet-intelligence-panel) .ds-mini-radio{right:12px!important;left:auto!important}
+
+
   .wallet-rank-hero{
     display:flex!important;
     flex-direction:column!important;
@@ -1152,24 +1068,11 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
 
 
 /* Launch-critical mobile overrides: isolate the radio from generic article/aside styles. */
-.ds-mini-radio{
-  position:fixed!important;left:12px!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;
-  z-index:1200!important;display:block!important;width:42px!important;height:auto!important;min-width:0!important;max-width:calc(100vw - 24px)!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
-  box-shadow:none!important;overflow:visible!important;pointer-events:none!important;
-}
-.ds-mini-radio>*{pointer-events:auto}
-.ds-mini-radio .ds-radio-toggle-panel{
-  display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
-  margin:0!important;padding:0!important;border:1px solid rgba(91,214,197,.55)!important;border-radius:50%!important;
-  background:rgba(13,28,41,.98)!important;color:var(--accent)!important;box-shadow:0 5px 18px rgba(0,0,0,.32)!important;
-}
-.ds-mini-radio .ds-radio-panel{
-  position:absolute!important;left:0!important;right:auto!important;bottom:50px!important;width:min(285px,calc(100vw - 24px))!important;
-  margin:0!important;padding:12px!important;border:1px solid rgba(91,214,197,.32)!important;border-radius:14px!important;
-  background:rgba(7,17,27,.98)!important;box-shadow:0 12px 34px rgba(0,0,0,.4)!important;overflow:visible!important;
-}
-.ds-mini-radio .ds-radio-panel[hidden]{display:none!important}
+
+
+
+
+
 @media(max-width:760px){
   #wallet-explorer{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:28px 0 70px!important;padding:0!important}
   #wallet-explorer>*,#doma-wallet-form,#doma-wallet-result{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
