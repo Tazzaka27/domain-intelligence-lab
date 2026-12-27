@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [openapiText, robots, sitemap, css, app, dnsApi, dnsName, httpsApi, tlsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText, privacy, rdapPage, rdapScript, vercelText] = await Promise.all([
+const [openapiText, robots, sitemap, css, app, dnsApi, dnsName, httpsApi, tlsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText, privacy, rdapPage, rdapScript, vercelText, siteShell] = await Promise.all([
   read("openapi.json"), read("robots.txt"), read("sitemap.xml"), read("assets/styles.css"),
   read("assets/app.js"), read("api/dns-lookup.js"), read("lib/dns-name.js"), read("api/domain-https.js"), read("lib/tls-inspect.js"),
   read("api/doma-leaderboard.js"), read("docs.html"), read("knowledge.html"), read("llms.txt"), read("agents.md"),
-  read("api/mcp.ts"), read("package.json"), read("privacy.html"), read("rdap.html"), read("assets/rdap.js"), read("vercel.json")
+  read("api/mcp.ts"), read("package.json"), read("privacy.html"), read("rdap.html"), read("assets/rdap.js"), read("vercel.json"), read("assets/site-shell.js")
 ]);
 const openapi = JSON.parse(openapiText);
 const packageJson = JSON.parse(packageText);
@@ -134,10 +134,10 @@ for (const [name, source] of [
 }
 
 
-const [agentHubPage, securityPage, streakPage, dnsReportScript, dnsLookupApiForIdn, ecosystemApiForIdn, tlsInspectorForIdn, mcpSourceForIdn, siteShell] = await Promise.all([
+const [agentHubPage, securityPage, streakPage, dnsReportScript, dnsLookupApiForIdn, ecosystemApiForIdn, tlsInspectorForIdn, mcpSourceForIdn] = await Promise.all([
   read("agent-hub.html"), read("security.html"), read("streak.html"),
   read("assets/domain-report.js"), read("api/dns-lookup.js"),
-  read("api/domain-ecosystem.js"), read("lib/tls-inspect.js"), read("api/mcp.ts"), read("assets/site-shell.js")
+  read("api/domain-ecosystem.js"), read("lib/tls-inspect.js"), read("api/mcp.ts")
 ]);
 for (const [name, page] of [
   ["Agent Hub", agentHubPage], ["Privacy", privacy],
