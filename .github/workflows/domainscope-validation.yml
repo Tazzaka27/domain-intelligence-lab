@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - main
+      - fix/domainscope-audit-stabilization
       - feature/domainscope-mcp-server
       - feature/universal-domain-intelligence
       - planning/domainscope-web3-expansion
