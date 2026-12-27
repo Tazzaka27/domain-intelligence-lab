@@ -134,7 +134,7 @@ for (const [name, source] of [
 }
 
 
-const [agentHubPage, securityPage, streakPage, dnsReportScript, dnsLookupApi, ecosystemApi, tlsInspector, mcpSource] = await Promise.all([
+const [agentHubPage, securityPage, streakPage, dnsReportScript, dnsLookupApiForIdn, ecosystemApiForIdn, tlsInspectorForIdn, mcpSourceForIdn] = await Promise.all([
   read("agent-hub.html"), read("security.html"), read("streak.html"),
   read("assets/domain-report.js"), read("api/dns-lookup.js"),
   read("api/domain-ecosystem.js"), read("lib/tls-inspect.js"), read("api/mcp.ts")
@@ -148,8 +148,8 @@ for (const [name, page] of [
 assert.match(app, /new URL\(/, "Homepage DNS input must normalize pasted URLs to hostnames");
 assert.match(dnsReportScript, /new URL\(/, "Domain Intelligence input must normalize pasted URLs to hostnames");
 for (const [name, source] of [
-  ["DNS query validator", dnsName], ["DNS API", dnsLookupApi],
-  ["Domain ecosystem API", ecosystemApi], ["TLS inspector", tlsInspector], ["MCP API", mcpSource]
+  ["DNS query validator", dnsName], ["DNS API", dnsLookupApiForIdn],
+  ["Domain ecosystem API", ecosystemApiForIdn], ["TLS inspector", tlsInspectorForIdn], ["MCP API", mcpSourceForIdn]
 ]) {
   assert.match(source, /xn--\[a-z0-9-\]\{2,59\}/, name + " must accept IDN punycode TLDs");
 }
