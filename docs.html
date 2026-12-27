@@ -50,7 +50,8 @@
     <pre><code>VISITOR / RESEARCH CLIENT
         |
         +--> /doma.html -------- Doma domain + wallet interface
-        +--> /research.html ---- public DNS + HTTPS research
+        +--> /domain-report.html - unified DNS, registration + infrastructure report
+        +--> /research.html ---- redirects to Domain Intelligence DNS evidence
         +--> /tlds.html -------- IANA TLD registry explorer
         +--> /knowledge.html --- learning material
         +--> /domain-report.html - evidence-backed Domain Passport
@@ -64,7 +65,7 @@ PUBLIC READ-ONLY API
         +--> /api/dns-lookup --- public DNS record lookup
         +--> /api/domain-https - guarded HTTPS reachability check
         +--> /api/tls-inspect -- pinned TLS certificate metadata
-        +--> /api/domain-ecosystem - indexed Ethereum ENS + Base Basenames
+        +--> /api/domain-ecosystem - indexed ENS/Basenames + Ethereum/Base Network Pulse
         +--> /api/tld-registry - IANA TLD registry source</code></pre>
   </section>
 
@@ -79,7 +80,7 @@ PUBLIC READ-ONLY API
         <tr><td class="endpoint">GET /api/doma-schema</td><td>None</td><td>Returns selected GraphQL schema metadata used to inspect available Doma fields.</td></tr>
         <tr><td class="endpoint">GET /api/doma-wallet</td><td><code>address</code> required</td><td>Returns wallet activity counts, Doma leaderboard information, and official wallet-level data when available.</td></tr>
         <tr><td class="endpoint">GET /api/doma-wallet-activity</td><td><code>address</code> required, <code>take</code>, <code>skip</code>, <code>summary=true</code> optional</td><td>Returns indexed wallet activity. Summary mode calculates indexed swap activity volume and may take longer.</td></tr>
-        <tr><td class="endpoint">GET /api/domain-ecosystem</td><td><code>name</code> required</td><td>Searches indexed Ethereum ENS and Base Basenames records, with per-chain block metadata. Results are indexed observations, not live RPC verification.</td></tr>
+        <tr><td class="endpoint">GET /api/domain-ecosystem</td><td><code>name</code> for indexed name search, or <code>mode=network-pulse</code></td><td>Searches indexed Ethereum ENS and Base Basenames records, or returns a point-in-time Ethereum and Base public RPC snapshot with block height, block age, RPC-reported gas price and server-region latency.</td></tr>
         <tr><td class="endpoint">GET /api/dns-lookup</td><td><code>domain</code> required, <code>types</code> optional</td><td>Queries public A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS. Supports service-label names such as <code>_dmarc.example.com</code> and <code>_sip._tcp.example.com</code>.</td></tr>
         <tr><td class="endpoint">GET /api/domain-https</td><td><code>domain</code> required</td><td>Checks whether an HTTPS HEAD request can reach a public hostname.</td></tr>
         <tr><td class="endpoint">GET /api/tls-inspect</td><td><code>domain</code> required</td><td>Inspects the public TLS certificate, hostname match, trust, validity, expiry, issuer, fingerprint, and negotiated protocol/cipher.</td></tr>
@@ -100,6 +101,8 @@ PUBLIC READ-ONLY API
     <pre><code>curl "https://www.domainscopelab.xyz/api/doma-activities?name=example&take=20&skip=0"</code></pre>
     <h3>Inspect a wallet</h3>
     <pre><code>curl "https://www.domainscopelab.xyz/api/doma-wallet?address=0x0000000000000000000000000000000000000000"</code></pre>
+    <h3>Read Network Pulse observations</h3>
+    <pre><code>curl "https://www.domainscopelab.xyz/api/domain-ecosystem?mode=network-pulse"</code></pre>
     <h3>Inspect public DNS records</h3>
     <pre><code>curl "https://www.domainscopelab.xyz/api/dns-lookup?domain=example.com"</code></pre>
     <h3>Check HTTPS reachability</h3>
@@ -171,7 +174,7 @@ PUBLIC READ-ONLY API
 
   <section>
     <h2>07 / Model Context Protocol (MCP)</h2>
-    <p>DomainScope provides a public, read-only MCP server over Streamable HTTP. Connect an MCP-compatible assistant directly to the endpoint below; the server exposes tools for Doma domain records and activity, Doma wallet profiles and bounded activity pages, public DNS lookups, HTTPS reachability checks, and IANA TLD registry searches.</p>
+    <p>DomainScope provides a public, read-only MCP server over Streamable HTTP. Connect an MCP-compatible assistant directly to the endpoint below; the server exposes tools for Doma domain records and activity, Doma wallet profiles and bounded activity pages, public DNS lookups, HTTPS reachability checks, IANA TLD registry searches, RDAP and TLS observations, Domain Intelligence Reports, and Ethereum/Base Network Pulse.</p>
     <pre><code>https://www.domainscopelab.xyz/api/mcp</code></pre>
     <p><strong>Transport:</strong> Streamable HTTP · <strong>Access:</strong> public read-only tools · <strong>Authentication:</strong> not required for the documented public data tools.</p>
     <p><strong>Browser-origin policy:</strong> Native/server-side clients that omit the <code>Origin</code> header are supported. Browser clients are accepted only when their HTTPS origin matches this endpoint. Cross-origin browser clients are denied by default to protect against DNS rebinding; supporting one requires a separately reviewed origin allowlist.</p>
@@ -188,6 +191,7 @@ PUBLIC READ-ONLY API
       <li><code>domain_intelligence_report</code> — build an evidence-backed Domain Passport from DNS, HTTPS, Doma, IANA, Ethereum ENS and Base Basenames observations.</li>
       <li><code>rdap_domain_lookup</code> — look up public registration metadata and DNSSEC status while omitting personal registrant contacts.</li>
       <li><code>tls_certificate_inspect</code> — inspect public TLS certificate metadata, hostname match, trust, validity and expiry.</li>
+      <li><code>web3_network_pulse</code> — read Ethereum and Base latest block height, block age, RPC-reported gas price and public RPC latency from fixed public JSON-RPC endpoints.</li>
     </ul>
     <p class="callout">The MCP tools reuse DomainScope's existing server-side API handlers and their input validation and rate limits. Doma credentials remain server-side. No write, token transfer, DNS modification, or other account-changing tool is exposed. Preserve every source and retrieval timestamp returned by the tools.</p>
     <pre><code>claude mcp add --transport http domainscope https://www.domainscopelab.xyz/api/mcp</code></pre>
@@ -195,12 +199,17 @@ PUBLIC READ-ONLY API
   </section>
 
   <section>
-    <h2>08 / Domain Intelligence Report</h2>
+    <h2>08 / Network Pulse</h2>
+    <p>The <a href="/network-pulse.html">Network Pulse dashboard</a> and <code>GET /api/domain-ecosystem?mode=network-pulse</code> provide a point-in-time public RPC snapshot for Ethereum and Base. The <code>web3_network_pulse</code> MCP tool accepts no inputs. Block age is not a finality guarantee, gas price is not a complete transaction-fee quote, and latency is measured from the server region.</p>
+  </section>
+
+  <section>
+    <h2>09 / Domain Intelligence Report</h2>
     <p>The <a href="/domain-report.html">Domain Intelligence Report</a> combines public DNS, email-authentication presence, guarded HTTPS reachability, pinned TLS certificate trust and expiry observations, Doma indexed records, IANA TLD context, and indexed Ethereum ENS and Base Basenames observations. It exports a machine-readable Domain Passport with provenance, timestamps, and limitations. Indexed chain data is not live RPC verification or proof of ownership.</p>
   </section>
 
   <section>
-    <h2>09 / Machine-readable references</h2>
+    <h2>10 / Machine-readable references</h2>
     <ul>
       <li><a href="/openapi.json">OpenAPI 3.1 specification</a> — endpoint paths, parameters, and response content types.</li>
       <li><a href="/llms.txt">llms.txt</a> — compact project map and primary links.</li>
@@ -212,7 +221,7 @@ PUBLIC READ-ONLY API
   </section>
 
   <section>
-    <h2>10 / Attribution</h2>
+    <h2>11 / Attribution</h2>
     <p>DomainScope is an independent project. Doma, D3, IANA, and other third-party names and services remain the property of their respective owners. Consult upstream documentation for authoritative protocol specifications.</p>
     <ul><li><a href="https://docs.doma.xyz/" target="_blank" rel="noopener noreferrer">Doma documentation</a></li><li><a href="https://data.iana.org/TLD/" target="_blank" rel="noopener noreferrer">IANA TLD data</a></li><li><a href="/about.html">About DomainScope</a></li></ul>
   </section>
