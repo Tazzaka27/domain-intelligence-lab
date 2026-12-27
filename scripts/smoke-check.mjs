@@ -10,6 +10,7 @@ const [openapiText, robots, sitemap, css, app, dnsApi, dnsName, httpsApi, tlsApi
 ]);
 const openapi = JSON.parse(openapiText);
 const packageJson = JSON.parse(packageText);
+const vercelConfig = JSON.parse(vercelText);
 const reportPage = await read("domain-report.html");
 
 assert.equal(openapi.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
@@ -71,7 +72,6 @@ assert.match(agents, /\/security\.html/, "agents.md must link to the security po
 assert.match(privacy, /RDAP bootstrap and authoritative registry services/, "Privacy notice must disclose RDAP upstream processing");
 assert.match(rdapPage, /id="rdap-form"/, "RDAP page must expose its lookup form");
 assert.match(rdapScript, /\/api\/rdap-lookup/, "RDAP page must call the public lookup path");
-const vercelConfig = JSON.parse(vercelText);
 assert.ok(vercelConfig.rewrites.some(item => item.source === "/api/rdap-lookup" && item.destination === "/api/tld-registry?mode=rdap"), "RDAP route must reuse the registry function to stay within Vercel Hobby limits");
 assert.ok(vercelConfig.rewrites.some(item => item.source === "/api/tls-inspect" && item.destination === "/api/domain-https?mode=tls"), "TLS route must reuse the HTTPS function to stay within Vercel Hobby limits");
 assert.match(knowledge, /Doma & DNS Knowledge: Tokenized Domains — DomainScope/, "Knowledge page must use the current title");
