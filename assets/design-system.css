@@ -252,3 +252,10 @@ main > .eyebrow { margin-top: 0; }
 .ds-footer-nav a{color:var(--ds-muted,#91a6b7);text-decoration:none}
 .ds-footer-nav a:hover,.ds-footer-nav a:focus-visible{color:var(--ds-accent,#5bd6c5)}
 @media(max-width:760px){.ds-footer-nav{width:100%;margin:10px 0 0;gap:9px 13px}}
+
+
+/* Static, consistent footer links shared by every page. */
+.site-footer .ds-footer-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-left:auto}
+.site-footer .ds-footer-links a{color:var(--ds-muted);font-size:12px;text-decoration:none}
+.site-footer .ds-footer-links a:hover,.site-footer .ds-footer-links a:focus-visible{color:var(--ds-accent)}
+@media(max-width:760px){.site-footer .ds-footer-links{width:100%;margin:8px 0 0;gap:10px 14px}}
