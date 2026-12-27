@@ -140,7 +140,35 @@ function resultForMcp(result) {
 }
 
 const handler = createMcpHandler((server) => {
-  server.registerTool(
+  const toolTitles = {
+    domainscope_health: "Check DomainScope service health",
+    doma_search_domains: "Search Doma domains",
+    doma_get_domain_activity: "Read Doma domain activity",
+    doma_get_wallet_profile: "Read Doma wallet profile",
+    doma_get_wallet_activity: "Read Doma wallet activity",
+    dns_lookup: "Look up public DNS records",
+    https_reachability_check: "Check HTTPS reachability",
+    tld_registry_search: "Search the IANA TLD registry",
+    tls_certificate_inspect: "Inspect a TLS certificate",
+    rdap_domain_lookup: "Look up domain registration data",
+    domain_intelligence_report: "Generate a domain intelligence report",
+    web3_network_pulse: "Read Ethereum and Base network status"
+  };
+
+  function registerTool(name, config, callback) {
+    const toolConfig = {
+      ...config,
+      title: toolTitles[name] || name,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true
+      }
+    };
+    server.registerTool(name, toolConfig, callback);
+  }
+  registerTool(
     "domainscope_health",
     {
       description: "Check whether DomainScope can authenticate to the Doma Mainnet Subgraph. This is an agent-facing health tool, not a public website connection-test panel. Returns the source and check timestamp; does not reveal credentials.",
@@ -149,7 +177,7 @@ const handler = createMcpHandler((server) => {
     async () => resultForMcp(await invokeApi(domaStatusHandler, { mode: "status" }))
   );
 
-  server.registerTool(
+  registerTool(
     "doma_search_domains",
     {
       description: "Search or browse indexed tokenized-domain records from the Doma Mainnet Subgraph. Returns source, checkedAt, records, and pagination.",
@@ -166,7 +194,7 @@ const handler = createMcpHandler((server) => {
     }))
   );
 
-  server.registerTool(
+  registerTool(
     "doma_get_domain_activity",
     {
       description: "Read indexed activity history for one domain in the Doma Mainnet Subgraph. Results are indexed upstream data, not guaranteed complete raw-chain history.",
@@ -183,7 +211,7 @@ const handler = createMcpHandler((server) => {
     }))
   );
 
-  server.registerTool(
+  registerTool(
     "doma_get_wallet_profile",
     {
       description: "Read a Doma wallet's indexed activity counts, season leaderboard information, level, and official thresholds when available.",
@@ -194,7 +222,7 @@ const handler = createMcpHandler((server) => {
     async ({ address }) => resultForMcp(await invokeApi(domaWalletHandler, { address }))
   );
 
-  server.registerTool(
+  registerTool(
     "doma_get_wallet_activity",
     {
       description: "Read one bounded page of indexed Doma wallet activities. This tool does not run the expensive all-history volume summary.",
@@ -212,7 +240,7 @@ const handler = createMcpHandler((server) => {
     }))
   );
 
-  server.registerTool(
+  registerTool(
     "dns_lookup",
     {
       description: "Look up public A, AAAA, CNAME, MX, TXT, NS, or DS records using Google Public DNS-over-HTTPS. Results are point-in-time observations, not proof of ownership or security.",
@@ -227,7 +255,7 @@ const handler = createMcpHandler((server) => {
     }))
   );
 
-  server.registerTool(
+  registerTool(
     "https_reachability_check",
     {
       description: "Check whether HTTPS HEAD requests can reach a public hostname. The existing API rejects private/reserved IP destinations, pins the validated public IPv4 address, and does not follow redirects. This is not a full TLS or security audit.",
@@ -238,7 +266,7 @@ const handler = createMcpHandler((server) => {
     async ({ domain }) => resultForMcp(await invokeApi(domainHttpsHandler, { domain }))
   );
 
-  server.registerTool(
+  registerTool(
     "tld_registry_search",
     {
       description: "Search the cached IANA Root Zone TLD registry by extension name, registry type, or status. Returns a bounded result set with source metadata.",
@@ -271,14 +299,14 @@ const handler = createMcpHandler((server) => {
       });
     }
   );
-  server.registerTool("tls_certificate_inspect",{
+  registerTool("tls_certificate_inspect",{
     description:"Inspect a public TLS certificate: hostname match, chain trust, validity dates, expiry, issuer, subject, fingerprint, negotiated protocol and cipher. Only public IPv4 destinations are contacted and the selected address is pinned. Point-in-time diagnostic, not a full vulnerability audit.",
     inputSchema:z.object({domain:z.string().trim().min(3).max(253).regex(HOSTNAME).describe("Public DNS hostname, such as example.com.")})
   },async({domain})=>resultForMcp(await invokeApi(domainHttpsHandler,{mode:"tls",domain})));
 
-  server.registerTool("rdap_domain_lookup",{description:"Look up public domain registration metadata through the authoritative HTTPS RDAP service discovered from IANA bootstrap data. Returns registrar, registration events, status, nameservers and DNSSEC delegation while omitting personal registrant contacts.",inputSchema:z.object({domain:z.string().trim().min(3).max(253)})},async({domain})=>resultForMcp(await invokeApi(tldRegistryHandler,{mode:"rdap",domain})));
+  registerTool("rdap_domain_lookup",{description:"Look up public domain registration metadata through the authoritative HTTPS RDAP service discovered from IANA bootstrap data. Returns registrar, registration events, status, nameservers and DNSSEC delegation while omitting personal registrant contacts.",inputSchema:z.object({domain:z.string().trim().min(3).max(253)})},async({domain})=>resultForMcp(await invokeApi(tldRegistryHandler,{mode:"rdap",domain})));
 
-  server.registerTool(
+  registerTool(
     "domain_intelligence_report",
     {
       description: "Build an evidence-backed Domain Passport from public DNS and mail-authentication presence checks, guarded HTTPS reachability, pinned TLS certificate observations, Doma indexed-name search, and IANA TLD registry context. Ethereum ENS and Base Basenames are queried from an indexed-only third-party source with per-chain block metadata. Missing sources are reported as unavailable, never inferred.",
@@ -357,7 +385,7 @@ const handler = createMcpHandler((server) => {
   );
 
 
-  server.registerTool(
+  registerTool(
     "web3_network_pulse",
     {
       description: "Read a point-in-time Network Pulse snapshot for Ethereum and Base, including latest block height, block age, RPC-reported gas price and public RPC latency. No wallet connection or transaction signing. Sources and limitations are included.",
