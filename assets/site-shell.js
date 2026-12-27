@@ -68,4 +68,30 @@
   action.className = "header-link";
   action.href = "/docs.html";
   action.textContent = "Documentation ↗";
+
+  const footer = document.querySelector(".site-footer, .about-footer, footer");
+  if (footer) {
+    let footerNav = footer.querySelector(".ds-footer-nav");
+    if (!footerNav) {
+      footerNav = document.createElement("nav");
+      footerNav.className = "ds-footer-nav";
+      footerNav.setAttribute("aria-label", "Footer");
+      footer.appendChild(footerNav);
+    }
+    const footerLinks = [
+      ["/domain-report.html", "Domain Intelligence"],
+      ["/doma.html", "Wallet Explorer"],
+      ["/docs.html", "Docs"],
+      ["/about.html", "About"],
+      ["/streak.html", "Research streak"],
+      ["/privacy.html", "Privacy"],
+      ["/security.html", "Security"]
+    ];
+    footerNav.replaceChildren(...footerLinks.map(([href, label]) => {
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = label;
+      return link;
+    }));
+  }
 })();
