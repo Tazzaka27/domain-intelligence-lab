@@ -1,6 +1,12 @@
 name: MCP Registry
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "server.json"
+      - ".github/workflows/mcp-registry-publish.yml"
   pull_request:
     branches:
       - main
@@ -58,7 +64,7 @@ jobs:
   publish:
     name: Publish to Official MCP Registry
     needs: validate
-    if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
     runs-on: ubuntu-latest
     permissions:
       contents: read
