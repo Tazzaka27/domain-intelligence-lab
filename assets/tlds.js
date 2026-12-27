@@ -113,14 +113,34 @@
   function setError(message) {
     $('#tld-source-status').textContent='SOURCE UNAVAILABLE';
     $('#tld-source-status').style.color='#e5a995';
-    $('#tld-results').innerHTML='<div class="tld-empty">'+escapeHtml(message)+' <a href="https://www.iana.org/domains/root/db" target="_blank" rel="noopener noreferrer">Open IANA directly ↗</a></div>';
+    const panel = document.createElement('div');
+    panel.className = 'tld-empty';
+    panel.setAttribute('role', 'alert');
+    const detail = document.createElement('p');
+    detail.textContent = message;
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'button secondary';
+    retry.textContent = 'Try again';
+    retry.addEventListener('click', init);
+    const source = document.createElement('a');
+    source.href = 'https://www.iana.org/domains/root/db';
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    source.textContent = 'Open IANA directly ↗';
+    panel.append(detail, retry, source);
+    $('#tld-results').replaceChildren(panel);
     $('#tld-result-count').textContent='Registry data could not be loaded';
   }
 
   async function init() {
     try {
       const response=await fetch('/api/tld-registry');
-      const payload=await response.json();
+      const contentType=response.headers.get('content-type')||'';
+      if(!/json/i.test(contentType)) throw new Error('IANA registry data is temporarily unavailable. Please try again.');
+      let payload;
+      try { payload=await response.json(); }
+      catch (_) { throw new Error('IANA registry data is temporarily unavailable. Please try again.'); }
       if(!response.ok||!payload.ok||!Array.isArray(payload.domains)) throw new Error(payload.error||'Could not load IANA registry data.');
       state.all=payload.domains;
       $('#tld-source-status').textContent='LIVE IANA DATA';

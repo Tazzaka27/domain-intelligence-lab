@@ -6,7 +6,7 @@
   let lastDomain = "";
   let generating = false;
   let activeController = null;
-  const hostnamePattern = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+  const hostnamePattern = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
   const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
   const setText = (id, value) => { $(id).textContent = value ?? "—"; };
   const endpoint = (path, params) => path + "?" + new URLSearchParams(params).toString();
@@ -165,7 +165,13 @@
   }
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    const domain = $("report-domain").value.trim().toLowerCase().replace(/\.$/, "");
+    const rawDomain = $("report-domain").value.trim();
+    let domain = rawDomain;
+    try {
+      const candidate = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawDomain) ? rawDomain : "https://" + rawDomain);
+      if (!["http:", "https:"].includes(candidate.protocol) || candidate.username || candidate.password) throw new Error("Invalid URL");
+      domain = candidate.hostname.toLowerCase().replace(/\.$/, "");
+    } catch (_) { domain = ""; }
     if (!hostnamePattern.test(domain)) { $("report-status").textContent = "Enter a valid public hostname, for example example.com."; return; }
     try { await generate(domain); } catch {
       generating = false;

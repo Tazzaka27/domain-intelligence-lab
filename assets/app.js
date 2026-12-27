@@ -1,10 +1,16 @@
-/* Re-runnable page bootstrap: persistent navigation evaluates this shared script
-   after each internal page transition. Keep page-scoped declarations local. */
+/* Shared page bootstrap. Native document navigation keeps page assets in sync. */
 (() => {
 
 document.querySelectorAll('#year').forEach(e => {
   e.textContent = new Date().getFullYear();
 });
+
+async function readApiJson(response, fallbackMessage) {
+  const contentType = response.headers.get('content-type') || '';
+  if (!/json/i.test(contentType)) throw new Error(fallbackMessage);
+  try { return await response.json(); }
+  catch (_) { throw new Error(fallbackMessage); }
+}
 
 const f = document.querySelector('#dns-form');
 
@@ -12,10 +18,16 @@ if (f) {
   f.addEventListener('submit', async e => {
     e.preventDefault();
 
-    const d = document.querySelector('#domain').value.trim().toLowerCase();
+    const rawDomain = document.querySelector('#domain').value.trim();
+    let d = rawDomain;
+    try {
+      const candidate = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawDomain) ? rawDomain : 'https://' + rawDomain);
+      if (!['http:', 'https:'].includes(candidate.protocol) || candidate.username || candidate.password) throw new Error('Invalid URL');
+      d = candidate.hostname.toLowerCase().replace(/\.$/, '');
+    } catch (_) { d = ''; }
     const o = document.querySelector('#result');
 
-    const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+    const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
 
     if (!validDomain.test(d)) {
       o.textContent = 'Enter a valid hostname, such as example.com.';
@@ -26,7 +38,7 @@ if (f) {
 
     try {
       const response = await fetch('/api/dns-lookup?domain=' + encodeURIComponent(d));
-      const payload = await response.json();
+      const payload = await readApiJson(response, 'DNS lookup is temporarily unavailable. Please try again.');
       if (!response.ok || !payload.ok) throw new Error(payload.error || 'DNS lookup failed.');
       const rows = payload.records || [];
       const totalRecords = payload.summary?.answerCount ?? rows.reduce((sum, row) => sum + (row.answers || []).length, 0);
@@ -42,7 +54,12 @@ if (f) {
         catch (_) { button.textContent = 'Copy unavailable'; }
       }));
     } catch (err) {
-      o.textContent = err.message || 'DNS lookup unavailable right now. Try again later.';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'button secondary';
+      retry.textContent = 'Try again';
+      retry.addEventListener('click', () => f.requestSubmit());
+      o.replaceChildren(document.createTextNode(err.message || 'DNS lookup unavailable right now. Please try again.'), retry);
     }
   });
 }
@@ -761,293 +778,5 @@ if (!window.__domainScopeLogoMotionBound) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindDomainScopeLogo);
   else bindDomainScopeLogo();
 }
-
-
-// DomainScope Radio — stable loading and deterministic track starts
-(() => {
-  if (window.__domainScopeMiniRadio) return;
-  window.__domainScopeMiniRadio = true;
-  const tracks = [
-    { title: 'What I Know', artist: 'Dallerium', src: '/assets/music/dallerium-what-i-know.mp3' },
-    { title: 'See You Again', artist: 'Welvish', src: '/assets/music/welvish-see-you-again.mp3' },
-    { title: 'As You Fade Away', artist: 'NEFFEX', src: '/assets/music/neffex-as-you-fade-away.mp3' },
-    { title: 'Counting Stars (Nakhu Remix)', artist: 'OneRepublic', src: '/assets/music/counting-stars-nakhu-remix.mp3' }
-  ];
-  const player = document.createElement('aside');
-  player.className = 'ds-mini-radio';
-  player.innerHTML = `
-    <button class="ds-radio-toggle-panel" type="button" aria-expanded="false" aria-label="Open DomainScope Radio"><span class="ds-radio-orbit" aria-hidden="true"></span></button>
-    <section class="ds-radio-panel" hidden>
-      <div class="ds-radio-head"><span>DOMAINSCOPE RADIO</span><button class="ds-radio-close" type="button" aria-label="Close radio panel">×</button></div>
-      <div class="ds-radio-info"><strong class="ds-radio-title">What I Know</strong><small class="ds-radio-artist">Tap play to start</small></div>
-      <div class="ds-radio-actions">
-        <button type="button" class="ds-radio-prev" aria-label="Previous track">|◀</button>
-        <button type="button" class="ds-radio-play" aria-label="Play">▶</button>
-        <button type="button" class="ds-radio-next" aria-label="Next track">▶|</button>
-        <input class="ds-radio-volume" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="Volume">
-      </div>
-      <div class="ds-radio-trackline"><span class="ds-radio-current">01 / 04</span><select class="ds-radio-select" aria-label="Choose song">
-        <option value="0">What I Know — Dallerium</option>
-        <option value="1">See You Again — Welvish</option>
-        <option value="2">As You Fade Away — NEFFEX</option>
-        <option value="3">Counting Stars — OneRepublic</option>
-      </select></div>
-      <audio class="ds-radio-audio" preload="auto" playsinline></audio>
-    </section>`;
-  document.body.appendChild(player);
-  const $ = s => player.querySelector(s);
-  const audio = $('.ds-radio-audio');
-  let index = 0;
-  let pendingStartAtZero = true;
-  let loadingMessage = false;
-
-  function setPlayButton(playing) {
-    $('.ds-radio-play').textContent = playing ? 'Ⅱ' : '▶';
-    $('.ds-radio-play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
-  }
-  function showTrack() {
-    $('.ds-radio-title').textContent = tracks[index].title;
-    $('.ds-radio-artist').textContent = 'Tap play to start';
-    $('.ds-radio-select').value = String(index);
-    $('.ds-radio-current').textContent = String(index + 1).padStart(2, '0') + ' / 04';
-    audio.pause();
-    pendingStartAtZero = true;
-    audio.src = tracks[index].src;
-    audio.load();
-    setPlayButton(false);
-  }
-  function waitUntilPlayable() {
-    if (audio.readyState >= 3) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const ready = () => { cleanup(); resolve(); };
-      const failed = () => { cleanup(); reject(new Error('Audio could not be loaded')); };
-      const cleanup = () => {
-        audio.removeEventListener('canplay', ready);
-        audio.removeEventListener('error', failed);
-      };
-      audio.addEventListener('canplay', ready, { once: true });
-      audio.addEventListener('error', failed, { once: true });
-      // showTrack() already called load(); do not restart the request here.
-    });
-  }
-  async function play() {
-    try {
-      if (!audio.src) showTrack();
-      loadingMessage = true;
-      $('.ds-radio-artist').textContent = 'Loading audio…';
-      await waitUntilPlayable();
-      if (pendingStartAtZero) {
-        // Wait for metadata so the browser has a valid timeline before seeking.
-        if (audio.readyState < 1) {
-          await new Promise((resolve, reject) => {
-            const ready = () => { cleanup(); resolve(); };
-            const failed = () => { cleanup(); reject(new Error('Audio metadata unavailable')); };
-            const cleanup = () => {
-              audio.removeEventListener('loadedmetadata', ready);
-              audio.removeEventListener('error', failed);
-            };
-            audio.addEventListener('loadedmetadata', ready, { once: true });
-            audio.addEventListener('error', failed, { once: true });
-          });
-        }
-        audio.currentTime = 0;
-        pendingStartAtZero = false;
-      }
-      await audio.play();
-      loadingMessage = false;
-      $('.ds-radio-artist').textContent = audio.muted ? 'Playing muted · tap Play for sound' : tracks[index].artist;
-      setPlayButton(true);
-    } catch (_) {
-      loadingMessage = false;
-      $('.ds-radio-artist').textContent = 'Tap play to retry audio';
-      setPlayButton(false);
-    }
-  }
-  function pause() {
-    audio.pause();
-    setPlayButton(false);
-    if (!loadingMessage) $('.ds-radio-artist').textContent = tracks[index].artist;
-  }
-  function changeTrack(n, autoplay) {
-    index = (n + tracks.length) % tracks.length;
-    showTrack();
-    if (autoplay) play();
-  }
-  $('.ds-radio-toggle-panel').addEventListener('click', () => {
-    const panel = $('.ds-radio-panel');
-    panel.hidden = !panel.hidden;
-    $('.ds-radio-toggle-panel').setAttribute('aria-expanded', String(!panel.hidden));
-  });
-  $('.ds-radio-close').addEventListener('click', () => {
-    $('.ds-radio-panel').hidden = true;
-    $('.ds-radio-toggle-panel').setAttribute('aria-expanded', 'false');
-  });
-  $('.ds-radio-play').addEventListener('click', () => {
-    if (audio.muted) {
-      audio.muted = false;
-      $('.ds-radio-artist').textContent = tracks[index].artist;
-      if (audio.paused) play();
-      else setPlayButton(true);
-      return;
-    }
-    audio.paused ? play() : pause();
-  });
-  $('.ds-radio-prev').addEventListener('click', () => changeTrack(index - 1, true));
-  $('.ds-radio-next').addEventListener('click', () => changeTrack(index + 1, true));
-  $('.ds-radio-select').addEventListener('change', e => changeTrack(Number(e.target.value), true));
-  $('.ds-radio-volume').addEventListener('input', e => audio.volume = Number(e.target.value));
-  audio.addEventListener('ended', () => changeTrack(index + 1, true));
-  audio.addEventListener('waiting', () => {
-    loadingMessage = true;
-    $('.ds-radio-artist').textContent = 'Buffering audio…';
-  });
-  audio.addEventListener('playing', () => {
-    loadingMessage = false;
-    $('.ds-radio-artist').textContent = tracks[index].artist;
-    setPlayButton(true);
-  });
-  audio.addEventListener('error', () => {
-    loadingMessage = false;
-    $('.ds-radio-artist').textContent = 'Audio unavailable — tap play to retry';
-    setPlayButton(false);
-  });
-  audio.volume = 0.65;
-  audio.muted = false;
-  showTrack(); // Playback begins only after the visitor presses Play.
-})();
-
-// Mobile navigation: a dedicated expandable menu for narrow screens.
-(() => {
-  document.querySelectorAll('header').forEach(header => {
-    const nav = header.querySelector('.main-nav, nav');
-    if (!nav || header.querySelector('.ds-mobile-menu-button')) return;
-    const button = document.createElement('button');
-    button.className = 'ds-mobile-menu-button';
-    button.type = 'button';
-    button.textContent = '☰ Menu';
-    button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-label', 'Open site navigation');
-    button.addEventListener('click', () => {
-      const open = header.classList.toggle('ds-mobile-nav-open');
-      button.setAttribute('aria-expanded', String(open));
-      button.textContent = open ? '× Close' : '☰ Menu';
-    });
-    nav.parentNode.insertBefore(button, nav);
-    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-      header.classList.remove('ds-mobile-nav-open');
-      button.setAttribute('aria-expanded', 'false');
-      button.textContent = '☰ Menu';
-    }));
-  });
-})();
-
-// Preserve the single radio player while navigating between internal pages.
-// The player node (including its live audio element) is moved, never recreated.
-(() => {
-  if (window.__domainScopePersistentNavigation) return;
-  window.__domainScopePersistentNavigation = true;
-
-  const internalPage = url =>
-    url.origin === location.origin &&
-    (url.pathname === "/" || url.pathname.endsWith(".html"));
-
-  async function navigate(url, pushState) {
-    const response = await fetch(url.href, { credentials: "same-origin" });
-    if (!response.ok) throw new Error("Page request failed: " + response.status);
-    const next = new DOMParser().parseFromString(await response.text(), "text/html");
-    if (!next.body) throw new Error("Page content unavailable");
-
-    const radio = document.querySelector(".ds-mini-radio");
-    const nextScripts = [
-      ...Array.from(next.head.querySelectorAll("script")),
-      ...Array.from(next.body.querySelectorAll("script"))
-    ];
-    nextScripts.forEach(node => node.remove());
-
-    document.title = next.title || document.title;
-
-    // Refresh page metadata and canonical URL without a full document reload.
-    const managedMeta = ['description', 'theme-color', 'og:title', 'og:description', 'og:image'];
-    managedMeta.forEach(name => {
-      const selector = name.startsWith("og:") ? 'meta[property="' + name + '"]' : 'meta[name="' + name + '"]';
-      const incoming = next.head.querySelector(selector);
-      const current = document.head.querySelector(selector);
-      if (incoming) {
-        const clone = incoming.cloneNode(true);
-        if (current) current.replaceWith(clone);
-        else document.head.appendChild(clone);
-      } else if (current && name !== "theme-color") current.remove();
-    });
-    const canonical = next.head.querySelector('link[rel="canonical"]');
-    const currentCanonical = document.head.querySelector('link[rel="canonical"]');
-    if (canonical) {
-      const clone = canonical.cloneNode(true);
-      if (currentCanonical) currentCanonical.replaceWith(clone);
-      else document.head.appendChild(clone);
-    }
-
-    // Page-specific stylesheets (for example TLD Explorer) follow the new page.
-    const nextStyles = Array.from(next.head.querySelectorAll('link[rel="stylesheet"]'));
-    document.querySelectorAll('link[rel="stylesheet"][data-page-style="true"]').forEach(node => node.remove());
-    nextStyles.forEach(link => {
-      const href = new URL(link.href, location.href);
-      // These are shared site-wide stylesheets already present in the document.
-      // Only page-specific stylesheets should be swapped during client navigation.
-      if (href.pathname === "/assets/styles.css" || href.pathname === "/assets/design-system.css") return;
-      const clone = link.cloneNode(true);
-      clone.dataset.pageStyle = "true";
-      document.head.appendChild(clone);
-    });
-
-    const bodyAttributes = Array.from(next.body.attributes);
-    Array.from(document.body.attributes).forEach(attr => document.body.removeAttribute(attr.name));
-    bodyAttributes.forEach(attr => document.body.setAttribute(attr.name, attr.value));
-    document.body.replaceChildren(...Array.from(next.body.childNodes));
-    if (radio) document.body.appendChild(radio);
-
-    if (pushState) history.pushState({ domainscope: true }, "", url.href);
-    window.scrollTo(0, 0);
-
-    // Let the outgoing page release timers and listeners before incoming scripts initialize.
-    document.dispatchEvent(new CustomEvent("domainscope:pagechange", { detail: { url: url.href } }));
-
-    // Re-run page scripts in their authored order so page-specific tools initialize.
-    for (const oldScript of nextScripts) {
-      const script = document.createElement("script");
-      Array.from(oldScript.attributes).forEach(attr => script.setAttribute(attr.name, attr.value));
-      if (oldScript.src) {
-        script.async = false;
-        await new Promise((resolve, reject) => {
-          script.onload = resolve;
-          script.onerror = () => reject(new Error("Could not load " + oldScript.src));
-          document.body.appendChild(script);
-        });
-      } else {
-        script.textContent = oldScript.textContent;
-        document.body.appendChild(script);
-      }
-    }
-
-
-  }
-
-  document.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest("a[href]");
-    if (!link || link.target || link.hasAttribute("download") ||
-        link.relList.contains("external")) return;
-    let url;
-    try { url = new URL(link.href, location.href); } catch (_) { return; }
-    if (!internalPage(url) || url.href === location.href ||
-        (url.hash && url.pathname === location.pathname)) return;
-    event.preventDefault();
-    navigate(url, true).catch(() => { location.href = url.href; });
-  });
-
-  window.addEventListener("popstate", () => {
-    navigate(new URL(location.href), false).catch(() => location.reload());
-  });
-})();
 
 })();

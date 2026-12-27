@@ -19,10 +19,21 @@ const [htmlPages, designCss, app, pulseScript, ecosystemApi, domainReportScript]
 ]);
 
 for (let i = 0; i < pages.length; i += 1) {
+  if (pages[i] !== "research.html") assert.match(htmlPages[i], /assets\/site-shell\.js/, pages[i] + " must load the shared site shell");
   assert.match(htmlPages[i], /href=["']\/assets\/design-system\.css["']/,
     pages[i] + " must load the shared design system");
   assert.match(htmlPages[i], /href=["']\/assets\/styles\.css["']/,
     pages[i] + " must retain the original site stylesheet");
+  if (pages[i] !== "research.html") {
+    assert.ok(htmlPages[i].includes('<nav class="main-nav" aria-label="Main navigation">'), pages[i] + " must contain static main navigation");
+    for (const label of ["Wallet Explorer","Domain Intelligence","TLD Explorer","Network Pulse","Agent Hub","Knowledge","Docs"]) {
+      assert.ok(htmlPages[i].includes(">" + label + "</a>"), pages[i] + " is missing navigation link " + label);
+    }
+    assert.ok(htmlPages[i].includes('<nav class="ds-footer-links" aria-label="Footer">'), pages[i] + " must contain static footer navigation");
+    for (const label of ["About","Research streak","Privacy","Security"]) {
+      assert.ok(htmlPages[i].includes(">" + label + "</a>"), pages[i] + " is missing footer link " + label);
+    }
+  }
 }
 
 assert.match(designCss, /--ds-bg:\s*#07111b/i, "Design layer must preserve DomainScope navy");
@@ -32,14 +43,11 @@ assert.match(designCss, /--ds-blue:\s*#79b8ff/i, "Design layer must preserve blu
 assert.match(designCss, /@media\s*\(max-width:\s*760px\)/, "Design layer must include mobile navigation rules");
 assert.match(designCss, /:focus-visible/, "Design layer must provide visible keyboard focus");
 assert.match(designCss, /prefers-reduced-motion/, "Design layer must respect reduced motion preferences");
-assert.match(app, /href\.pathname === "\/assets\/design-system\.css"/,
-  "Persistent navigation must not duplicate the shared design stylesheet");
-assert.ok(app.indexOf('dispatchEvent(new CustomEvent("domainscope:pagechange"') <
-  app.indexOf('for (const oldScript of nextScripts)'),
-  "Outgoing page cleanup must run before incoming page scripts initialize");
+assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|history\\.pushState|popstate/,
+  "Page navigation must use native browser loads and must not recreate the retired radio player");
 const pulsePage = htmlPages[pages.indexOf("network-pulse.html")];
 assert.match(pulsePage, /src=["']\/assets\/app\.js["']/,
-  "Network Pulse must load shared navigation and radio behavior");
+  "Network Pulse must load the shared application behavior");
 assert.match(pulsePage, /src=["']\/assets\/activity\.js["']/,
   "Network Pulse must load shared activity behavior");
 assert.match(designCss, /\.site-header\.ds-mobile-nav-open \.main-nav/, "Design layer must expose the expanded mobile navigation");

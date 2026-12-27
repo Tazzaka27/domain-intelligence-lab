@@ -92,7 +92,11 @@
         cache: "no-store",
         signal: activeController.signal
       });
-      const payload = await response.json();
+      const contentType = response.headers.get("content-type") || "";
+      if (!/json/i.test(contentType)) throw new Error("Network Pulse is temporarily unavailable. Tap Refresh data to try again.");
+      let payload;
+      try { payload = await response.json(); }
+      catch (_) { throw new Error("Network Pulse is temporarily unavailable. Tap Refresh data to try again."); }
       if (!response.ok || !payload.ok || !Array.isArray(payload.networks)) {
         throw new Error(payload.error || "Network pulse data is temporarily unavailable.");
       }

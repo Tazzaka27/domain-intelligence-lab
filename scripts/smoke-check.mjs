@@ -2,14 +2,18 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [openapiText, robots, sitemap, css, app, dnsApi, dnsName, httpsApi, tlsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText, privacy, rdapPage, rdapScript, vercelText] = await Promise.all([
+const [openapiText, robots, sitemap, css, app, dnsApi, dnsName, httpsApi, tlsApi, leaderboardApi, docs, knowledge, llms, agents, mcp, packageText, privacy, rdapPage, rdapScript, vercelText, siteShell] = await Promise.all([
   read("openapi.json"), read("robots.txt"), read("sitemap.xml"), read("assets/styles.css"),
   read("assets/app.js"), read("api/dns-lookup.js"), read("lib/dns-name.js"), read("api/domain-https.js"), read("lib/tls-inspect.js"),
   read("api/doma-leaderboard.js"), read("docs.html"), read("knowledge.html"), read("llms.txt"), read("agents.md"),
-  read("api/mcp.ts"), read("package.json"), read("privacy.html"), read("rdap.html"), read("assets/rdap.js"), read("vercel.json")
+  read("api/mcp.ts"), read("package.json"), read("privacy.html"), read("rdap.html"), read("assets/rdap.js"), read("vercel.json"), read("assets/site-shell.js")
 ]);
 const openapi = JSON.parse(openapiText);
 const packageJson = JSON.parse(packageText);
+const vercelConfig = JSON.parse(vercelText);
+const reportPage = await read("domain-report.html");
+const networkPulseSourceForErrorHandling = await read("assets/network-pulse.js");
+const tldScript = await read("assets/tlds.js");
 
 assert.equal(openapi.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
 assert.ok(openapi.paths["/api/dns-lookup"], "DNS endpoint must be documented");
@@ -24,14 +28,21 @@ assert.match(robots, /Disallow:\s*\/api\//, "API routes should not be indexed");
 assert.match(robots, /Allow:\s*\/api\/mcp/, "MCP endpoint must be explicitly discoverable");
 assert.match(robots, /Sitemap:\s*https:\/\//, "robots.txt must publish the sitemap");
 assert.match(sitemap, /<urlset[\s\S]*<\/urlset>/, "sitemap must have a urlset");
+assert.ok(vercelConfig.redirects.some(rule => rule.source === "/research.html" && rule.destination === "/domain-report.html" && rule.permanent === true), "Legacy DNS Research URL must permanently redirect to Domain Intelligence");
 assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/privacy\.html/, "sitemap must include the privacy notice");
 assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/security\.html/, "sitemap must include the security policy");
 assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/rdap\.html/, "sitemap must include RDAP page");
+assert.doesNotMatch(sitemap, /domain-passport-v1\.schema\.json/, "Sitemap must list pages, not the JSON schema asset");
 assert.ok(css.trimStart().startsWith("@import"), "Google Fonts import must precede CSS rules");
-assert.match(app, /^\/\* Re-runnable page bootstrap[\s\S]*?\(\(\) => \{/, "Shared app bootstrap must be scoped so it can safely run after internal navigation");
-assert.match(app, /window\.__domainScopePersistentNavigation/, "Persistent navigation must be initialized once");
-assert.match(app, /window\.__domainScopeMiniRadio/, "Radio player must be initialized once and preserved across navigation");
+assert.match(app, /^\/\* Shared page bootstrap[\s\S]*?\(\(\) => \{/, "Shared app bootstrap must initialize cleanly on full page loads");
+assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|history\.pushState|popstate|ds-mini-radio|ds-radio-/, "Fragile client navigation and the retired radio player must stay removed");
+assert.doesNotMatch(css, /ds-mini-radio|ds-radio-/, "Retired radio styles must stay removed");
+assert.match(siteShell, /ds-mobile-menu-button/, "Shared site shell must provide the responsive menu");
+assert.doesNotMatch(siteShell, /replaceChildren|footerNav|footerLinks/, "Shared shell must not rebuild static HTML navigation or footer");
 assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must use the same-origin API");
+assert.match(app, /readApiJson\(response, .DNS lookup is temporarily unavailable/, "Homepage DNS errors must use a readable fallback and retry action");
+assert.match(networkPulseSourceForErrorHandling, /Network Pulse is temporarily unavailable/, "Network Pulse must avoid raw HTML parsing errors");
+assert.match(tldScript, /IANA registry data is temporarily unavailable/, "TLD Explorer must avoid raw HTML parsing errors and offer retry");
 assert.doesNotMatch(app, /https:\/\/dns\.google\/resolve/, "Browser must not call the DNS resolver directly");
 assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its source");
 assert.match(dnsApi, /isValidDnsQueryName/, "DNS API must validate service-label DNS query names");
@@ -66,7 +77,6 @@ assert.match(agents, /\/security\.html/, "agents.md must link to the security po
 assert.match(privacy, /RDAP bootstrap and authoritative registry services/, "Privacy notice must disclose RDAP upstream processing");
 assert.match(rdapPage, /id="rdap-form"/, "RDAP page must expose its lookup form");
 assert.match(rdapScript, /\/api\/rdap-lookup/, "RDAP page must call the public lookup path");
-const vercelConfig = JSON.parse(vercelText);
 assert.ok(vercelConfig.rewrites.some(item => item.source === "/api/rdap-lookup" && item.destination === "/api/tld-registry?mode=rdap"), "RDAP route must reuse the registry function to stay within Vercel Hobby limits");
 assert.ok(vercelConfig.rewrites.some(item => item.source === "/api/tls-inspect" && item.destination === "/api/domain-https?mode=tls"), "TLS route must reuse the HTTPS function to stay within Vercel Hobby limits");
 assert.match(knowledge, /Doma & DNS Knowledge: Tokenized Domains — DomainScope/, "Knowledge page must use the current title");
@@ -130,4 +140,27 @@ for (const [name, source] of [
   ["Doma wallet activity", domaWalletActivityApi]
 ]) {
   assert.match(source, /fetchDomaGraphQL/, name + " must use the shared timeout-protected GraphQL client");
+}
+
+
+const [agentHubPage, securityPage, streakPage, dnsReportScript, dnsLookupApiForIdn, ecosystemApiForIdn, tlsInspectorForIdn, mcpSourceForIdn] = await Promise.all([
+  read("agent-hub.html"), read("security.html"), read("streak.html"),
+  read("assets/domain-report.js"), read("api/dns-lookup.js"),
+  read("api/domain-ecosystem.js"), read("lib/tls-inspect.js"), read("api/mcp.ts")
+]);
+for (const [name, page] of [
+  ["Agent Hub", agentHubPage], ["Privacy", privacy],
+  ["RDAP", rdapPage], ["Security", securityPage], ["Streak", streakPage]
+]) {
+  assert.match(page, /assets\/site-shell\.js/, name + " must load the shared mobile navigation shell");
+}
+assert.match(app, /new URL\(/, "Homepage DNS input must normalize pasted URLs to hostnames");
+assert.match(dnsReportScript, /new URL\(/, "Domain Intelligence input must normalize pasted URLs to hostnames");
+assert.match(reportPage, /\.report-form button[^}]*background:#5bd6c5/, "Domain Intelligence submit button must retain its turquoise style on full page loads");
+assert.match(reportPage, /\.report-action\.secondary\{background:transparent/, "Domain Passport secondary actions must retain their transparent style");
+for (const [name, source] of [
+  ["DNS query validator", dnsName], ["DNS API", dnsLookupApiForIdn],
+  ["Domain ecosystem API", ecosystemApiForIdn], ["TLS inspector", tlsInspectorForIdn], ["MCP API", mcpSourceForIdn]
+]) {
+  assert.match(source, /xn--\[a-z0-9-\]\{2,59\}/, name + " must accept IDN punycode TLDs");
 }

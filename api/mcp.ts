@@ -43,7 +43,7 @@ const requestBuckets = new Map();
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMIT = 30;
 
-const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
 const WALLET = /^(?:0x[a-fA-F0-9]{40}|eip155:[0-9]+:0x[a-fA-F0-9]{40})$/;
 const DNS_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "DS"];
 
