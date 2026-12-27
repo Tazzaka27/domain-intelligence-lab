@@ -165,7 +165,13 @@
   }
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    const domain = $("report-domain").value.trim().toLowerCase().replace(/\.$/, "");
+    const rawDomain = $("report-domain").value.trim();
+    let domain = rawDomain;
+    try {
+      const candidate = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawDomain) ? rawDomain : "https://" + rawDomain);
+      if (!["http:", "https:"].includes(candidate.protocol) || candidate.username || candidate.password) throw new Error("Invalid URL");
+      domain = candidate.hostname.toLowerCase().replace(/\.$/, "");
+    } catch (_) { domain = ""; }
     if (!hostnamePattern.test(domain)) { $("report-status").textContent = "Enter a valid public hostname, for example example.com."; return; }
     try { await generate(domain); } catch {
       generating = false;
