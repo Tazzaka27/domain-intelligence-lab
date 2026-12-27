@@ -30,7 +30,8 @@ assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/rdap\.html/, "sitemap
 assert.doesNotMatch(sitemap, /domain-passport-v1\.schema\.json/, "Sitemap must list pages, not the JSON schema asset");
 assert.ok(css.trimStart().startsWith("@import"), "Google Fonts import must precede CSS rules");
 assert.match(app, /^\/\* Shared page bootstrap[\s\S]*?\(\(\) => \{/, "Shared app bootstrap must be scoped so it can safely run after internal navigation");
-assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|ds-mini-radio|ds-radio-/, "Fragile client navigation and the retired radio player must stay removed");
+assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|history\\.pushState|popstate|ds-mini-radio|ds-radio-/, "Fragile client navigation and the retired radio player must stay removed");
+assert.doesNotMatch(css, /ds-mini-radio|ds-radio-/, "Retired radio styles must stay removed");
 assert.match(siteShell, /ds-mobile-menu-button/, "Shared site shell must provide the responsive menu");
 assert.match(siteShell, /ds-footer-nav/, "Shared site shell must provide consistent footer navigation");
 assert.doesNotMatch(css, /ds-mini-radio|ds-radio-/, "Retired radio styles must stay removed");
