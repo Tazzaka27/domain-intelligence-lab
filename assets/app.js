@@ -12,7 +12,13 @@ if (f) {
   f.addEventListener('submit', async e => {
     e.preventDefault();
 
-    const d = document.querySelector('#domain').value.trim().toLowerCase();
+    const rawDomain = document.querySelector('#domain').value.trim();
+    let d = rawDomain;
+    try {
+      const candidate = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawDomain) ? rawDomain : 'https://' + rawDomain);
+      if (!['http:', 'https:'].includes(candidate.protocol) || candidate.username || candidate.password) throw new Error('Invalid URL');
+      d = candidate.hostname.toLowerCase().replace(/\.$/, '');
+    } catch (_) { d = ''; }
     const o = document.querySelector('#result');
 
     const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
