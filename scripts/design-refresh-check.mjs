@@ -24,6 +24,12 @@ for (let i = 0; i < pages.length; i += 1) {
     pages[i] + " must load the shared design system");
   assert.match(htmlPages[i], /href=["']\/assets\/styles\.css["']/,
     pages[i] + " must retain the original site stylesheet");
+  if (pages[i] !== "research.html") {
+    assert.match(htmlPages[i], /<header class="site-header">[\\s\\S]*?<nav class="main-nav" aria-label="Main navigation">[\\s\\S]*?Wallet Explorer[\\s\\S]*?Domain Intelligence[\\s\\S]*?TLD Explorer[\\s\\S]*?Network Pulse[\\s\\S]*?Agent Hub[\\s\\S]*?Knowledge[\\s\\S]*?Docs[\\s\\S]*?<\\/nav>/,
+      pages[i] + " must contain the same static primary navigation");
+    assert.match(htmlPages[i], /<footer class="site-footer(?: about-footer)?">[\\s\\S]*?<nav class="ds-footer-links" aria-label="Footer">[\\s\\S]*?About[\\s\\S]*?Research streak[\\s\\S]*?Privacy[\\s\\S]*?Security[\\s\\S]*?<\\/nav>/,
+      pages[i] + " must contain the same static footer navigation");
+  }
 }
 
 assert.match(designCss, /--ds-bg:\s*#07111b/i, "Design layer must preserve DomainScope navy");

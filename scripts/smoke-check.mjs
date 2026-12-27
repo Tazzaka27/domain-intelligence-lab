@@ -36,7 +36,7 @@ assert.match(app, /^\/\* Shared page bootstrap[\s\S]*?\(\(\) => \{/, "Shared app
 assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|history\.pushState|popstate|ds-mini-radio|ds-radio-/, "Fragile client navigation and the retired radio player must stay removed");
 assert.doesNotMatch(css, /ds-mini-radio|ds-radio-/, "Retired radio styles must stay removed");
 assert.match(siteShell, /ds-mobile-menu-button/, "Shared site shell must provide the responsive menu");
-assert.match(siteShell, /ds-footer-nav/, "Shared site shell must provide consistent footer navigation");
+assert.doesNotMatch(siteShell, /replaceChildren|footerNav|footerLinks/, "Shared shell must not rebuild static HTML navigation or footer");
 assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must use the same-origin API");
 assert.doesNotMatch(app, /https:\/\/dns\.google\/resolve/, "Browser must not call the DNS resolver directly");
 assert.match(dnsApi, /Google Public DNS-over-HTTPS/, "DNS API must identify its source");
