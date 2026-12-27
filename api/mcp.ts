@@ -166,7 +166,26 @@ const handler = createMcpHandler((server) => {
         openWorldHint: true
       }
     };
-    server.registerTool(name, toolConfig, callback);
+    server.registerTool(name, toolConfig, async (...args) => {
+      const startedAt = Date.now();
+      let ok = false;
+      try {
+        const result = await callback(...args);
+        ok = !result?.isError;
+        return result;
+      } finally {
+        try {
+          console.log(JSON.stringify({
+            event: "mcp_tool_call",
+            tool: name,
+            ok,
+            ms: Date.now() - startedAt
+          }));
+        } catch {
+          // Operational logging must never change a tool result.
+        }
+      }
+    });
   }
   registerTool(
     "domainscope_health",
