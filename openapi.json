@@ -3,7 +3,7 @@
   "info": {
     "title": "DomainScope Public Research API",
     "version": "1.2.0",
-    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route."
+    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route. Includes a point-in-time Ethereum and Base Network Pulse mode."
   },
   "servers": [
     {
@@ -420,24 +420,36 @@
     },
     "/api/domain-ecosystem": {
       "get": {
-        "summary": "Search indexed Ethereum ENS and Base Basenames names",
-        "description": "Queries Goldsky's indexed-only ENS v1/v2 and Basenames API. Returns per-namespace search results, exact name data when the supplied name is an .eth or .base.eth name, per-chain indexed block metadata, and source timestamps. Indexed data is not a live RPC verification.",
+        "summary": "Search indexed Ethereum ENS and Base Basenames names or read Network Pulse observations",
+        "description": "Queries Goldsky indexed-only ENS and Basenames data with name, or returns a point-in-time Ethereum and Base public RPC snapshot when mode=network-pulse.",
         "parameters": [
           {
             "name": "name",
             "in": "query",
-            "required": true,
-            "description": "Public hostname, ENS name, or Basename.",
+            "required": false,
+            "description": "Optional public hostname, ENS name, or Basename. Required unless mode=network-pulse.",
             "schema": {
               "type": "string",
               "minLength": 3,
               "maxLength": 253
             }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "description": "Set to network-pulse to retrieve latest block height, block age, RPC-reported gas price and server-region RPC latency for Ethereum and Base.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "network-pulse"
+              ]
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Ethereum and Base indexed search results with provenance.",
+            "description": "Indexed name observations or a public RPC Network Pulse snapshot, depending on mode.",
             "content": {
               "application/json": {
                 "schema": {
@@ -586,7 +598,8 @@
       "tld_registry_search",
       "domain_intelligence_report",
       "rdap_domain_lookup",
-      "tls_certificate_inspect"
+      "tls_certificate_inspect",
+      "web3_network_pulse"
     ],
     "security": "No secrets or write operations are exposed by the MCP tools."
   }
