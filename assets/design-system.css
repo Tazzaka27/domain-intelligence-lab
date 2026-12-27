@@ -251,3 +251,10 @@ main > .eyebrow { margin-top: 0; }
   .ds-chain-coverage { gap:6px; }
   .ds-chain-coverage span { font-size:10px; }
 }
+
+
+/* Shared footer navigation injected by the site shell. */
+.ds-footer-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-left:auto;font-size:12px}
+.ds-footer-nav a{color:var(--ds-muted,#91a6b7);text-decoration:none}
+.ds-footer-nav a:hover,.ds-footer-nav a:focus-visible{color:var(--ds-accent,#5bd6c5)}
+@media(max-width:760px){.ds-footer-nav{width:100%;margin:10px 0 0;gap:9px 13px}}
