@@ -1,4 +1,4 @@
-/* Re-runnable page bootstrap: persistent navigation evaluates this shared script
+/* Shared page bootstrap. Native document navigation keeps page assets in sync. */
    after each internal page transition. Keep page-scoped declarations local. */
 (() => {
 
@@ -21,7 +21,7 @@ if (f) {
     } catch (_) { d = ''; }
     const o = document.querySelector('#result');
 
-    const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+    const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
 
     if (!validDomain.test(d)) {
       o.textContent = 'Enter a valid hostname, such as example.com.';
