@@ -26,10 +26,6 @@
   ],
   "rewrites": [
     {
-      "source": "/api/doma-status",
-      "destination": "/api/doma-schema?mode=status"
-    },
-    {
       "source": "/api/rdap-lookup",
       "destination": "/api/tld-registry?mode=rdap"
     },

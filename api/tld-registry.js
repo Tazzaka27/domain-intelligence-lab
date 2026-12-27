@@ -3,6 +3,23 @@ import { lookupRdap } from "../lib/rdap.js";
 let cache = null;
 let cacheUntil = 0;
 
+export async function fetchIanaTldRegistry({ fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetchImpl('https://data.iana.org/TLD/v1/tlds.json', {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal
+    });
+    if (!response.ok) return { ok: false, status: response.status, source: null };
+    const source = await response.json();
+    if (!Array.isArray(source?.domains)) return { ok: false, status: 502, source: null };
+    return { ok: true, status: 200, source };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -29,17 +46,17 @@ export default async function handler(req, res) {
   try {
     const now = Date.now();
     if (!cache || now >= cacheUntil) {
-      const upstream = await fetch('https://data.iana.org/TLD/v1/tlds.json', {
-        headers: { Accept: 'application/json' }
-      });
-      if (!upstream.ok) {
-        return res.status(502).json({ ok: false, error: 'IANA registry data is temporarily unavailable.' });
+      const result = await fetchIanaTldRegistry();
+      if (!result.ok) {
+        return res.status(502).json({
+          ok: false,
+          error: result.status === 502
+            ? 'IANA returned an unexpected registry data format.'
+            : 'IANA registry data is temporarily unavailable.'
+        });
       }
 
-      const source = await upstream.json();
-      if (!Array.isArray(source?.domains)) {
-        return res.status(502).json({ ok: false, error: 'IANA returned an unexpected registry data format.' });
-      }
+      const source = result.source;
 
       const domains = source.domains.map(item => ({
         name: item.name || '',

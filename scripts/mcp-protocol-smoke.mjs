@@ -96,7 +96,7 @@ const initialized = await rpc("initialize", 1, {
   protocolVersion,
   capabilities: {},
   clientInfo: { name: "domainscope-ci", version: "1.0.0" }
-}, null, null, "https://domainscope-ci.local");
+}, null, "https://domainscope-ci.local");
 assert.ok(initialized.result?.serverInfo, "MCP initialize must return serverInfo.");
 assert.ok(initialized.result?.capabilities, "MCP initialize must return capabilities.");
 
