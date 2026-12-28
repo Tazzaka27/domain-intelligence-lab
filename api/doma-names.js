@@ -46,14 +46,18 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
-  if (!enforceRateLimit(req, res, { limit: 30, scope: "doma-names" })) return;
+  const rawQuery = typeof req.query.name === "string" ? req.query.name.trim() : "";
+  const exactLookupRequest = EXACT_DOMAIN.test(rawQuery);
+  if (!enforceRateLimit(req, res, exactLookupRequest
+    ? { limit: 10, scope: "doma-names-exact" }
+    : { limit: 30, scope: "doma-names" })) return;
 
   const apiKey = process.env.DOMA_API_KEY;
   if (!apiKey) {
     return res.status(500).json({ ok: false, error: "Doma API key is not configured on the server." });
   }
 
-  const rawName = typeof req.query.name === "string" ? req.query.name.trim() : "";
+  const rawName = rawQuery;
   if (rawName.length > 100 || /[<>{}]/.test(rawName)) {
     return res.status(400).json({ ok: false, error: "Enter a valid domain search term." });
   }
@@ -69,6 +73,8 @@ export default async function handler(req, res) {
       String(item?.name || "").toLowerCase() === rawName.toLowerCase()
     ) || null;
     let pagesScanned = 1;
+    let pagesAttempted = 1;
+    const failedOffsets = [];
 
     // Doma's fuzzy search can place an exact domain beyond page one. For a
     // fully-qualified domain query, scan a bounded number of following pages
@@ -80,10 +86,19 @@ export default async function handler(req, res) {
       const pageSize = Math.max(1, Number(page.pageSize) || take);
       for (let pageIndex = 1; pageIndex < scanLimit; pageIndex += 2) {
         const indexes = [pageIndex, pageIndex + 1].filter(index => index < scanLimit);
-        const nextPages = await Promise.all(indexes.map(index =>
+        pagesAttempted += indexes.length;
+        const settled = await Promise.allSettled(indexes.map(index =>
           fetchNamesPage(apiKey, rawName, pageSize, index * pageSize)
         ));
-        pagesScanned += nextPages.length;
+        const nextPages = [];
+        settled.forEach((result, offset) => {
+          if (result.status === "fulfilled") {
+            pagesScanned += 1;
+            nextPages.push(result.value);
+          } else {
+            failedOffsets.push(indexes[offset] * pageSize);
+          }
+        });
         for (const nextPage of nextPages) {
           exactItem = (nextPage.items || []).find(item =>
             String(item?.name || "").toLowerCase() === rawName.toLowerCase()
@@ -112,14 +127,24 @@ export default async function handler(req, res) {
         String(item.name || "").toLowerCase() === rawName.toLowerCase()
       ),
       exactMatchSearch: exactLookup ? {
-        searched: true,
+        searched: skip === 0 && !originalItems.some(item => String(item?.name || "").toLowerCase() === rawName.toLowerCase()),
         found: Boolean(exactItem),
-        pagesScanned,
+        status: skip > 0 ? "skipped_offset" : failedOffsets.length ? "partial" : exactItem ? "exact_found" : "completed",
+        complete: skip === 0 && failedOffsets.length === 0,
+        pagesScanned: skip > 0 ? 0 : pagesScanned,
+        pagesAttempted: skip > 0 ? 0 : pagesAttempted,
+        failedOffsets,
         maxPages: EXACT_SCAN_MAX_PAGES,
-        scope: "bounded_search_from_requested_offset",
-        note: exactItem
-          ? "An exact record was found and promoted to the first result."
-          : "No exact record was found in the pages scanned. This is not proof that no exact record exists elsewhere in the index."
+        pageSize: Math.max(1, Number(page.pageSize) || take),
+        maxRecords: Math.max(1, Number(page.pageSize) || take) * EXACT_SCAN_MAX_PAGES,
+        scope: "bounded_search_from_first_page",
+        note: skip > 0
+          ? "The exact-name scan is skipped for nonzero pagination offsets."
+          : failedOffsets.length
+            ? "Some scan pages failed. Successful pages were retained; the result is partial and a miss does not prove global absence."
+            : exactItem
+              ? "An exact record was found and promoted to the first result."
+              : "No exact record was found in the bounded pages scanned. This is not proof of global absence."
       } : {
         searched: false,
         found: false,
