@@ -107,6 +107,24 @@ try {
   assert.equal(partial.body.items.length, 10);
   assert.equal(requests, 5);
 
+
+  requests = 0;
+  globalThis.fetch = async (_url, options) => {
+    requests += 1;
+    const { variables } = JSON.parse(options.body);
+    if (variables.skip === 0) {
+      return responseFor(makePage(Array.from({ length: 10 }, (_, i) => ({ name: "retained-" + i + ".eth" })), 0, 20));
+    }
+    throw new Error("all extra pages unavailable");
+  };
+  const allExtraFailed = await call({ name: "doma.xyz", take: "10", skip: "0" }, "198.51.100.35");
+  assert.equal(allExtraFailed.statusCode, 200);
+  assert.equal(allExtraFailed.body.items.length, 10);
+  assert.equal(allExtraFailed.body.exactMatchSearch.status, "partial");
+  assert.equal(allExtraFailed.body.exactMatchSearch.failedOffsets.length, 4);
+  assert.equal(allExtraFailed.body.exactMatchSearch.pagesScanned, 1);
+  assert.equal(requests, 5);
+
   console.log("Doma exact-name bounded search and promotion tests passed.");
 } finally {
   globalThis.fetch = originalFetch;
