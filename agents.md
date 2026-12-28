@@ -28,7 +28,7 @@ https://www.domainscopelab.xyz
 - Access: public read-only tools; no authentication required for public data.
 - Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect, web3_network_pulse.
 - The MCP server reuses existing API validation and limits. Unknown tool arguments are rejected. It does not expose secrets or write operations.
-- Doma exact-name search is bounded to at most five pages on the first page request. It is skipped for nonzero pagination offsets; a failed scan page produces partial metadata, not a global absence claim. The record budget scales with the upstream page size.
+- Doma exact-name search is bounded to at most five pages on the first page request. It is skipped for nonzero pagination offsets; a failed scan page produces partial metadata, not a global absence claim. The record budget scales with the upstream page size. The promoted exact record may appear again on its natural upstream page during later pagination.
 
 ## API policy
 - REST endpoints are read-only GET routes.
