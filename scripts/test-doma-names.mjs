@@ -75,6 +75,38 @@ try {
   assert.match(missing.body.exactMatchSearch.note, /not proof/i);
   assert.equal(requests, 5);
 
+
+  requests = 0;
+  globalThis.fetch = async (_url, options) => {
+    requests += 1;
+    const { variables } = JSON.parse(options.body);
+    return responseFor(makePage([{ name: "doma.xyz" }], variables.skip));
+  };
+  const offset = await call({ name: "doma.xyz", take: "10", skip: "10" }, "198.51.100.33");
+  assert.equal(offset.statusCode, 200);
+  assert.equal(offset.body.exactMatchSearch.searched, false);
+  assert.equal(offset.body.exactMatchSearch.status, "skipped_offset");
+  assert.equal(offset.body.exactMatchSearch.pagesScanned, 0);
+  assert.equal(requests, 1);
+
+  requests = 0;
+  globalThis.fetch = async (_url, options) => {
+    requests += 1;
+    const { variables } = JSON.parse(options.body);
+    if (variables.skip === 0) {
+      return responseFor(makePage(Array.from({ length: 10 }, (_, i) => ({ name: "related-" + i + ".eth" })), 0, 20));
+    }
+    if (variables.skip === 10) throw new Error("temporary page failure");
+    return responseFor(makePage([{ name: "other.eth" }], variables.skip, 20));
+  };
+  const partial = await call({ name: "doma.xyz", take: "10", skip: "0" }, "198.51.100.34");
+  assert.equal(partial.statusCode, 200);
+  assert.equal(partial.body.exactMatchSearch.status, "partial");
+  assert.equal(partial.body.exactMatchSearch.complete, false);
+  assert.deepEqual(partial.body.exactMatchSearch.failedOffsets, [10]);
+  assert.equal(partial.body.items.length, 10);
+  assert.equal(requests, 3);
+
   console.log("Doma exact-name bounded search and promotion tests passed.");
 } finally {
   globalThis.fetch = originalFetch;
