@@ -345,7 +345,7 @@
     "/api/dns-lookup": {
       "get": {
         "summary": "Look up public DNS records for a hostname",
-        "description": "Queries public DNS records and preserves the raw DNS RCODE. Each returned record includes resolution.state (answer, nodata, nxdomain, servfail, formerr, notimp, refused, other_rcode, or inconclusive), rcodeName, hasAnswers, and a plain-language description. Top-level ok means the resolver request completed, not that the domain exists.",
+        "description": "Queries public DNS records and preserves the raw DNS RCODE. Each returned record includes resolution.state (answer, nodata, nxdomain, servfail, formerr, notimp, refused, other_rcode, or inconclusive), rcodeName, hasAnswers, and a plain-language description. Transport failures are isolated per record as inconclusive and successful record types are retained. Top-level ok means the resolver request completed, not that the domain exists.",
         "parameters": [
           {
             "name": "domain",
