@@ -1,5 +1,6 @@
 import { enforceRateLimit } from "../lib/guard.js";
 import { fetchDomaGraphQL } from "../lib/doma-graphql.js";
+import { chainScope } from "../lib/doma-activity.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -86,6 +87,36 @@ export default async function handler(req, res) {
           (Number(nextThreshold) - Number(currentThreshold))) * 100))
       : (leaderboard?.level === 'BARON' ? 100 : null);
 
+    const indexedActivityCount = count(data.all);
+    const activityBreakdown = {
+      defi: count(data.defi),
+      marketplace: count(data.marketplace),
+      transfers: count(data.transfers)
+    };
+    const categoryCounts = Object.values(activityBreakdown);
+    const categorizedTotal = categoryCounts.every(value => Number.isInteger(value) && value >= 0)
+      ? categoryCounts.reduce((sum, value) => sum + value, 0)
+      : null;
+    let activityBreakdownDetails;
+    if (indexedActivityCount === null || !Number.isInteger(indexedActivityCount) || indexedActivityCount < 0 || categorizedTotal === null) {
+      activityBreakdownDetails = {
+        status: "unavailable", categorizedTotal: null, uncategorized: null,
+        overlap: "not_verified", note: "One or more upstream activity counts are unavailable."
+      };
+    } else if (categorizedTotal > indexedActivityCount) {
+      activityBreakdownDetails = {
+        status: "inconsistent", categorizedTotal: null, uncategorized: null,
+        overlap: "not_verified", note: "Category totals exceed the indexed activity count; no remainder is reported."
+      };
+    } else {
+      activityBreakdownDetails = {
+        status: "complete", categorizedTotal,
+        uncategorized: indexedActivityCount - categorizedTotal,
+        overlap: "not_verified",
+        note: "Categories may overlap; the remainder is arithmetic only and is not assigned to a specific activity type."
+      };
+    }
+
     const officialLevels = (data.walletLevels || []).map(item => ({
       level: item.level,
       label: labels[item.level] || item.level,
@@ -98,12 +129,10 @@ export default async function handler(req, res) {
       source: 'Doma Mainnet Subgraph · userActivities + leaderboard + walletLevels',
       checkedAt: new Date().toISOString(),
       wallet: address,
-      indexedActivityCount: count(data.all),
-      activityBreakdown: {
-        defi: count(data.defi),
-        marketplace: count(data.marketplace),
-        transfers: count(data.transfers)
-      },
+      indexedActivityCount,
+      activityBreakdown,
+      activityBreakdownDetails,
+      chainScope: chainScope(address),
       rank: leaderboard ? {
         source: 'Doma Subgraph leaderboard',
         scope: leaderboard.scope,
@@ -126,7 +155,8 @@ export default async function handler(req, res) {
       officialLevels,
       methodology: {
         rank: 'Doma level and leaderboard position are returned by the Doma Mainnet Subgraph leaderboard query using SEASON scope. Level thresholds and bonus points are returned by walletLevels.',
-        activity: 'Indexed activity counts are separate from Doma leaderboard points and are not used to infer wallet level.'
+        activity: 'Indexed activity counts are separate from Doma leaderboard points and are not used to infer wallet level. The breakdown remainder is arithmetic only; category overlap has not been verified.',
+        chain: 'The requested wallet chain is retained. The Doma indexer has been observed returning records from other chains; this is observed indexer behavior, not a guaranteed protocol rule. Matching hexadecimal addresses do not prove common control.'
       }
     });
   } catch (error) {

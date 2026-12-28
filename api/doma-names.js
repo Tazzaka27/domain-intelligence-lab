@@ -1,5 +1,6 @@
 import { enforceRateLimit } from "../lib/guard.js";
 import { fetchDomaGraphQL } from "../lib/doma-graphql.js";
+import { rankIndexedNames } from "../lib/domain-match.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -61,7 +62,9 @@ export default async function handler(req, res) {
       ok: true,
       source: 'Doma Mainnet Subgraph',
       checkedAt: new Date().toISOString(),
-      ...payload.data.names
+      ...payload.data.names,
+      exactMatchInPage: (payload.data.names.items || []).some(item => String(item.name || "").toLowerCase() === rawName.toLowerCase()),
+      items: rankIndexedNames(payload.data.names.items, rawName)
     });
   } catch (error) {
     return res.status(502).json({

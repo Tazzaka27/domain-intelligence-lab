@@ -84,12 +84,12 @@ PUBLIC READ-ONLY API
     <table>
       <thead><tr><th>Endpoint</th><th>Parameters</th><th>Purpose</th></tr></thead>
       <tbody>
-        <tr><td class="endpoint">GET /api/doma-names</td><td><code>name</code> optional, <code>take</code>, <code>skip</code></td><td>Searches or browses indexed tokenized domain records.</td></tr>
+        <tr><td class="endpoint">GET /api/doma-names</td><td><code>name</code> optional, <code>take</code>, <code>skip</code></td><td>Searches or browses indexed tokenized domain records. Items are relevance-ranked and include <code>matchType</code> and non-verdict format-review hints. <code>exactMatchInPage</code> only confirms an exact result in the returned page.</td></tr>
         <tr><td class="endpoint">GET /api/doma-activities</td><td><code>name</code> required, <code>take</code>, <code>skip</code></td><td>Returns indexed activity history for a domain.</td></tr>
         <tr><td class="endpoint">GET /api/doma-schema</td><td>None</td><td>Returns selected GraphQL schema metadata used to inspect available Doma fields.</td></tr>
-        <tr><td class="endpoint">GET /api/doma-wallet</td><td><code>address</code> required</td><td>Returns wallet activity counts, Doma leaderboard information, and official wallet-level data when available.</td></tr>
-        <tr><td class="endpoint">GET /api/doma-wallet-activity</td><td><code>address</code> required, <code>take</code>, <code>skip</code>, <code>summary=true</code> optional</td><td>Returns indexed wallet activity. Summary mode calculates indexed swap activity volume and may take longer.</td></tr>
-        <tr><td class="endpoint">GET /api/domain-ecosystem</td><td><code>name</code> for indexed name search, or <code>mode=network-pulse</code></td><td>Searches indexed Ethereum ENS and Base Basenames records, or returns a point-in-time Ethereum and Base public RPC snapshot with block height, block age, RPC-reported gas price and server-region latency.</td></tr>
+        <tr><td class="endpoint">GET /api/doma-wallet</td><td><code>address</code> required</td><td>Returns wallet activity counts, Doma leaderboard information, and a transparent uncategorized remainder with overlap status.</td></tr>
+        <tr><td class="endpoint">GET /api/doma-wallet-activity</td><td><code>address</code> required, <code>take</code>, <code>skip</code>, <code>summary=true</code> optional</td><td>Returns indexed wallet activity with per-record chain, marketplace and price annotations. Summary mode adds type counts, unknown types, unpriced swaps and a completeness indicator.</td></tr>
+        <tr><td class="endpoint">GET /api/domain-ecosystem</td><td><code>name</code> for indexed name search, or <code>mode=network-pulse</code></td><td>Searches indexed Ethereum ENS and Base Basenames records. Name results include relevance labels and non-verdict format-review hints; indexed matches are not exact ownership or identity claims. Network Pulse returns a point-in-time Ethereum and Base public RPC snapshot.</td></tr>
         <tr><td class="endpoint">GET /api/dns-lookup</td><td><code>domain</code> required, <code>types</code> optional</td><td>Queries public A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS. Supports service-label names such as <code>_dmarc.example.com</code> and <code>_sip._tcp.example.com</code>.</td></tr>
         <tr><td class="endpoint">GET /api/domain-https</td><td><code>domain</code> required</td><td>Checks whether an HTTPS HEAD request can reach a public hostname.</td></tr>
         <tr><td class="endpoint">GET /api/tls-inspect</td><td><code>domain</code> required</td><td>Inspects the public TLS certificate, hostname match, trust, validity, expiry, issuer, fingerprint, and negotiated protocol/cipher.</td></tr>
@@ -97,7 +97,7 @@ PUBLIC READ-ONLY API
         <tr><td class="endpoint">GET /api/tld-registry</td><td>None</td><td>Returns a cached view of IANA's public TLD registry dataset.</td></tr>
       </tbody>
     </table>
-    <p class="callout">A successful HTTP response does not mean the upstream dataset is complete. Read the <code>source</code>, <code>checkedAt</code>, <code>methodology</code>, and <code>note</code> fields when present.</p>
+    <p class="callout">A successful HTTP response does not mean the upstream dataset is complete. Read the <code>source</code>, <code>checkedAt</code>, <code>methodology</code>, and <code>note</code> fields when present. Exact matches, same-label names, and partial text matches are distinct. Format-review flags are heuristics, not spam verdicts. DNS resolver errors are inconclusive and must not be reported as missing records.</p>
   </section>
 
   <section>
@@ -174,7 +174,12 @@ PUBLIC READ-ONLY API
     <h2>06 / Data, methodology & limitations</h2>
     <ul>
       <li>Doma records and activity are indexed data returned by the Doma Multi-Chain Subgraph, not a promise of complete raw-chain history.</li>
-      <li>Wallet activity volume is a sum of indexed swap records where available. It is not verified wallet-level trading volume.</li>
+      <li>Wallet activity volume is a sum of indexed swap records where available. It is not verified wallet-level trading volume. Summary responses report whether pagination appears complete and how many swaps lack a finite USD amount.</li>
+      <li>Marketplace listings represent asking prices, not completed sales. A cancellation is a withdrawn ask. Only a distinct purchase activity is treated as a completed sale. Upstream buyer fields are preserved, but a buyer value on a listing is not evidence of a counterparty or sale.</li>
+      <li>Wallet activity annotations preserve each record's chain-qualified origin address. The indexer has been observed returning records from other chains; this is observed behavior, not a guaranteed protocol rule. Matching hexadecimal addresses do not prove common control.</li>
+      <li>Raw marketplace price, currency symbol and decimals are retained. A normalized amount remains unavailable until the upstream base-unit meaning is verified; no decimal scaling is assumed.</li>
+      <li>Activity categories may overlap. The uncategorized remainder is arithmetic only and is not assigned to a specific activity type. Unknown activity types remain counted and are reported as unknown.</li>
+      <li>Events are not deduplicated solely by transaction hash. A hash in an indexed record is a reference, not independent proof of receipt success, finality or legal ownership. Block number, log index and receipt status may be unavailable.</li>
       <li>Leaderboard rank and level are shown only when supplied by the upstream protocol response. DomainScope must not invent missing ranks or values.</li>
       <li>DNS and HTTPS checks are point-in-time observations. They do not certify ownership, security, or legal status. The HTTPS checker only connects to validated public IPv4 addresses, pins the selected address, and does not follow redirects. TLS inspection uses the same public-IPv4-only and address-pinning policy; it is not a full vulnerability scan.</li>
       <li>IANA TLD registry data is attributed to the IANA source URL and may be cached before it is refreshed.</li>

@@ -525,9 +525,19 @@ if (domaWalletForm) {
 
   const renderWalletActivity = activities => {
     if (!activities.length) return '<p class="muted">No detailed indexed activity records were returned for this wallet.</p>';
+    const priceReason = status => ({
+      missing_price: 'Price field was not supplied.',
+      invalid_price: 'Upstream price is not a valid non-negative integer.',
+      unsafe_number: 'Upstream numeric price exceeds JavaScript safe integer precision.',
+      missing_decimals: 'Decimal scale was not supplied.',
+      invalid_decimals: 'Decimal scale is outside the supported integer range.',
+      unverified_semantics: 'Raw price and decimals are preserved; base-unit meaning has not been verified.'
+    }[status] || 'Price could not be interpreted safely.');
     return activities.slice(0, 10).map((activity, index) => {
-      const entries = Object.entries(activity || {}).filter(([key, value]) =>
-        key !== '__typename' && value !== null && value !== undefined &&
+      const record = activity && typeof activity === 'object' ? activity : {};
+      const annotation = record.domainscope || {};
+      const entries = Object.entries(record).filter(([key, value]) =>
+        !['__typename', 'domainscope', 'buyer'].includes(key) && value !== null && value !== undefined &&
         ['string', 'number', 'boolean'].includes(typeof value)
       );
       const txEntry = entries.find(([key, value]) =>
@@ -535,14 +545,33 @@ if (domaWalletForm) {
       );
       const rows = entries.filter(([key]) => !/tx(hash)?|transaction(hash)?/i.test(key)).slice(0, 8)
         .map(([key, value]) => '<div><dt>' + esc(walletActivityLabel(key)) + '</dt><dd>' + esc(value) + '</dd></div>').join('');
+      const buyerRow = annotation.buyerConfirmed && record.buyer
+        ? '<div><dt>Buyer</dt><dd>' + esc(record.buyer) + '</dd></div>' : '';
+      const chainRow = '<div><dt>Activity chain</dt><dd>' + esc(annotation.chainId || 'Chain unknown') + '</dd></div>';
+      const price = annotation.price;
+      const priceMeaningLabel = {
+        asking_price_not_sale: 'Asking price · not a sale',
+        withdrawn_ask_not_sale: 'Withdrawn asking price · not a sale',
+        completed_sale_price: 'Completed sale price'
+      }[annotation.priceMeaning];
+      const priceRow = priceMeaningLabel
+        ? '<div><dt>Price meaning</dt><dd>' + esc(priceMeaningLabel) + '</dd></div>' +
+          '<div><dt>Price</dt><dd>Price unavailable · ' + esc(price ? priceReason(price.status) : 'No payment data was supplied.') + '</dd></div>'
+        : (price ? '<div><dt>Price</dt><dd>Price unavailable · ' + esc(priceReason(price.status)) + '</dd></div>' : '');
       const tx = txEntry
-        ? '<p class="activity-tx"><span class="detail-label">Transaction</span><a href="https://explorer.doma.xyz/tx/' +
-          encodeURIComponent(txEntry[1]) + '" target="_blank" rel="noopener noreferrer">' +
-          esc(String(txEntry[1]).slice(0, 12) + '…' + String(txEntry[1]).slice(-8)) + ' ↗</a></p>'
+        ? '<p class="activity-tx"><span class="detail-label">Transaction</span>' +
+          (annotation.chainId === 'eip155:97477'
+            ? '<a href="https://explorer.doma.xyz/tx/' + encodeURIComponent(txEntry[1]) + '" target="_blank" rel="noopener noreferrer">' +
+              esc(String(txEntry[1]).slice(0, 12) + '…' + String(txEntry[1]).slice(-8)) + ' ↗</a>'
+            : '<code>' + esc(txEntry[1]) + '</code><span class="muted"> · No verified Doma explorer link for this chain.</span>') +
+          '</p>'
         : '';
+      const heading = annotation.eventLabel || walletActivityLabel(record.__typename || record.type || record.category);
+      const buyerSemantics = annotation.buyerSemantics
+        ? '<p class="muted">' + esc(annotation.buyerSemantics) + '</p>' : '';
       return '<article class="activity-entry"><div class="activity-heading"><span class="activity-index">RECORD ' +
-        (index + 1) + '</span><h4>' + esc(walletActivityLabel(activity.__typename || activity.type || activity.category)) +
-        '</h4></div><dl>' + rows + '</dl>' + tx + '</article>';
+        (index + 1) + '</span><h4>' + esc(heading) + '</h4></div><dl>' + chainRow + buyerRow + rows + priceRow + '</dl>' +
+        buyerSemantics + tx + '</article>';
     }).join('');
   };
 
@@ -675,8 +704,9 @@ const volumeMarkup = volume?.scope === 'all_indexed_activities'
         '<h4><span class="wallet-loading-spinner" aria-hidden="true"></span> Calculating activity volume…</h4>' +
         '<p class="muted">Wallet rank and recent activity are ready. Full history is being analyzed separately.</p>' +
       '</div><span class="volume-mark">◌</span></section>';
-      const categorySum = ['defi','marketplace','transfers'].reduce((sum,key)=>sum+(Number(breakdown[key])||0),0);
-      const categoryShare = value => categorySum ? Math.round((Number(value)||0)/categorySum*100) : 0;
+      const breakdownDetails = payload.activityBreakdownDetails || {};
+      const otherCount = breakdownDetails.status === 'complete' ? breakdownDetails.uncategorized : null;
+      const categoryShare = value => total > 0 ? Math.max(0, Math.min(100, Math.round((Number(value)||0)/total*100))) : 0;
       walletOutput.innerHTML =
         '<article class="wallet-intelligence-panel">' +
           '<div class="wallet-panel-top"><div><p class="eyebrow">DOMA WALLET INTELLIGENCE</p><h3>Activity profile</h3><p class="muted">An evidence-led snapshot of this wallet on Doma Mainnet.</p></div><span class="wallet-live-pill"><i></i> INDEXED DATA</span></div>' +
@@ -690,7 +720,8 @@ const volumeMarkup = volume?.scope === 'all_indexed_activities'
           volumeMarkup +
           '<section class="wallet-breakdown"><div class="wallet-section-heading"><div><span class="eyebrow">ACTIVITY MIX</span><h4>Where activity happens</h4></div><span class="muted">' + total.toLocaleString() + ' total indexed</span></div>' +
             ['defi','marketplace','transfers'].map(key => '<div class="wallet-bar-row"><div><span>' + ({defi:'DeFi',marketplace:'Marketplace',transfers:'Transfers'}[key]) + '</span><strong>' + (breakdown[key] == null ? '—' : Number(breakdown[key]).toLocaleString()) + '</strong></div><div class="wallet-bar-track"><i class="wallet-bar-' + key + '" style="width:' + categoryShare(breakdown[key]) + '%"></i></div></div>').join('') +
-            '<p class="muted">Category counts can overlap and are not added to the total activity count.</p></section>' +
+            '<div class="wallet-bar-row"><div><span>Other / not categorized</span><strong>' + (otherCount === null ? 'Not available' : Number(otherCount).toLocaleString()) + '</strong></div><div class="wallet-bar-track"><i class="wallet-bar-other" style="width:' + categoryShare(otherCount) + '%"></i></div></div>' +
+            '<p class="muted">' + esc(breakdownDetails.note || 'Category counts may overlap. The remainder is arithmetic only and does not identify a specific activity type.') + '</p></section>' +
           '<section class="wallet-rank-guide"><div class="wallet-section-heading"><div><span class="eyebrow">RANK SYSTEM</span><h4>DomainScope classes</h4></div><span class="muted">Doma-calibrated points</span></div><div class="rank-guide-grid">' +
             domainScopeRanks.map((item, i) => {
               const min = levelThreshold(item.minLevel);
@@ -708,8 +739,9 @@ const volumeMarkup = volume?.scope === 'all_indexed_activities'
             }).join('') +
           '</div><p class="muted">DomainScope rank names are our own. Point thresholds are calibrated from Doma Mainnet wallet-level milestones and retrieved from the Doma Subgraph. Doma level and leaderboard position remain available as source data.</p></section>' +
           '<div class="wallet-provenance"><span>WALLET</span><code>' + esc(payload.wallet) + '</code><span>SOURCE</span><strong>' + esc(payload.source) + '</strong><span>CHECKED</span><strong>' + esc(new Date(payload.checkedAt).toLocaleString()) + '</strong></div>' +
-          '<section class="wallet-recent"><div class="wallet-section-heading"><div><span class="eyebrow">ON-CHAIN FOOTPRINT</span><h4>Recent indexed activity</h4></div></div>' + activityNote + '</section>' +
-          '<p class="wallet-disclaimer">Wallet level and leaderboard position are based on Doma Subgraph data. Indexed activity counts and swap activity volume are shown separately and are not used as a substitute for Doma points.</p>' +
+          '<section class="wallet-recent"><div class="wallet-section-heading"><div><span class="eyebrow">ON-CHAIN FOOTPRINT</span><h4>Recent indexed activity</h4></div></div>' +
+          (activityPayload?.chainScope?.note ? '<p class="muted">' + esc(activityPayload.chainScope.note) + '</p>' : '') + activityNote + '</section>' +
+          '<p class="wallet-disclaimer">Wallet level and leaderboard position are based on Doma Subgraph data. Indexed activity counts and swap activity volume are shown separately and are not used as a substitute for Doma points. Listing prices are asking prices, not completed sales; normalized amounts remain unavailable until upstream base-unit semantics are verified. Transaction hashes are references, not proof of receipt success, finality, or legal ownership.</p>' +
         '</article>';
 
       // The main wallet profile is ready; let the user continue while volume is calculated.

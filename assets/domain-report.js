@@ -21,27 +21,36 @@
   }
   function renderDns(dns) {
     $("dns-records").innerHTML = (dns.records || []).map(record => {
-      const answers = (record.answers || []).map(a => safe(a.data)).join("<br>") || '<span class="report-muted">No answers returned</span>';
-      return '<p><strong>' + safe(record.type) + '</strong><br>' + answers + '</p>';
+      const answers = (record.answers || []).map(a => safe(a.data)).join("<br>");
+      const status = record.status === 0 ? (answers || "No answer returned (NOERROR)") : record.status === 3 ? "Name does not exist (NXDOMAIN)" : Number.isInteger(record.status) ? "Resolver error / inconclusive (status " + record.status + ")" : "Resolver status unavailable";
+      return '<p><strong>' + safe(record.type) + '</strong><br>' + (answers || '<span class="report-muted">' + safe(status) + '</span>') + '</p>';
     }).join("") || "<p>No DNS record data returned.</p>";
   }
   function renderMail(dns, dmarc) {
-    const txt = (dns?.records || []).find(r => r.type === "TXT")?.answers || [];
-    const mx = (dns?.records || []).find(r => r.type === "MX")?.answers || [];
+    const record = type => (dns?.records || []).find(r => r.type === type);
+    const txtRecord = record("TXT");
+    const mxRecord = record("MX");
+    const dmarcRecord = (dmarc?.records || []).find(r => r.type === "TXT");
+    const state = item => !item ? "Unavailable" : item.status === 0 ? "Resolver returned NOERROR" : item.status === 3 ? "Resolver returned NXDOMAIN" : "Resolver error / inconclusive";
+    const txt = txtRecord?.answers || [];
+    const mx = mxRecord?.answers || [];
     const spf = txt.some(a => /^v=spf1\b/i.test(a.data || ""));
-    const dmarcAnswers = dmarc?.records?.flatMap(r => r.answers || []) || [];
+    const dmarcAnswers = dmarcRecord?.answers || [];
     const dmarcPresent = dmarcAnswers.some(a => /^v=DMARC1\b/i.test(a.data || ""));
+    const presence = (item, found, yes, no) => !item ? "Unavailable" : item.status !== 0 ? "Inconclusive (" + state(item) + ")" : found ? yes : no;
     $("mail-posture").innerHTML =
-      '<p><strong>MX records:</strong> ' + (mx.length ? mx.length + " answer(s) observed" : "No MX answer observed") + '</p>' +
-      '<p><strong>SPF:</strong> ' + (spf ? "TXT policy observed" : "No SPF TXT policy observed") + '</p>' +
-      '<p><strong>DMARC:</strong> ' + (dmarcPresent ? "DMARC TXT record observed" : "No DMARC TXT record observed") + '</p>' +
-      '<p class="report-muted">This is a DNS presence check only. It does not validate policy correctness, alignment, delivery, or DKIM selectors.</p>';
+      '<p><strong>MX records:</strong> ' + (mxRecord?.status === 0 ? (mx.length ? mx.length + " answer(s) observed" : "No MX answer returned") : presence(mxRecord, false, "", "No MX answer returned")) + '</p>' +
+      '<p><strong>SPF:</strong> ' + presence(txtRecord, spf, "SPF TXT policy observed", "No SPF TXT policy found in returned TXT answers") + '</p>' +
+      '<p><strong>DMARC:</strong> ' + presence(dmarcRecord, dmarcPresent, "DMARC TXT record observed", "No DMARC TXT policy found in returned answers") + '</p>' +
+      '<p class="report-muted">DNS presence only. Unavailable or resolver-error responses are inconclusive, not proof of absence. This does not validate policy correctness, alignment, delivery, or DKIM selectors.</p>';
   }
   function renderDnssec(dns) {
     const ds = (dns?.records || []).find(r => r.type === "DS");
     const authenticated = Boolean(ds?.authenticatedData);
     const hasDs = Boolean(ds?.answers?.some(a => a.type === 43));
-    $("dnssec-posture").innerHTML = '<p><strong>DS answer:</strong> ' + (hasDs ? "Observed" : "No DS answer observed") + '</p><p><strong>Resolver AD flag:</strong> ' + (authenticated ? "true" : "false / unavailable") + '</p><p class="report-muted">Resolver response metadata only; this is not a complete DNSSEC chain validation.</p>';
+    const dnsStatus = Number.isInteger(ds?.status) ? ds.status : null;
+    const statusLabel = dnsStatus === 0 ? "NOERROR" : dnsStatus === 3 ? "NXDOMAIN" : dnsStatus === null ? "not returned" : "resolver status " + dnsStatus;
+    $("dnssec-posture").innerHTML = '<p><strong>DS answer:</strong> ' + (!ds ? "Unavailable" : hasDs ? "Observed" : dnsStatus === 0 ? "No DS answer returned (NOERROR)" : dnsStatus === 3 ? "No DS answer returned (NXDOMAIN)" : "Inconclusive") + '</p><p><strong>DNS response:</strong> ' + safe(statusLabel) + '</p><p><strong>Resolver AD flag:</strong> ' + (!ds ? "Unavailable" : authenticated ? "true" : "false") + '</p><p class="report-muted">A missing DS answer is not, by itself, a security incident. Resolver metadata does not independently validate the complete DNSSEC chain.</p>';
   }
   function buildPassport(domain, results) {
     const generatedAt = new Date().toISOString();
@@ -127,8 +136,8 @@
     const tlsCert = results.tls?.certificate;
     setText("tls-value", results.tls?.tlsAvailable ? (tlsCert?.status === "trusted" ? "Trusted" : "Untrusted") : "Unavailable");
     setText("tls-detail", results.tls?.tlsAvailable ? [tlsCert?.hostnameMatched ? "Hostname matches" : "Hostname mismatch", tlsCert?.chainTrusted ? "Trusted chain" : "Untrusted chain", tlsCert?.validity || "Validity unknown", Number.isFinite(tlsCert?.daysUntilExpiry) ? tlsCert.daysUntilExpiry + " days until expiry" : "", "Protocol " + (results.tls.protocol || "n/a")].filter(Boolean).join(" · ") : results.tls?.note || results.errors.tls || "No TLS certificate observation returned.");
-    setText("doma-value", results.doma ? ((results.doma.items?.length || 0) ? String(results.doma.items.length) + " matches" : "No indexed match") : "Unavailable");
-    setText("doma-detail", results.doma ? ((results.doma.items?.length || 0) ? "Doma indexed search returned " + (results.doma.totalCount ?? results.doma.items.length) + " record(s)." : "The source responded, but no matching indexed Doma name was found. This is not a failed check.") : results.errors.doma);
+    setText("doma-value", results.doma ? ((results.doma.items?.length || 0) ? String(results.doma.items.length) + " returned" : "No indexed results") : "Unavailable");
+    setText("doma-detail", results.doma ? (results.doma.exactMatchInPage ? "Exact name appears in this returned page. " : "No exact name in this returned page. ") + "The indexed search returned " + (results.doma.items?.length || 0) + " record(s) on this page" + (Number.isFinite(results.doma.totalCount) ? " of " + results.doma.totalCount + " total indexed records." : ".") + " Similar-name results are not exact matches." : results.errors.doma);
     setText("tld-value", results.tld?.record ? "." + results.tld.record.name : "Unavailable");
     setText("tld-detail", results.tld?.record ? [results.tld.record.type, results.tld.record.status, results.tld.record.manager].filter(Boolean).join(" · ") : results.errors.tld || "No registry match.");
     if (results.dns) renderDns(results.dns); else $("dns-records").textContent = results.errors.dns;
@@ -140,7 +149,7 @@
       if (claimant) (groups[claimant] ||= []).push(item.name);
       return groups;
     }, {})).filter(([, names]) => names.length > 1);
-    const nameList = related.length ? '<h3>Name-search matches</h3><ul class="report-list">' + related.map(item => '<li><strong>' + safe(item.name) + '</strong> <span class="report-muted">' + safe(item.tokenizedAt ? "Tokenized " + item.tokenizedAt : "Indexed Doma record") + '</span></li>').join("") + '</ul>' : '<p>No matching Doma indexed records were returned, or the source was unavailable.</p>';
+    const nameList = related.length ? '<h3>Doma indexed search results</h3><p class="report-muted">Results are relevance-ranked. Exact name, same label, and partial text matches are different relationships. A missing exact match on this page does not prove no exact record exists elsewhere in the index.</p><p class="report-pill">' + (results.doma.exactMatchInPage ? "Exact match on returned page" : "No exact match on returned page") + '</p><ul class="report-list">' + related.map(item => '<li><strong>' + safe(item.name) + '</strong> <span class="report-pill">' + safe((item.matchType || "unclassified").replaceAll("_", " ")) + '</span>' + (item.quality === "review" ? ' <span class="report-pill">Needs format review</span>' : '') + '<br><span class="report-muted">' + safe(item.tokenizedAt ? "Tokenized " + item.tokenizedAt : "Indexed Doma record") + (item.qualityFlags?.length ? " · Flags: " + safe(item.qualityFlags.join(", ")) : "") + '</span></li>').join("") + '</ul>' : '<p>No indexed match was returned on this page. Source availability is reported separately.</p>';
     const relationList = claimantGroups.length ? '<h3>Shared Doma claimedBy field</h3>' + claimantGroups.map(([claimant, names]) => '<p><strong>' + safe(claimant) + '</strong><br>' + names.map(safe).join(", ") + '</p>').join("") : '<p class="report-muted">No repeated Doma claimedBy value was found in this result set.</p>';
     const crossItems = [
       ...(results.ecosystem?.ethereum?.items || []).map(item => ({ ...item, network: "Ethereum ENS" })),
@@ -148,7 +157,7 @@
     ];
     const exactItem = results.ecosystem?.exact?.data;
     if (exactItem && !crossItems.some(item => item.name === exactItem.name)) crossItems.unshift({ ...exactItem, network: exactItem.namespace === "ens" ? "Ethereum ENS" : "Base Basenames" });
-    const crossList = crossItems.length ? '<h3>Ethereum and Base indexed matches</h3><ul class="report-list">' + crossItems.slice(0,10).map(item => '<li><strong>' + safe(item.network) + ' · ' + safe(item.name) + '</strong> · ' + safe(item.status || "indexed") + (item.owner ? '<br><span class="report-muted">Owner field: ' + safe(item.owner) + '</span>' : '') + '</li>').join("") + '</ul>' : '<p class="report-muted">No related ENS or Basename records were returned.</p>';
+    const crossList = crossItems.length ? '<h3>Ethereum and Base indexed matches</h3><p class="report-muted">Same-label matches are not the same domain or proof of common ownership. Format flags are review hints, not spam verdicts.</p><ul class="report-list">' + crossItems.slice(0,10).map(item => '<li><strong>' + safe(item.network) + ' · ' + safe(item.name) + '</strong> <span class="report-pill">' + safe((item.matchType || "unclassified").replaceAll("_", " ")) + '</span>' + (item.quality === "review" ? ' <span class="report-pill">Needs format review</span>' : '') + ' · ' + safe(item.status || "indexed") + (item.qualityFlags?.length ? '<br><span class="report-muted">Review flags: ' + safe(item.qualityFlags.join(", ")) + '</span>' : '') + (item.owner ? '<br><span class="report-muted">Owner field: ' + safe(item.owner) + '</span>' : '') + '</li>').join("") + '</ul>' : '<p class="report-muted">No related ENS or Basename records were returned.</p>';
     $("doma-related").innerHTML = nameList + relationList + crossList;
     setText("ecosystem-doma", results.doma ? "Queried · " + (results.doma.checkedAt || "timestamp unavailable") : "Unavailable");
     const ethExact = results.ecosystem?.exact?.data?.namespace === "ens" ? results.ecosystem.exact.data : null;
