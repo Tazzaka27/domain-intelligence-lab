@@ -123,7 +123,169 @@ try {
     await checkPage(mobile, path);
   }
   await mobile.close();
-  process.stdout.write("Responsive browser checks passed at 390px and 1280px.\n");
+
+  const reportPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await reportPage.route("**/api/dns-lookup?*", route => {
+    const query = new URL(route.request().url()).searchParams;
+    const isDmarc = query.get("domain")?.startsWith("_dmarc.");
+    const records = isDmarc
+      ? [{ type: "TXT", status: 3, authenticatedData: false, answers: [] }]
+      : [
+          { type: "A", status: 0, authenticatedData: false, answers: [{ data: "192.0.2.1" }] },
+          { type: "AAAA", status: 0, authenticatedData: false, answers: [] },
+          { type: "MX", status: 0, authenticatedData: false, answers: [{ data: "mail.example.test" }] },
+          { type: "TXT", status: 2, authenticatedData: false, answers: [] },
+          { type: "NS", status: 0, authenticatedData: false, answers: [] },
+          { type: "DS", status: 0, authenticatedData: false, answers: [] }
+        ];
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, source: "Mock DNS", checkedAt: "2026-12-28T00:00:00.000Z", records }) });
+  });
+  await reportPage.route("**/api/domain-https?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, httpsReachable: true, httpStatus: 200, checkedAt: "2026-12-28T00:00:00.000Z", note: "Mock HTTPS response." }) }));
+  await reportPage.route("**/api/tls-inspect?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, tlsAvailable: true, checkedAt: "2026-12-28T00:00:00.000Z", protocol: "TLSv1.3", certificate: { status: "trusted", hostnameMatched: true, chainTrusted: true, validity: "valid", daysUntilExpiry: 100 } }) }));
+  await reportPage.route("**/api/doma-names?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, source: "Mock Doma", checkedAt: "2026-12-28T00:00:00.000Z", totalCount: 2, exactMatchInPage: false, items: [{ name: "domacoin.xyz", matchType: "contains", quality: "no_obvious_flag", qualityFlags: [] }, { name: "coindoma.xyz", matchType: "contains", quality: "no_obvious_flag", qualityFlags: [] }] }) }));
+  await reportPage.route("**/api/tld-registry?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, sourceUrl: "https://www.iana.org/domains/root/db", sourceGeneratedAt: "2026-12-28T00:00:00.000Z", retrievedAt: "2026-12-28T00:00:00.000Z", domains: [{ name: "xyz", type: "generic", status: "active", manager: "XYZ.COM LLC" }] }) }));
+  await reportPage.route("**/api/domain-ecosystem?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, source: "Mock indexed source", checkedAt: "2026-12-28T00:00:00.000Z", ethereum: { status: "indexed", asOf: { "1": { block_number: 1 } }, items: [{ name: "$$$eth.ny$e.eth.app.ens.domains.branland.eth", namespace: "ens", status: "active", matchType: "contains", quality: "review", qualityFlags: ["special_characters", "deep_name"] }] }, base: { status: "indexed", asOf: { "8453": { block_number: 1 } }, items: [{ name: "doma.base.eth", namespace: "basenames", status: "active", matchType: "same_label", quality: "no_obvious_flag", qualityFlags: [] }] }, exact: null }) }));
+  await reportPage.goto("http://127.0.0.1:4173/domain-report.html?domain=doma.xyz", { waitUntil: "load" });
+  await reportPage.getByText("No exact name in this returned page.", { exact: false }).waitFor();
+  await reportPage.getByText("No exact match on returned page", { exact: true }).waitFor();
+  await reportPage.getByText("Inconclusive (Resolver error / inconclusive)", { exact: false }).waitFor();
+  await reportPage.getByText("No DS answer returned (NOERROR)", { exact: false }).waitFor();
+  await reportPage.getByText("Needs format review", { exact: true }).waitFor();
+  assert.equal(await reportPage.getByText("$$$eth.ny$e.eth.app.ens.domains.branland.eth").count(), 1, "Unusual indexed names should be visible with review flags, not silently removed.");
+  assert.ok(await reportPage.locator("#doma-detail").textContent().then(value => value.includes("Similar-name results are not exact matches.")), "Doma search must clearly distinguish similar results from exact matches.");
+  await reportPage.close();
+
+  const walletPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const walletAddress = "0x1365e9C26d51daFbe4E442ae7d08BeA66DeF7ad3";
+  const txHash = "0xb5ea0dfb29913799b3ee80e9631cc40c46f8e18cad155b75d98c4c3de7c6e331";
+  const profilePayload = {
+    ok: true,
+    wallet: walletAddress,
+    source: "Mock Doma Subgraph",
+    checkedAt: "2026-12-28T00:00:00.000Z",
+    indexedActivityCount: 1261,
+    activityBreakdown: { defi: 99, marketplace: 1111, transfers: 4 },
+    activityBreakdownDetails: {
+      status: "complete", categorizedTotal: 1214, uncategorized: 47,
+      overlap: "not_verified",
+      note: "Categories may overlap; the remainder is arithmetic only."
+    },
+    chainScope: { requestedChainId: "eip155:97477", mayIncludeOtherChains: true, note: "Observed indexer behavior: other chains may appear; matching addresses do not prove common control." },
+    rank: null,
+    officialLevels: []
+  };
+  const activityPayload = {
+    ok: true,
+    source: "Mock Doma Subgraph",
+    checkedAt: "2026-12-28T00:00:00.000Z",
+    wallet: walletAddress,
+    pagination: { totalCount: 4 },
+    chainScope: { note: "Observed indexer behavior: other chains may appear; matching addresses do not prove common control." },
+    activities: [
+      {
+        __typename: "UserMarketplaceListingActivity",
+        id: "listing-1",
+        originAddress: "eip155:8453:" + walletAddress,
+        seller: walletAddress,
+        buyer: walletAddress,
+        payment: { price: "10742000000", currencySymbol: "USDC", decimals: 6, usdValue: null },
+        txHash: txHash,
+        domainscope: {
+          kind: "listing", chainId: "eip155:8453", buyerConfirmed: false,
+          eventLabel: "Listing (not a sale)", priceMeaning: "asking_price_not_sale",
+          buyerSemantics: "Upstream buyer field is preserved; it is not evidence of a counterparty or sale on a listing.",
+          price: { status: "unverified_semantics", amount: null }
+        }
+      },
+      {
+        __typename: "UserMarketplaceListingCancelledActivity",
+        id: "cancel-1",
+        originAddress: "eip155:8453:" + walletAddress,
+        buyer: null,
+        payment: null,
+        txHash: null,
+        domainscope: {
+          kind: "listing_cancelled", chainId: "eip155:8453", buyerConfirmed: false,
+          eventLabel: "Listing cancelled", priceMeaning: "withdrawn_ask_not_sale",
+          buyerSemantics: "A cancelled listing is a withdrawn ask, not a completed sale.",
+          price: null
+        }
+      },
+      {
+        __typename: "UserMarketplacePurchaseActivity",
+        id: "purchase-1",
+        originAddress: "eip155:97477:" + walletAddress,
+        buyer: walletAddress,
+        seller: "0x0000000000000000000000000000000000000001",
+        payment: { price: "1000000", currencySymbol: "USDC", decimals: 6, usdValue: 1 },
+        txHash: txHash,
+        domainscope: {
+          kind: "purchase", chainId: "eip155:97477", buyerConfirmed: true,
+          eventLabel: "Completed purchase", priceMeaning: "completed_sale_price",
+          buyerSemantics: "Buyer is confirmed only for a distinct purchase activity with a non-null buyer.",
+          price: { status: "unverified_semantics", amount: null }
+        }
+      },
+      {
+        __typename: "FutureUnclassifiedActivity",
+        id: "unknown-1",
+        txHash: txHash,
+        domainscope: {
+          kind: "unknown", chainId: null, buyerConfirmed: false,
+          eventLabel: "Unclassified activity", price: null
+        }
+      }
+    ],
+    volumeSummary: null
+  };
+
+  await walletPage.route("**/api/doma-wallet?*", route => route.fulfill({
+    status: 200, contentType: "application/json", body: JSON.stringify(profilePayload)
+  }));
+  await walletPage.route("**/api/doma-wallet-activity?*", route => {
+    const isSummary = new URL(route.request().url()).searchParams.get("summary") === "true";
+    const payload = {
+      ...activityPayload,
+      volumeSummary: isSummary ? {
+        scope: "all_indexed_activities", activityCount: 4,
+        poolSwapCount: 0, poolSwapActivityVolumeUsd: 0,
+        launchpadSwapCount: 0, launchpadSwapActivityVolumeUsd: 0,
+        combinedActivityVolumeUsd: 0, walletTradingVolumeUsd: null,
+        activityTypeCounts: { listing: 1, listing_cancelled: 1, purchase: 1, unknown: 1 },
+        unknownTypenames: { FutureUnclassifiedActivity: 1 },
+        unpricedSwapCount: 0, complete: true
+      } : null
+    };
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(payload) });
+  });
+  await walletPage.goto("http://127.0.0.1:4173/doma.html", { waitUntil: "load" });
+  await walletPage.locator("#doma-wallet-input").fill(walletAddress);
+  await walletPage.locator("#doma-wallet-button").click();
+  await walletPage.getByRole("heading", { name: "Listing (not a sale)" }).waitFor();
+  await walletPage.getByRole("heading", { name: "Listing cancelled" }).waitFor();
+  await walletPage.getByRole("heading", { name: "Completed purchase" }).waitFor();
+  await walletPage.getByRole("heading", { name: "Unclassified activity" }).waitFor();
+  await walletPage.getByText("Other / not categorized", { exact: true }).waitFor();
+  await walletPage.getByText("47", { exact: true }).waitFor();
+  await walletPage.locator(".activity-entry dd").filter({ hasText: "Price unavailable" }).first().waitFor();
+  const listingBuyerRows = await walletPage.locator(".activity-entry").nth(0).locator("dt").allTextContents();
+  const purchaseBuyerRows = await walletPage.locator(".activity-entry").nth(2).locator("dt").allTextContents();
+  assert.equal(listingBuyerRows.includes("Buyer"), false, "Listing must not display an unconfirmed buyer.");
+  assert.equal(purchaseBuyerRows.includes("Buyer"), true, "A distinct purchase may display a confirmed buyer.");
+  assert.equal(await walletPage.locator(".activity-entry").nth(0).locator("a[href*='/tx/']").count(), 0,
+    "A Base transaction must not be linked to the Doma explorer.");
+  assert.equal(await walletPage.locator(".activity-entry").nth(2).locator("a[href*='/tx/']").count(), 1,
+    "A Doma-chain transaction may link to the Doma explorer.");
+  const walletMetrics = await walletPage.evaluate(() => ({
+    width: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    activityCards: document.querySelectorAll(".activity-entry").length
+  }));
+  assert.equal(walletMetrics.activityCards, 4, "All mocked wallet activities must remain visible.");
+  assert.ok(walletMetrics.scrollWidth <= walletMetrics.width, "Wallet Explorer must not overflow horizontally at 390px.");
+  await walletPage.close();
+
+  process.stdout.write("Responsive browser and wallet data-quality checks passed at 390px and 1280px.\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));

@@ -14,6 +14,7 @@
     "/api/doma-names": {
       "get": {
         "summary": "Search or browse indexed Doma domain records",
+        "description": "Items are relevance-ranked and include matchType, quality, and qualityFlags review hints. exactMatchInPage only confirms whether the exact name appears in the current returned page; it does not prove no exact record exists elsewhere in the index. Format flags are heuristics, not spam or ownership verdicts.",
         "parameters": [
           {
             "name": "name",
@@ -168,7 +169,7 @@
     },
     "/api/doma-wallet": {
       "get": {
-        "summary": "Read Doma wallet level and leaderboard information",
+        "summary": "Read Doma wallet profile, leaderboard data, and transparent activity breakdown details",
         "parameters": [
           {
             "name": "address",
@@ -203,7 +204,8 @@
     },
     "/api/doma-wallet-activity": {
       "get": {
-        "summary": "Read indexed Doma wallet activity",
+        "summary": "Read indexed Doma wallet activity with additive chain, marketplace, and price annotations",
+        "description": "Preserves upstream records and adds chain, event, buyer, and price annotations. Listings are not sales; cancellations are withdrawn asks; raw price units remain unnormalized until semantics are verified. Transaction hashes are references, not proof of receipt success or finality; records are not deduplicated by hash alone.",
         "parameters": [
           {
             "name": "address",
@@ -421,7 +423,7 @@
     "/api/domain-ecosystem": {
       "get": {
         "summary": "Search indexed Ethereum ENS and Base Basenames names or read Network Pulse observations",
-        "description": "Queries Goldsky indexed-only ENS and Basenames data with name, or returns a point-in-time Ethereum and Base public RPC snapshot when mode=network-pulse.",
+        "description": "Queries Goldsky indexed-only ENS and Basenames data with name, or returns a point-in-time Ethereum and Base public RPC snapshot when mode=network-pulse. Name results include relevance matchType and heuristic qualityFlags; flags are review hints, not spam, ownership, or identity verdicts. Similar labels do not establish common control.",
         "parameters": [
           {
             "name": "name",

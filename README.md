@@ -46,6 +46,11 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 - RDAP returns public registration metadata from authoritative registry services. Personal registrant contact details are intentionally omitted.
 - DNS, HTTPS, and TLS certificate results are point-in-time observations, not security certifications or full vulnerability audits.
 - Wallet activity counts or volume indicators must not be represented as verified trading volume unless the underlying swaps, token decimals, prices, and wallet attribution have been validated.
+- Marketplace listings are asking prices, not sales; cancellations are withdrawn asks. Only distinct purchase activity is labelled as a completed sale. Upstream buyer fields are preserved and never treated as proof of a listing counterparty.
+- Wallet activity annotations retain chain-qualified identifiers from each activity. Cross-chain records are documented as observed indexer behavior, not a protocol guarantee; matching hexadecimal addresses do not prove common control.
+- Raw price, currency symbol, and decimals are preserved. Normalized amounts remain null until base-unit semantics are independently verified; no assumed decimal scaling is applied.
+- Activity category totals may overlap. The uncategorized remainder is arithmetic only; unknown activity types remain counted. Events are never deduplicated solely by transaction hash.
+- Transaction hashes in indexed records are references, not independent proof of receipt success, finality, or legal ownership. Block numbers, log indices, and receipt status may be unavailable.
 
 Registry publication and directory listings make the server discoverable; they do not automatically connect an agent or prove active agent usage. A user or MCP client must choose to add and use the server. Do not generate synthetic traffic or claim that listings equal active agent adoption.
 

@@ -1,4 +1,5 @@
 import { enforceRateLimit } from "../lib/guard.js";
+import { rankIndexedNames } from "../lib/domain-match.js";
 
 const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
 const SOURCE = "https://ens-api.goldsky.com";
@@ -145,7 +146,7 @@ export default async function handler(req, res) {
       const payload = result?.data;
       return {
         status: result?.notFound ? "not_found" : "indexed",
-        items: Array.isArray(payload?.data) ? payload.data : [],
+        items: rankIndexedNames(Array.isArray(payload?.data) ? payload.data : [], name),
         page: payload?.page || null,
         asOf: payload?.meta?.as_of || null,
         sourceStatus: result?.status || null
