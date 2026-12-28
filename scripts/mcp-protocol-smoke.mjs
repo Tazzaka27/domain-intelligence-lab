@@ -51,7 +51,13 @@ async function modernRpc(method, id, params = {}) {
     accept: "application/json, text/event-stream"
   };
   if (method !== "initialize") headers["mcp-protocol-version"] = "2026-07-28";
-  const requestParams = method === "initialize" ? params : { ...params, _meta: {} };
+  const requestParams = method === "initialize" ? params : {
+    ...params,
+    _meta: {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  };
   const response = await domainscopeMcp.fetch(new Request(endpoint, {
     method: "POST",
     headers,
