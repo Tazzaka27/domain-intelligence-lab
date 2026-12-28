@@ -89,3 +89,9 @@ Base URL: https://www.domainscopelab.xyz
 ## DNS service labels and DMARC
 - The DNS API and dns_lookup accept service-label query names such as _dmarc.example.com, _domainkey.example.com, and _sip._tcp.example.com.
 - Domain Passport includes emailAuthentication.dmarcDnsStatus and dmarcAnswers. Empty/NXDOMAIN results are reported as no record observed at check time, not as a resolver outage.
+
+
+## Agent-readable research pages
+- https://www.domainscopelab.xyz/domain-research-guide.html — server-rendered guide to DNS, RDAP and TLS with a dated, source-labelled example snapshot and links to request fresh data.
+- https://www.domainscopelab.xyz/doma-domain-index.html — server-rendered, bounded read-only first page of Doma Mainnet Subgraph domain records. If the upstream source is unavailable, the page states that instead of inventing records.
+- https://www.domainscopelab.xyz/iana-tld-faq.html — server-rendered TLD FAQ and selected registry examples based on the IANA Root Zone dataset, including source-generated and retrieval timestamps.

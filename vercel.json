@@ -31,6 +31,18 @@
   ],
   "rewrites": [
     {
+      "source": "/domain-research-guide.html",
+      "destination": "/api/agent-pages?page=domain-guide"
+    },
+    {
+      "source": "/doma-domain-index.html",
+      "destination": "/api/agent-pages?page=doma-index"
+    },
+    {
+      "source": "/iana-tld-faq.html",
+      "destination": "/api/agent-pages?page=tld-faq"
+    },
+    {
       "source": "/api/mcpConnect",
       "destination": "/api/mcp"
     },

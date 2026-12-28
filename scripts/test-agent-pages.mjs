@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import agentPages from "../api/agent-pages.js";
+
+async function requestPage(page, method = "GET") {
+  const response = {
+    statusCode: 200,
+    headers: {},
+    body: "",
+    setHeader(name, value) { this.headers[name] = value; return this; },
+    status(code) { this.statusCode = code; return this; },
+    send(body) { this.body = body; return this; },
+    end(body = "") { this.body = body; return this; }
+  };
+  await agentPages({
+    method,
+    query: { page },
+    headers: {},
+    socket: { remoteAddress: "127.0.0.1" }
+  }, response);
+  return response;
+}
+
+const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
+const llms = await readFile(new URL("../llms.txt", import.meta.url), "utf8");
+for (const path of ["domain-research-guide.html", "doma-domain-index.html", "iana-tld-faq.html"]) {
+  assert.ok(sitemap.includes(path), "Missing sitemap URL: " + path);
+  assert.ok(llms.includes(path), "Missing llms.txt URL: " + path);
+}
+
+const guide = await requestPage("domain-guide");
+assert.equal(guide.statusCode, 200);
+assert.match(guide.headers["Content-Type"], /text\/html/);
+assert.match(guide.body, /example\.com/);
+assert.match(guide.body, /14 August 1995/);
+assert.match(guide.body, /TLS 1\.3/);
+assert.doesNotMatch(guide.body, /<script\b/i, "Agent guide must not require JavaScript.");
+
+const originalDomaKey = process.env.DOMA_API_KEY;
+delete process.env.DOMA_API_KEY;
+const doma = await requestPage("doma-index");
+if (originalDomaKey) process.env.DOMA_API_KEY = originalDomaKey;
+assert.equal(doma.statusCode, 503);
+assert.equal(doma.headers["Cache-Control"], "no-store");
+assert.match(doma.body, /Doma domain index/);
+assert.match(doma.body, /Live Doma data unavailable/);
+assert.doesNotMatch(doma.body, /<script\b/i);
+
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async () => new Response(JSON.stringify({
+  meta: { generated: "2026-12-29T00:00:00.000Z" },
+  domains: [{
+    name: "xyz", status: "active", type: "generic",
+    manager: { organization: "XYZ.COM LLC <script>x</script>" },
+    nameservers: ["a.example", "b.example"],
+    ds_records: [{ key_tag: 1 }]
+  }]
+}), { status: 200, headers: { "content-type": "application/json" } });
+try {
+  const faq = await requestPage("tld-faq");
+  assert.equal(faq.statusCode, 200);
+  assert.match(faq.body, /Top-level domain FAQ/);
+  assert.match(faq.body, /XYZ\.COM LLC/);
+  assert.match(faq.body, /\.xyz/);
+  assert.doesNotMatch(faq.body, /<script\b/i);
+} finally {
+  globalThis.fetch = originalFetch;
+}
+
+assert.equal((await requestPage("domain-guide", "HEAD")).statusCode, 200);
+assert.equal((await requestPage("domain-guide", "POST")).statusCode, 405);
+assert.equal((await requestPage("__proto__")).statusCode, 404);
+
+console.log("Agent research pages: discovery links, server-rendered guide, Doma fallback and IANA FAQ passed.");
