@@ -14,7 +14,7 @@
     "/api/doma-names": {
       "get": {
         "summary": "Search or browse indexed Doma domain records",
-        "description": "Items are relevance-ranked and include matchType, quality, and qualityFlags review hints. For fully-qualified domain queries, a bounded exact-name scan checks up to 5 indexed pages and promotes a confirmed exact record to the first returned item. exactMatchSearch reports scan depth; a bounded miss does not prove global absence. exactMatchInPage only confirms an exact result is present in the returned items.",
+        "description": "Items are relevance-ranked and include matchType, quality, and qualityFlags review hints. For fully-qualified domain queries from skip=0, a bounded exact-name scan checks up to 5 indexed pages and promotes a confirmed exact record to the first returned item. Nonzero offsets skip the scan. exactMatchSearch reports status, pages attempted/scanned, failed offsets, and a maximum record budget that scales with upstream pageSize. Partial upstream failures preserve successful pages; a bounded miss does not prove global absence. The promoted exact record may appear again on its natural upstream page during later pagination. exactMatchInPage only confirms an exact result is present in the returned items.",
         "parameters": [
           {
             "name": "name",
