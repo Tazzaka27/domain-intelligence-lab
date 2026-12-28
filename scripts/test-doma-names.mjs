@@ -105,7 +105,7 @@ try {
   assert.equal(partial.body.exactMatchSearch.complete, false);
   assert.deepEqual(partial.body.exactMatchSearch.failedOffsets, [10]);
   assert.equal(partial.body.items.length, 10);
-  assert.equal(requests, 3);
+  assert.equal(requests, 5);
 
   console.log("Doma exact-name bounded search and promotion tests passed.");
 } finally {
