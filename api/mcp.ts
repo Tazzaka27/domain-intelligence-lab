@@ -156,8 +156,10 @@ const handler = createMcpHandler((server) => {
   };
 
   function registerTool(name, config, callback) {
+    const strictInputSchema = typeof config.inputSchema?.strict === "function" ? config.inputSchema.strict() : config.inputSchema;
     const toolConfig = {
       ...config,
+      inputSchema: strictInputSchema,
       title: toolTitles[name] || name,
       annotations: {
         readOnlyHint: true,
@@ -262,7 +264,7 @@ const handler = createMcpHandler((server) => {
   registerTool(
     "dns_lookup",
     {
-      description: "Look up public A, AAAA, CNAME, MX, TXT, NS, or DS records using Google Public DNS-over-HTTPS. Results are point-in-time observations, not proof of ownership or security.",
+      description: "Look up public A, AAAA, CNAME, MX, TXT, NS, or DS records using Google Public DNS-over-HTTPS. Each record includes an explicit resolution.state (answer, nodata, nxdomain, servfail, or inconclusive) and raw RCODE; top-level ok means the resolver request completed, not that the domain exists. Results are point-in-time observations, not proof of ownership or security.",
       inputSchema: z.object({
         domain: z.string().trim().min(3).max(253).regex(DNS_QUERY_NAME).describe("DNS query name, including service labels such as _dmarc.example.com or _sip._tcp.example.com."),
         types: z.array(z.enum(DNS_TYPES)).min(1).max(7).default(DNS_TYPES).describe("Record types to query. Defaults to all supported types.")

@@ -14,7 +14,6 @@
 - https://www.domainscopelab.xyz/about.html — project, scope, and independence
 - https://www.domainscopelab.xyz/docs.html — human-readable technical documentation
 - https://www.domainscopelab.xyz/agent-hub.html — Agent Utility Hub and practical MCP research workflows
-- https://www.domainscopelab.xyz/domain-report.html — evidence-backed Universal Domain Intelligence Report and downloadable Domain Passport
 - https://www.domainscopelab.xyz/rdap.html — public domain registration lookup using authoritative RDAP services
 - https://www.domainscopelab.xyz/network-pulse.html — Ethereum and Base public RPC observations
 - https://www.domainscopelab.xyz/MCP.md — MCP connection and agent setup guide
@@ -31,11 +30,6 @@
 - https://www.domainscopelab.xyz/domain-report.html — combine DNS, email authentication presence, HTTPS and TLS certificate observations, Doma indexed records and IANA TLD context. Exports a JSON Domain Passport with source timestamps and limitations. DNS Research is integrated here.
 - Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 
-## Domain Intelligence Report and Passport
-- https://www.domainscopelab.xyz/domain-report.html — evidence-backed report and JSON export.
-- https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json — JSON Schema v1.
-- MCP tool: `domain_intelligence_report`.
-
 ## Agent Utility Hub
 - https://www.domainscopelab.xyz/agent-hub.html — workflows for Doma research, domain activity, wallet intelligence, DNS/HTTPS checks, TLD research, Network Pulse, and service health.
 
@@ -48,12 +42,13 @@
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
 
 ## Public read-only API
-- GET /api/doma-names
+- GET /api/doma-names — relevance-ranked indexed Doma name search; fully-qualified domain queries run a bounded exact-name scan across up to 5 pages and promote a confirmed exact record. A bounded miss is not proof of global absence.
 - GET /api/doma-activities (not allowed to crawlers by robots.txt)
 - GET /api/doma-schema (not allowed to crawlers by robots.txt)
 - GET /api/doma-wallet (wallet endpoint; crawler access disallowed)
 - GET /api/doma-wallet-activity (wallet endpoint; crawler access disallowed)
-- GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records
+- GET /api/doma-leaderboard?walletAddress=0x... — Season 1 Doma leaderboard entry.
+- GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records; each response includes explicit answer, NODATA, NXDOMAIN, SERVFAIL, or inconclusive interpretation
 - GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail (not allowed to crawlers; multiple upstream lookups).
 - GET /api/domain-ecosystem?mode=network-pulse — point-in-time Ethereum and Base public RPC snapshot (not allowed to crawlers; multiple upstream RPC calls).
 - GET /api/domain-https

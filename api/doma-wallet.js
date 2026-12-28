@@ -109,11 +109,15 @@ export default async function handler(req, res) {
         overlap: "not_verified", note: "Category totals exceed the indexed activity count; no remainder is reported."
       };
     } else {
+      const uncategorized = indexedActivityCount - categorizedTotal;
       activityBreakdownDetails = {
-        status: "complete", categorizedTotal,
-        uncategorized: indexedActivityCount - categorizedTotal,
+        status: uncategorized > 0 ? "partial" : "totals_match",
+        categorizedTotal,
+        uncategorized,
         overlap: "not_verified",
-        note: "Categories may overlap; the remainder is arithmetic only and is not assigned to a specific activity type."
+        note: uncategorized > 0
+          ? "A positive arithmetic remainder is not categorized. Category overlap has not been verified, so this is not a complete activity taxonomy."
+          : "Category totals match the indexed count arithmetically, but category overlap has not been verified."
       };
     }
 

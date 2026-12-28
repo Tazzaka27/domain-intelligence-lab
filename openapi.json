@@ -3,7 +3,7 @@
   "info": {
     "title": "DomainScope Public Research API",
     "version": "1.2.0",
-    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route. Includes a point-in-time Ethereum and Base Network Pulse mode."
+    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route. Includes a point-in-time Ethereum and Base Network Pulse mode. The MCP endpoint and Doma Season 1 leaderboard route are documented in paths."
   },
   "servers": [
     {
@@ -14,7 +14,7 @@
     "/api/doma-names": {
       "get": {
         "summary": "Search or browse indexed Doma domain records",
-        "description": "Items are relevance-ranked and include matchType, quality, and qualityFlags review hints. exactMatchInPage only confirms whether the exact name appears in the current returned page; it does not prove no exact record exists elsewhere in the index. Format flags are heuristics, not spam or ownership verdicts.",
+        "description": "Items are relevance-ranked and include matchType, quality, and qualityFlags review hints. For fully-qualified domain queries, a bounded exact-name scan checks up to 5 indexed pages and promotes a confirmed exact record to the first returned item. exactMatchSearch reports scan depth; a bounded miss does not prove global absence. exactMatchInPage only confirms an exact result is present in the returned items.",
         "parameters": [
           {
             "name": "name",
@@ -345,7 +345,7 @@
     "/api/dns-lookup": {
       "get": {
         "summary": "Look up public DNS records for a hostname",
-        "description": "Queries Google Public DNS-over-HTTPS for hostnames and service-label DNS names such as _dmarc.example.com or _sip._tcp.example.com. Point-in-time observations do not establish ownership, registration status, or security.",
+        "description": "Queries public DNS records and preserves the raw DNS RCODE. Each returned record includes resolution.state (answer, nodata, nxdomain, servfail, formerr, notimp, refused, other_rcode, or inconclusive), rcodeName, hasAnswers, and a plain-language description. Top-level ok means the resolver request completed, not that the domain exists.",
         "parameters": [
           {
             "name": "domain",
@@ -580,6 +580,89 @@
           },
           "429": {
             "description": "Best-effort per-instance rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/doma-leaderboard": {
+      "get": {
+        "summary": "Read a Doma Season 1 leaderboard entry",
+        "description": "Returns indexed Season 1 leaderboard fields supplied by the Doma Multi-Chain Subgraph. Missing values remain null; DomainScope does not estimate ranks or points.",
+        "parameters": [
+          {
+            "name": "walletAddress",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0x[a-fA-F0-9]{40}|eip155:[0-9]+:0x[a-fA-F0-9]{40})$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Leaderboard entry or null when no entry is returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid wallet address"
+          },
+          "429": {
+            "description": "Best-effort per-instance rate limit exceeded"
+          },
+          "502": {
+            "description": "Doma upstream query failed"
+          }
+        }
+      }
+    },
+    "/api/mcp": {
+      "post": {
+        "summary": "DomainScope Model Context Protocol endpoint",
+        "description": "Public read-only MCP server using Streamable HTTP. Send MCP JSON-RPC requests in the request body. Native MCP clients may omit Origin; browser clients must use the canonical same origin. Tool outputs currently use text content containing JSON; structuredContent/outputSchema support is not yet advertised.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "MCP JSON-RPC request or notification."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MCP JSON-RPC response or Streamable HTTP event stream",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed MCP request"
+          },
+          "403": {
+            "description": "Origin rejected"
+          },
+          "429": {
+            "description": "Best-effort per-instance request limit exceeded"
           }
         }
       }

@@ -8,12 +8,12 @@
     "zod": "^4.0.0"
   },
   "scripts": {
-    "check:syntax": "node --check lib/domain-match.js && node --check lib/doma-activity.js && node --check lib/dns-name.js && node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/domain-ecosystem.js && node --check api/doma-leaderboard.js && node --check assets/app.js && node --check assets/site-shell.js && node --check api/doma-names.js && node --check api/doma-activities.js && node --check api/doma-schema.js && node --check api/doma-wallet.js && node --check api/doma-wallet-activity.js && node --check lib/doma-graphql.js && node --check assets/rdap.js && node --check lib/rdap.js && node --check api/tld-registry.js && node --check lib/tls-inspect.js",
+    "check:syntax": "node --check lib/domain-match.js && node --check lib/doma-activity.js && node --check lib/dns-name.js && node --check lib/dns-response.js && node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/domain-ecosystem.js && node --check api/doma-leaderboard.js && node --check assets/app.js && node --check assets/site-shell.js && node --check api/doma-names.js && node --check api/doma-activities.js && node --check api/doma-schema.js && node --check api/doma-wallet.js && node --check api/doma-wallet-activity.js && node --check lib/doma-graphql.js && node --check assets/rdap.js && node --check lib/rdap.js && node --check api/tld-registry.js && node --check lib/tls-inspect.js",
     "test:smoke": "node scripts/smoke-check.mjs",
     "test:domain-match": "node scripts/test-domain-match.mjs",
     "test:doma-activity": "node scripts/test-doma-activity.mjs",
     "test:doma-wallet": "node scripts/test-doma-wallet.mjs",
-    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-activity && npm run test:doma-wallet && npm run test:mcp-contract && npm run test:smoke && npm run test:doma-timeout && npm run test:rdap && npm run test:tls && npm run test:dns-name && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout",
+    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-names && npm run test:doma-activity && npm run test:doma-wallet && npm run test:mcp-contract && npm run test:smoke && npm run test:doma-timeout && npm run test:rdap && npm run test:tls && npm run test:dns-name && npm run test:dns-response && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout",
     "build": "npm run check",
     "test:doma-timeout": "node scripts/test-doma-graphql-timeout.mjs",
     "test:rdap": "node scripts/test-rdap.mjs",
@@ -23,7 +23,9 @@
     "test:design": "node scripts/design-refresh-check.mjs",
     "test:mcp": "node --experimental-strip-types scripts/mcp-protocol-smoke.mjs",
     "test:mcp-contract": "node --experimental-strip-types scripts/test-mcp-contract.mjs",
-    "test:tld-timeout": "node scripts/test-tld-registry-timeout.mjs"
+    "test:tld-timeout": "node scripts/test-tld-registry-timeout.mjs",
+    "test:dns-response": "node scripts/test-dns-response.mjs",
+    "test:doma-names": "node scripts/test-doma-names.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.19.0"
