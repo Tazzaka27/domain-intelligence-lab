@@ -34,6 +34,7 @@ export default async function handler(req, res) {
 
   try {
     const records = await Promise.all(types.map(async type => {
+      try {
       const url = new URL("https://dns.google/resolve");
       url.searchParams.set("name", domain);
       url.searchParams.set("type", type);
@@ -66,6 +67,23 @@ export default async function handler(req, res) {
         authenticatedData: data.AD === true,
         answers
       };
+      } catch (error) {
+        return {
+          type,
+          status: null,
+          rcodeName: null,
+          resolution: {
+            state: "inconclusive",
+            rcode: null,
+            rcodeName: null,
+            hasAnswers: false,
+            reason: error?.name === "AbortError" ? "timeout" : "resolver_unavailable"
+          },
+          transportError: error?.name === "AbortError" ? "timeout" : "resolver_unavailable",
+          authenticatedData: false,
+          answers: []
+        };
+      }
     }));
 
     const states = records.reduce((counts, record) => {
@@ -84,6 +102,8 @@ export default async function handler(req, res) {
         recordTypesWithAnswers: records.filter(record => record.answers.length).length,
         answerCount: records.reduce((total, record) => total + record.answers.length, 0),
         resolutionStates: states,
+        recordTypesInconclusive: records.filter(record => record.resolution.state === "inconclusive").map(record => record.type),
+        recordTypesWithTransportErrors: records.filter(record => record.transportError).map(record => record.type),
         interpretation: "ok indicates the resolver request completed, not that the domain exists. Interpret each record's resolution.state and rcode."
       },
       methodology: "Point-in-time public DNS resolver observations. NOERROR with no answers is NODATA for the queried type; NXDOMAIN means the queried DNS name was not found; SERVFAIL and other resolver errors are inconclusive. DNS data does not establish legal ownership, registration status, or security."
