@@ -45,6 +45,42 @@ function decodeRpcBody(body, contentType = "") {
   return JSON.parse(body);
 }
 
+async function modernRpc(method, id, params = {}) {
+  const headers = {
+    "content-type": "application/json",
+    accept: "application/json, text/event-stream"
+  };
+  if (method !== "initialize") {
+    headers["mcp-protocol-version"] = "2026-07-28";
+    headers["mcp-method"] = method;
+  }
+  const requestParams = method === "initialize" ? params : {
+    ...params,
+    _meta: {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  };
+  const response = await domainscopeMcp.fetch(new Request(endpoint, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      ...(id === null ? {} : { id }),
+      method,
+      ...(Object.keys(requestParams).length ? { params: requestParams } : {})
+    })
+  }));
+  const body = await response.text();
+  assert.ok(response.status >= 200 && response.status < 300,
+    "Modern MCP " + method + " returned HTTP " + response.status + ": " + body.slice(0, 500));
+  if (id === null || response.status === 202 || !body.trim()) return { response, message: null };
+  return {
+    response,
+    message: decodeRpcBody(body, response.headers.get("content-type") || "")
+  };
+}
+
 async function rpc(method, id, params = {}, sessionId = null, origin = null) {
   const headers = {
     "content-type": "application/json",
@@ -100,6 +136,20 @@ try {
     assert.equal(response.status, 403, "Invalid Origin POST should be rejected.");
   }
 
+  // The current MCP protocol supports subscription streams. This server's
+  // tool registry is static, so it must not advertise or accept them.
+  const modernInitialized = await modernRpc("initialize", 10, {
+    protocolVersion: "2026-07-28",
+    capabilities: {},
+    clientInfo: { name: "domainscope-ci-modern", version: "1.0.0" }
+  });
+  assert.ok(modernInitialized.message?.result?.capabilities);
+  assert.equal(modernInitialized.message.result.capabilities.tools?.listChanged, false,
+    "Modern MCP must advertise a static tool list.");
+  const listen = await modernRpc("subscriptions/listen", 11, { notifications: {} });
+  assert.equal(listen.message?.error?.code, -32603,
+    "Long-lived subscriptions/listen streams must be rejected on serverless MCP.");
+
   const initialized = await rpc("initialize", 1, {
     protocolVersion,
     capabilities: {},
@@ -107,6 +157,8 @@ try {
   }, null, "https://domainscope-ci.local");
   assert.ok(initialized.result?.serverInfo);
   assert.ok(initialized.result?.capabilities);
+  assert.equal(initialized.result.capabilities.tools?.listChanged, false,
+    "Static MCP tool lists must not advertise change subscriptions.");
   const sessionId = initialized.response.headers.get("mcp-session-id");
   await rpc("notifications/initialized", null, {}, sessionId);
 

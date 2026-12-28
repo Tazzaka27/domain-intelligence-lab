@@ -418,6 +418,11 @@ const handler = createMcpHandler((server) => {
     async () => resultForMcp(await invokeApi(domainEcosystemHandler, { mode: "network-pulse" }))
   );
 
+}, {
+  // The tool registry is static. Do not advertise change subscriptions or
+  // allow long-lived subscriptions/listen streams on serverless functions.
+  capabilities: { tools: { listChanged: false } },
+  maxSubscriptions: 0
 });
 
 function withCors(response) {
