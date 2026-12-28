@@ -51,15 +51,15 @@ async function modernRpc(method, id, params = {}) {
     accept: "application/json, text/event-stream"
   };
   if (method !== "initialize") headers["mcp-protocol-version"] = "2026-07-28";
+  const requestParams = method === "initialize" ? params : { ...params, _meta: {} };
   const response = await domainscopeMcp.fetch(new Request(endpoint, {
     method: "POST",
     headers,
     body: JSON.stringify({
       jsonrpc: "2.0",
-      ...(method === "initialize" ? {} : { _meta: {} }),
       ...(id === null ? {} : { id }),
       method,
-      ...(Object.keys(params).length ? { params } : {})
+      ...(Object.keys(requestParams).length ? { params: requestParams } : {})
     })
   }));
   const body = await response.text();
