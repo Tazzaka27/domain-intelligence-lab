@@ -33,6 +33,13 @@
     .agent-steps li{counter-increment:step;margin:12px 0;padding-left:38px;position:relative}
     .agent-steps li:before{content:counter(step,decimal-leading-zero);position:absolute;left:0;color:#5bd6c5;font:12px monospace;top:4px}
     .agent-note{border-left:3px solid #5bd6c5;padding:8px 0 8px 15px}
+    .agent-prompt{background:#07111b;border:1px solid #203647;border-radius:10px;padding:15px;margin:12px 0}
+    .agent-prompt p{margin:7px 0}
+    .agent-snapshot{border:1px solid #203647;border-radius:10px;padding:16px;margin:12px 0;background:#07111b}
+    .agent-snapshot h3{margin:0 0 8px}
+    .agent-snapshot small{color:#8da2b2}
+    .agent-snapshot ul{margin:10px 0 0;padding-left:20px}
+    .agent-snapshot li{margin:5px 0}
     .agent-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
     .agent-actions a{display:inline-block;padding:10px 15px;border:1px solid #5bd6c5;border-radius:8px;text-decoration:none;font-weight:700}
     .agent-actions a.primary{background:#5bd6c5;color:#07111b}
@@ -137,6 +144,96 @@
       <li>Respect rate limits, cache where practical, and treat HTTP 429 and Retry-After as authoritative guidance.</li>
     </ol>
     <div class="agent-note"><p><strong>Browser clients:</strong> requests that send an Origin header are accepted only when it is a valid HTTPS origin matching the DomainScope endpoint. Cross-origin browser clients are rejected by default as a DNS-rebinding protection.</p></div>
+  </section>
+
+  <section class="agent-panel">
+    <p class="eyebrow">PRACTICAL MCP PLAYBOOKS</p>
+    <h2>Give your agent a concrete research task.</h2>
+    <p>Copy one of these prompts into an MCP-compatible assistant after connecting the DomainScope server. Replace placeholders with the domain or wallet you actually want to research.</p>
+    <div class="agent-grid">
+      <article class="workflow">
+        <span class="tag">01 / DOMAIN PASSPORT</span>
+        <h3>Investigate a domain</h3>
+        <div class="agent-prompt"><p>“Use DomainScope's <code>domain_intelligence_report</code> for <code>example.com</code>. Summarize DNS answers, email-authentication presence, HTTPS reachability, TLS certificate status, RDAP registration and IANA TLD context. Include each source timestamp. Separate observed data, unavailable data and interpretation.”</p></div>
+        <p class="tools">MCP: <code>domain_intelligence_report</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">02 / REGISTRATION</span>
+        <h3>Check public registration</h3>
+        <div class="agent-prompt"><p>“Use <code>rdap_domain_lookup</code> for <code>example.com</code>. Report the authoritative RDAP source, registrar, registration and expiration events, domain status and nameservers. Do not infer legal ownership or expose personal registrant details.”</p></div>
+        <p class="tools">MCP: <code>rdap_domain_lookup</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">03 / DNS & TLS</span>
+        <h3>Inspect infrastructure evidence</h3>
+        <div class="agent-prompt"><p>“Use <code>dns_lookup</code> for A, AAAA, MX and TXT on <code>example.com</code>, then use <code>tls_certificate_inspect</code>. Explain NOERROR answers separately from NODATA, NXDOMAIN and inconclusive results. Report TLS trust, hostname match and expiry as separate checks.”</p></div>
+        <p class="tools">MCP: <code>dns_lookup</code> · <code>tls_certificate_inspect</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">04 / TLD COMPARISON</span>
+        <h3>Compare registry records</h3>
+        <div class="agent-prompt"><p>“Use <code>tld_registry_search</code> to compare <code>com</code> and <code>xyz</code>. Show status, registry manager, nameserver count and DS-record count. Include IANA source-generated and retrieval timestamps. Do not claim domain availability, pricing or security from these fields.”</p></div>
+        <p class="tools">MCP: <code>tld_registry_search</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">05 / WALLET INTELLIGENCE</span>
+        <h3>Review an EVM wallet</h3>
+        <div class="agent-prompt"><p>“Use <code>doma_get_wallet_profile</code> and one bounded page from <code>doma_get_wallet_activity</code> for <code>[wallet address]</code>. Summarize indexed activity and leaderboard context. Preserve unknown categories and do not describe activity counts as verified trading volume.”</p></div>
+        <p class="tools">MCP: <code>doma_get_wallet_profile</code> · <code>doma_get_wallet_activity</code></p>
+      </article>
+      <article class="workflow">
+        <span class="tag">06 / DOMA DOMAIN RESEARCH</span>
+        <h3>Find a tokenized name</h3>
+        <div class="agent-prompt"><p>“Search Doma for <code>doma.xyz</code> with <code>doma_search_domains</code>. Show whether an exact match was confirmed, the scan status and pagination limits. A bounded miss is not proof that a name does not exist.”</p></div>
+        <p class="tools">MCP: <code>doma_search_domains</code></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="agent-panel">
+    <p class="eyebrow">REAL API OBSERVATION / EXAMPLE.COM</p>
+    <h2>A dated example of the evidence agents can retrieve.</h2>
+    <p>This is a real public-API snapshot captured on <strong>28 December 2026, around 18:28 UTC</strong>. It is a historical example, not a live guarantee; use the links to request fresh observations.</p>
+    <div class="agent-snapshot">
+      <h3>DNS · Google Public DNS-over-HTTPS</h3>
+      <small>Checked 2026-12-28 18:28:35 UTC</small>
+      <ul>
+        <li>A: 2 answers; AAAA: 2 answers.</li>
+        <li>MX: 1 answer; TXT: 2 answers.</li>
+        <li>All four queried record types returned <code>NOERROR</code> with answers (7 answers total).</li>
+      </ul>
+      <p><a href="/api/dns-lookup?domain=example.com&amp;types=A%2CAAAA%2CMX%2CTXT">Open current DNS response ↗</a></p>
+    </div>
+    <div class="agent-snapshot">
+      <h3>RDAP · Authoritative .com registry</h3>
+      <small>Checked 2026-12-28 18:28:35 UTC</small>
+      <ul>
+        <li>Record found for <code>example.com</code>; registry suffix <code>com</code>.</li>
+        <li>Registration event: 14 August 1995; expiration event: 13 August 2027.</li>
+        <li>Public status and nameserver metadata returned; personal registrant contacts are omitted.</li>
+      </ul>
+      <p><a href="/api/rdap-lookup?domain=example.com">Open current RDAP response ↗</a></p>
+    </div>
+    <div class="agent-snapshot">
+      <h3>TLS · Pinned public IPv4 inspection</h3>
+      <small>Checked 2026-12-28 18:28:35 UTC</small>
+      <ul>
+        <li>Negotiated protocol: TLS 1.3.</li>
+        <li>Certificate: trusted, hostname matched, validity reported as valid.</li>
+        <li>Certificate expiry at capture: 22 February 2027 (56 days remaining then).</li>
+      </ul>
+      <p><a href="/api/tls-inspect?domain=example.com">Open current TLS response ↗</a></p>
+    </div>
+    <div class="agent-snapshot">
+      <h3>IANA · .com and .xyz registry comparison</h3>
+      <small>Source generated 2026-12-24 19:19 UTC; retrieved 2026-12-28 18:28 UTC</small>
+      <ul>
+        <li><code>.com</code>: active, VeriSign Global Registry Services, 13 nameservers, 1 DS record.</li>
+        <li><code>.xyz</code>: active, XYZ.COM LLC, 4 nameservers, 2 DS records.</li>
+      </ul>
+      <p><a href="/api/tld-registry">Open current IANA registry dataset ↗</a></p>
+    </div>
+    <p class="agent-note">Interpretation: IANA delegation metadata does not tell you whether a specific domain is available to register. DNS, RDAP and TLS are separate observations; none alone proves legal ownership or overall security.</p>
   </section>
 
   <section class="agent-panel">

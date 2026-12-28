@@ -1,6 +1,6 @@
 # DomainScope
 
-> Wallet-first Web3 and internet intelligence workspace for Doma wallet research, Ethereum and Base network observations, domain infrastructure, DNS, RDAP, TLS, TLD data, and read-only AI-agent tools.
+> Open, wallet-first Web3 and internet intelligence workspace for domain infrastructure, DNS, RDAP, TLS, TLD data, Ethereum and Base network observations, and Doma indexed research. Public read-only tools are available to MCP-compatible AI agents across vendors.
 
 ## Canonical website
 - https://www.domainscopelab.xyz/
@@ -31,32 +31,37 @@
 - Passport schema: https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json
 
 ## Agent Utility Hub
-- https://www.domainscopelab.xyz/agent-hub.html — workflows for Doma research, domain activity, wallet intelligence, DNS/HTTPS checks, TLD research, Network Pulse, and service health.
+- https://www.domainscopelab.xyz/agent-hub.html — workflows for domain infrastructure research, DNS/TLS/RDAP, Doma indexed records, wallet intelligence, Ethereum and Base observations, TLD research, and service health.
 
 ## Model Context Protocol (MCP)
 - Endpoint: https://www.domainscopelab.xyz/api/mcp
 - Transport: Streamable HTTP
 - Tools: domainscope_health, doma_search_domains, doma_get_domain_activity, doma_get_wallet_profile, doma_get_wallet_activity, dns_lookup, https_reachability_check, tld_registry_search, domain_intelligence_report, rdap_domain_lookup, tls_certificate_inspect, web3_network_pulse
-- Public read-only access. Doma credentials remain server-side.
+- Public read-only access; no authentication is required for the documented public tools.
+- Compatible clients from any vendor may connect if they support remote MCP over Streamable HTTP. Client examples are guidance, not an allowlist.
 - No token transfers, DNS edits, wallet transactions, or account-changing operations are exposed.
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
 
 ## Public read-only API
 - GET /api/doma-names — relevance-ranked indexed Doma name search; fully-qualified domain queries run a bounded exact-name scan across up to 5 pages and promote a confirmed exact record. A bounded miss is not proof of global absence. The scan runs only from skip=0, partial upstream page failures are reported, and the record budget scales with upstream page size. The promoted exact record may appear again on its natural upstream page during later pagination.
-- GET /api/doma-activities (not allowed to crawlers by robots.txt)
-- GET /api/doma-schema (not allowed to crawlers by robots.txt)
-- GET /api/doma-wallet (wallet endpoint; crawler access disallowed)
-- GET /api/doma-wallet-activity (wallet endpoint; crawler access disallowed)
+- GET /api/doma-activities (not allowed to general web crawlers; available through the public MCP tool)
+- GET /api/doma-schema (not allowed to general web crawlers)
+- GET /api/doma-wallet (wallet endpoint; not exposed to general web crawlers; wallet profile is available through MCP)
+- GET /api/doma-wallet-activity (wallet endpoint; not exposed to general web crawlers; bounded activity is available through MCP)
 - GET /api/doma-leaderboard?walletAddress=0x... — REST-only Season 1 Doma leaderboard entry; not an MCP tool.
 - GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records; each record includes explicit answer, NODATA, NXDOMAIN, SERVFAIL, or inconclusive interpretation; transport failures are isolated per record so successful types are retained
-- GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail (not allowed to crawlers; multiple upstream lookups).
-- GET /api/domain-ecosystem?mode=network-pulse — point-in-time Ethereum and Base public RPC snapshot (not allowed to crawlers; multiple upstream RPC calls).
+- GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail (not exposed to general web crawlers because it fans out to multiple upstream lookups; available as part of supported MCP workflows)
+- GET /api/domain-ecosystem?mode=network-pulse — point-in-time Ethereum and Base public RPC snapshot (not exposed to general web crawlers because it fans out to multiple upstream RPC calls; available through the MCP tool)
 - GET /api/domain-https
 - GET /api/tls-inspect?domain=example.com — public TLS certificate metadata with hostname match, chain trust, validity and expiry; pinned public IPv4 destination
 - GET /api/rdap-lookup?domain=example.com — authoritative HTTPS RDAP registration metadata
 - GET /api/tld-registry
 
-Crawler policy: robots.txt permits /api/mcp and selected rate-limited public GET research endpoints. Wallet routes and /api/domain-ecosystem remain disallowed; that route can fan out to multiple indexer and RPC requests for Network Pulse.
+## Crawler and access policy
+- The wildcard group in robots.txt applies to all compliant crawlers, including AI agents whose vendor or user-agent is not explicitly named. The named GPT, Claude and Perplexity groups are examples, not an exclusive allowlist.
+- Public pages and documented, rate-limited research endpoints are crawlable. Expensive fan-out routes and wallet REST routes are excluded from general crawling to protect upstream services and user-linked research; the corresponding read-only MCP tools remain available to clients that explicitly connect.
+- robots.txt is a crawler preference, not authentication or an API firewall. It does not prevent an MCP client from calling a documented tool directly.
+- API requests remain subject to fair-use rate limits and server-side input validation. HTTP 429 and Retry-After should be respected.
 
 Base URL: https://www.domainscopelab.xyz
 
@@ -72,18 +77,15 @@ Base URL: https://www.domainscopelab.xyz
 - https://docs.doma.xyz/
 - https://data.iana.org/TLD/v1/tlds.json
 
-
 ## Policies
 - https://www.domainscopelab.xyz/privacy.html — plain-language information about analytics, browser-local activity data, API requests, and third-party services.
 - https://www.domainscopelab.xyz/security.html — responsible vulnerability disclosure and safe testing boundaries.
 
-
 ## TLS certificate inspection
-- MCP tool: `tls_certificate_inspect`
+- MCP tool: tls_certificate_inspect
 - TLS certificate metadata is public and point-in-time. The checker reports hostname match, chain trust, validity dates, expiry, issuer, subject, fingerprint, TLS protocol and cipher.
 - Only hostnames resolving exclusively to public IPv4 addresses are contacted; the selected address is pinned. This is not a full vulnerability scan or compliance audit.
 
-
 ## DNS service labels and DMARC
-- The DNS API and `dns_lookup` accept service-label query names such as `_dmarc.example.com`, `_domainkey.example.com`, and `_sip._tcp.example.com`.
-- Domain Passport includes `emailAuthentication.dmarcDnsStatus` and `dmarcAnswers`. Empty/NXDOMAIN results are reported as no record observed at check time, not as a resolver outage.
+- The DNS API and dns_lookup accept service-label query names such as _dmarc.example.com, _domainkey.example.com, and _sip._tcp.example.com.
+- Domain Passport includes emailAuthentication.dmarcDnsStatus and dmarcAnswers. Empty/NXDOMAIN results are reported as no record observed at check time, not as a resolver outage.
