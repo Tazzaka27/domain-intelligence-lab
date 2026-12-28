@@ -156,7 +156,10 @@ const handler = createMcpHandler((server) => {
   };
 
   function registerTool(name, config, callback) {
-    const strictInputSchema = typeof config.inputSchema?.strict === "function" ? config.inputSchema.strict() : config.inputSchema;
+    if (!config.inputSchema || typeof config.inputSchema.shape !== "object") {
+      throw new TypeError("MCP tool " + name + " must use a Zod object input schema.");
+    }
+    const strictInputSchema = z.strictObject(config.inputSchema.shape);
     const toolConfig = {
       ...config,
       inputSchema: strictInputSchema,
