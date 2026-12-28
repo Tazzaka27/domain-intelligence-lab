@@ -50,7 +50,10 @@ async function modernRpc(method, id, params = {}) {
     "content-type": "application/json",
     accept: "application/json, text/event-stream"
   };
-  if (method !== "initialize") headers["mcp-protocol-version"] = "2026-07-28";
+  if (method !== "initialize") {
+    headers["mcp-protocol-version"] = "2026-07-28";
+    headers["mcp-method"] = method;
+  }
   const requestParams = method === "initialize" ? params : {
     ...params,
     _meta: {
