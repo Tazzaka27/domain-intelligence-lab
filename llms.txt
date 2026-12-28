@@ -42,13 +42,13 @@
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
 
 ## Public read-only API
-- GET /api/doma-names — relevance-ranked indexed Doma name search; fully-qualified domain queries run a bounded exact-name scan across up to 5 pages and promote a confirmed exact record. A bounded miss is not proof of global absence.
+- GET /api/doma-names — relevance-ranked indexed Doma name search; fully-qualified domain queries run a bounded exact-name scan across up to 5 pages and promote a confirmed exact record. A bounded miss is not proof of global absence. The scan runs only from skip=0, partial upstream page failures are reported, and the record budget scales with upstream page size.
 - GET /api/doma-activities (not allowed to crawlers by robots.txt)
 - GET /api/doma-schema (not allowed to crawlers by robots.txt)
 - GET /api/doma-wallet (wallet endpoint; crawler access disallowed)
 - GET /api/doma-wallet-activity (wallet endpoint; crawler access disallowed)
-- GET /api/doma-leaderboard?walletAddress=0x... — Season 1 Doma leaderboard entry.
-- GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records; each response includes explicit answer, NODATA, NXDOMAIN, SERVFAIL, or inconclusive interpretation
+- GET /api/doma-leaderboard?walletAddress=0x... — REST-only Season 1 Doma leaderboard entry; not an MCP tool.
+- GET /api/dns-lookup — public DNS lookup supporting A, AAAA, CNAME, MX, TXT, NS, and DS records; each record includes explicit answer, NODATA, NXDOMAIN, SERVFAIL, or inconclusive interpretation; transport failures are isolated per record so successful types are retained
 - GET /api/domain-ecosystem?name=example.com — indexed Ethereum ENS and Base Basenames search/detail (not allowed to crawlers; multiple upstream lookups).
 - GET /api/domain-ecosystem?mode=network-pulse — point-in-time Ethereum and Base public RPC snapshot (not allowed to crawlers; multiple upstream RPC calls).
 - GET /api/domain-https
