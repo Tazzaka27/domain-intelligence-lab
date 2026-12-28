@@ -139,6 +139,12 @@ try {
   assert.equal(dnsPayload.domain, "example.com");
   assert.equal(dnsPayload.source, "Google Public DNS-over-HTTPS");
 
+  const extraArg = await rpc("tools/call", 5, {
+    name: "dns_lookup",
+    arguments: { domain: "example.com", types: ["A"], unexpected: true }
+  }, sessionId);
+  assert.equal(extraArg.result.isError, true, "Unknown tool arguments must be rejected, not silently ignored.");
+
   const dmarc = await rpc("tools/call", 4, {
     name: "dns_lookup",
     arguments: { domain: "_dmarc.example.com", types: ["TXT"] }

@@ -48,11 +48,11 @@ try {
   assert.equal(response.statusCode, 200);
   assert.deepEqual(response.body.activityBreakdown, { defi: 99, marketplace: 1111, transfers: 4 });
   assert.deepEqual(response.body.activityBreakdownDetails, {
-    status: "complete",
+    status: "partial",
     categorizedTotal: 1214,
     uncategorized: 47,
     overlap: "not_verified",
-    note: "Categories may overlap; the remainder is arithmetic only and is not assigned to a specific activity type."
+    note: "A positive arithmetic remainder is not categorized. Category overlap has not been verified, so this is not a complete activity taxonomy."
   });
   assert.equal(response.body.chainScope.requestedChainId, "eip155:97477");
 
@@ -77,7 +77,7 @@ try {
     walletLevels: []
   };
   response = await call(walletHandler, { address: "0x1365e9C26d51daFbe4E442ae7d08BeA66DeF7ad3" }, "198.51.100.13");
-  assert.equal(response.body.activityBreakdownDetails.status, "complete");
+  assert.equal(response.body.activityBreakdownDetails.status, "totals_match");
   assert.equal(response.body.activityBreakdownDetails.uncategorized, 0);
 
   profileData = {

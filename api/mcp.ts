@@ -156,8 +156,13 @@ const handler = createMcpHandler((server) => {
   };
 
   function registerTool(name, config, callback) {
+    if (!config.inputSchema || typeof config.inputSchema.shape !== "object") {
+      throw new TypeError("MCP tool " + name + " must use a Zod object input schema.");
+    }
+    const strictInputSchema = z.strictObject(config.inputSchema.shape);
     const toolConfig = {
       ...config,
+      inputSchema: strictInputSchema,
       title: toolTitles[name] || name,
       annotations: {
         readOnlyHint: true,
@@ -199,7 +204,7 @@ const handler = createMcpHandler((server) => {
   registerTool(
     "doma_search_domains",
     {
-      description: "Search or browse indexed tokenized-domain records from the Doma Mainnet Subgraph. Returns source, checkedAt, records, and pagination.",
+      description: "Search or browse indexed tokenized-domain records from the Doma Mainnet Subgraph. Fully-qualified exact-name scans run only when skip is zero, are bounded to at most five pages, and expose status, pagesScanned, pagesAttempted, failedOffsets, and a page-size-dependent record budget. A partial scan or bounded miss does not prove global absence.",
       inputSchema: z.object({
         name: z.string().trim().max(100).optional().describe("Optional domain search term. Omit to browse recent indexed records."),
         take: z.number().int().min(1).max(25).default(10).describe("Number of records to return, maximum 25."),
@@ -262,7 +267,7 @@ const handler = createMcpHandler((server) => {
   registerTool(
     "dns_lookup",
     {
-      description: "Look up public A, AAAA, CNAME, MX, TXT, NS, or DS records using Google Public DNS-over-HTTPS. Results are point-in-time observations, not proof of ownership or security.",
+      description: "Look up public A, AAAA, CNAME, MX, TXT, NS, or DS records using Google Public DNS-over-HTTPS. Each record includes an explicit resolution.state (answer, nodata, nxdomain, servfail, or inconclusive) and raw RCODE. Individual transport failures are isolated as inconclusive so successful record types are retained. Top-level ok means the resolver requests completed as a response, not that the domain exists. Results are point-in-time observations, not proof of ownership or security.",
       inputSchema: z.object({
         domain: z.string().trim().min(3).max(253).regex(DNS_QUERY_NAME).describe("DNS query name, including service labels such as _dmarc.example.com or _sip._tcp.example.com."),
         types: z.array(z.enum(DNS_TYPES)).min(1).max(7).default(DNS_TYPES).describe("Record types to query. Defaults to all supported types.")

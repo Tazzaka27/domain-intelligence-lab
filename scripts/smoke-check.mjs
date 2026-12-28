@@ -158,8 +158,9 @@ assert.match(app, /new URL\(/, "Homepage DNS input must normalize pasted URLs to
 assert.match(dnsReportScript, /new URL\(/, "Domain Intelligence input must normalize pasted URLs to hostnames");
 assert.match(reportPage, /\.report-form button[^}]*background:#5bd6c5/, "Domain Intelligence submit button must retain its turquoise style on full page loads");
 assert.match(reportPage, /\.report-action\.secondary\{background:transparent/, "Domain Passport secondary actions must retain their transparent style");
+assert.match(dnsName, /xn--\[a-z0-9-\]\{2,59\}/, "DNS query validator must accept IDN punycode TLDs");
+assert.match(dnsLookupApiForIdn, /isValidDnsQueryName/, "DNS API must use the shared IDN-aware DNS query validator");
 for (const [name, source] of [
-  ["DNS query validator", dnsName], ["DNS API", dnsLookupApiForIdn],
   ["Domain ecosystem API", ecosystemApiForIdn], ["TLS inspector", tlsInspectorForIdn], ["MCP API", mcpSourceForIdn]
 ]) {
   assert.match(source, /xn--\[a-z0-9-\]\{2,59\}/, name + " must accept IDN punycode TLDs");

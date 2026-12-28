@@ -95,11 +95,11 @@ Example generic JSON shape (adapt the outer property names to the client):
 ## Available tools
 
 1. `domainscope_health` — check Doma Subgraph connectivity without exposing credentials.
-2. `doma_search_domains` — search or browse paginated Doma domain records.
+2. `doma_search_domains` — search or browse paginated Doma domain records. Fully-qualified exact-name scans run only from the first page, are bounded to five pages, and report partial failures; a bounded miss is not proof of global absence.
 3. `doma_get_domain_activity` — read indexed activity history for a domain.
 4. `doma_get_wallet_profile` — read wallet level, indexed activity counts, and leaderboard information.
 5. `doma_get_wallet_activity` — read one bounded page of wallet activities.
-6. `dns_lookup` — query public DNS record types, including service-label names such as `_dmarc.example.com` and `_sip._tcp.example.com`.
+6. `dns_lookup` — query public DNS record types, including service-label names such as `_dmarc.example.com` and `_sip._tcp.example.com`. Per-record transport failures are reported as inconclusive without discarding successful record types.
 7. `https_reachability_check` — perform a guarded public HTTPS reachability check.
 8. `tld_registry_search` — search IANA TLD registry records.
 9. `domain_intelligence_report` — combine DNS, email-authentication presence, HTTPS, Doma and IANA evidence with Ethereum ENS and Base Basenames indexed observations. Ethereum and Base data comes from Goldsky's indexed API, not live RPC verification.
@@ -115,6 +115,9 @@ Example generic JSON shape (adapt the outer property names to the client):
 - Data is a point-in-time public RPC observation. Block age is not a finality guarantee, gas price is not a complete fee quote, and RPC latency is measured from the server region.
 
 ## Data handling
+
+- Unknown MCP tool arguments are rejected rather than silently ignored.
+- Additional REST-only endpoint: `GET https://www.domainscopelab.xyz/api/doma-leaderboard?walletAddress=0x...` for Season 1 leaderboard lookup; it is not an MCP tool.
 
 - Preserve source labels and retrieval timestamps returned by tools.
 - Doma activity is indexed upstream data and may not represent complete raw-chain history.

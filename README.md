@@ -56,9 +56,11 @@ Registry publication and directory listings make the server discoverable; they d
 
 ## API and security notes
 
-- Public DNS lookups are served through `/api/dns-lookup`; supported record types include A, AAAA, CNAME, MX, TXT, NS, and DS. DNS service-label names such as `_dmarc.example.com` and `_sip._tcp.example.com` are also supported.
+- Public DNS lookups are served through `/api/dns-lookup`; supported record types include A, AAAA, CNAME, MX, TXT, NS, and DS. Individual resolver transport failures are reported per record as inconclusive, without discarding successful record types. DNS service-label names such as `_dmarc.example.com` and `_sip._tcp.example.com` are also supported. Each record exposes an explicit resolution state (answer, nodata, nxdomain, servfail, or inconclusive); top-level `ok` means the resolver request completed, not that the domain exists.
 - The HTTPS reachability check rejects private/reserved IP destinations, pins the validated public IPv4 address, and does not follow redirects.
 - TLS certificate inspection uses public-IPv4-only DNS validation and a pinned destination. It reports hostname match, trust, validity dates, expiry, issuer, subject, fingerprint, and negotiated protocol/cipher; it is not a full vulnerability audit.
+- Fully-qualified Doma exact-name searches scan at most five indexed pages only from the first page. Nonzero offsets skip the scan; partial upstream failures are surfaced explicitly. The maximum record depth scales with the upstream page size.
+- `/api/doma-leaderboard` is a REST-only endpoint and is not exposed as an MCP tool.
 - API routes use in-process per-instance guards, with an additional Vercel Firewall rate-limit rule on `/api/`. The edge rule is per region, not one globally shared cross-region quota. Respect HTTP 429 and `Retry-After` responses.
 - Keep `DOMA_API_KEY` in Vercel Project Settings → Environment Variables. Never commit it or expose it in browser JavaScript.
 - Do not submit passwords, private keys, API keys, or personal documents to public research tools.
