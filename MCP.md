@@ -72,6 +72,50 @@ Open Claude Desktop Settings → Developer → Edit Config and add:
 
 Restart the client after saving configuration, then verify that the DomainScope tools appear in its MCP server list.
 
+
+## OpenAI Codex CLI
+
+Run:
+
+```bash
+codex mcp add domainscope --url https://www.domainscopelab.xyz/api/mcp
+```
+
+Then inspect the registered server with:
+
+```bash
+codex mcp list
+```
+
+Codex stores remote MCP server configuration in its user-level `config.toml`. Restart or refresh the client if the tools do not appear immediately.
+
+## ChatGPT (custom remote MCP)
+
+On ChatGPT web, open Settings → Apps & Connectors (or the available MCP/developer connection settings for your workspace) and add a custom remote MCP server with:
+
+- **Name:** DomainScope
+- **URL:** `https://www.domainscopelab.xyz/api/mcp`
+- **Transport:** Streamable HTTP
+
+Availability of custom MCP connections depends on the ChatGPT plan and workspace controls. The user must approve the connection; publishing a registry listing does not install it automatically.
+
+## Cline
+
+In Cline, open MCP Servers → Configure MCP Servers and add a remote HTTP server using the client-supported Streamable HTTP format:
+
+```json
+{
+  "mcpServers": {
+    "domainscope": {
+      "url": "https://www.domainscopelab.xyz/api/mcp",
+      "type": "streamableHttp"
+    }
+  }
+}
+```
+
+If your installed Cline version expects a different configuration shape, use its MCP server UI and choose the remote Streamable HTTP transport rather than stdio.
+
 ## Other MCP-compatible clients
 
 Add a remote MCP server using the endpoint above and select **Streamable HTTP** as the transport. Client configuration screens and file formats differ; do not configure it as a local stdio command.
