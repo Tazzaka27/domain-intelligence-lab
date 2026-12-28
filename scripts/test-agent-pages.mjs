@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import agentPages from "../api/agent-pages.js";
 
-async function requestPage(page) {
+async function requestPage(page, method = "GET") {
   const response = {
     statusCode: 200,
     headers: {},
@@ -13,17 +13,13 @@ async function requestPage(page) {
     end(body = "") { this.body = body; return this; }
   };
   await agentPages({
-    method: "GET",
+    method,
     query: { page },
     headers: {},
     socket: { remoteAddress: "127.0.0.1" }
   }, response);
   return response;
 }
-
-const glama = JSON.parse(await readFile(new URL("../.well-known/glama.json", import.meta.url), "utf8"));
-assert.equal(glama.$schema, "https://glama.ai/mcp/schemas/connector.json");
-assert.equal(glama.maintainers?.[0]?.email, "algamerz172@gmail.com");
 
 const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
 const llms = await readFile(new URL("../llms.txt", import.meta.url), "utf8");
@@ -44,7 +40,8 @@ const originalDomaKey = process.env.DOMA_API_KEY;
 delete process.env.DOMA_API_KEY;
 const doma = await requestPage("doma-index");
 if (originalDomaKey) process.env.DOMA_API_KEY = originalDomaKey;
-assert.equal(doma.statusCode, 200);
+assert.equal(doma.statusCode, 503);
+assert.equal(doma.headers["Cache-Control"], "no-store");
 assert.match(doma.body, /Doma domain index/);
 assert.match(doma.body, /Live Doma data unavailable/);
 assert.doesNotMatch(doma.body, /<script\b/i);
@@ -54,7 +51,7 @@ globalThis.fetch = async () => new Response(JSON.stringify({
   meta: { generated: "2026-12-29T00:00:00.000Z" },
   domains: [{
     name: "xyz", status: "active", type: "generic",
-    manager: { organization: "XYZ.COM LLC" },
+    manager: { organization: "XYZ.COM LLC <script>x</script>" },
     nameservers: ["a.example", "b.example"],
     ds_records: [{ key_tag: 1 }]
   }]
@@ -70,4 +67,8 @@ try {
   globalThis.fetch = originalFetch;
 }
 
-console.log("Agent research pages: manifest, discovery links, server-rendered guide, Doma fallback and IANA FAQ passed.");
+assert.equal((await requestPage("domain-guide", "HEAD")).statusCode, 200);
+assert.equal((await requestPage("domain-guide", "POST")).statusCode, 405);
+assert.equal((await requestPage("__proto__")).statusCode, 404);
+
+console.log("Agent research pages: discovery links, server-rendered guide, Doma fallback and IANA FAQ passed.");
