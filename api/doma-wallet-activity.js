@@ -1,6 +1,7 @@
 import { enforceRateLimit } from "../lib/guard.js";
 import { fetchDomaGraphQL } from "../lib/doma-graphql.js";
 import { annotateActivity, chainScope } from "../lib/doma-activity.js";
+import { buildWalletVolumeSummary, WALLET_SUMMARY_MAX_PAGES, WALLET_SUMMARY_PAGE_SIZE } from "../lib/doma-wallet-summary.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -142,56 +143,22 @@ export default async function handler(req, res) {
     let volumeSummary = null;
 
     if (wantsSummary) {
-      const summaryTake = 50;
-      const firstPage = await fetchPage(0, summaryTake);
-      const allItems = [...(firstPage.items || [])];
-      const parsedTotal = Number(firstPage.totalCount);
-      const totalCountKnown = firstPage.totalCount !== null && firstPage.totalCount !== undefined
-        && Number.isInteger(parsedTotal) && parsedTotal >= 0;
-      const totalCount = totalCountKnown ? parsedTotal : allItems.length;
-      const maxPages = Math.min(500, Math.ceil(totalCount / summaryTake));
+      const summaryTake = WALLET_SUMMARY_PAGE_SIZE;
+      const firstSummaryPage = skip === 0 && take === summaryTake
+        ? page
+        : await fetchPage(0, summaryTake);
 
-      for (let pageIndex = 1; pageIndex < maxPages; pageIndex += 1) {
-        const nextPage = await fetchPage(pageIndex * summaryTake, summaryTake);
-        const nextItems = nextPage.items || [];
-        allItems.push(...nextItems);
-        if (!nextPage.hasNextPage && nextItems.length < summaryTake) break;
-      }
-
-      const poolSwaps = allItems.filter(item => item?.__typename === 'PoolSwapActivity');
-      const launchpadSwaps = allItems.filter(item => item?.__typename === 'LaunchpadSwapActivity');
-      const sumUsd = records => records.reduce((total, item) => {
-        const value = Number(item?.amountUsd);
-        return total + (Number.isFinite(value) ? value : 0);
-      }, 0);
-
-      volumeSummary = {
-        scope: 'all_indexed_activities',
-        activityCount: allItems.length,
-        poolSwapCount: poolSwaps.length,
-        poolSwapActivityVolumeUsd: Number(sumUsd(poolSwaps).toFixed(6)),
-        launchpadSwapCount: launchpadSwaps.length,
-        launchpadSwapActivityVolumeUsd: Number(sumUsd(launchpadSwaps).toFixed(6)),
-        combinedActivityVolumeUsd: Number((sumUsd(poolSwaps) + sumUsd(launchpadSwaps)).toFixed(6)),
-        walletTradingVolumeUsd: null,
-        activityTypeCounts: allItems.reduce((counts, item) => {
-          const kind = annotateActivity(item).kind;
-          counts[kind] = (counts[kind] || 0) + 1;
-          return counts;
-        }, {}),
-        unknownTypenames: allItems.reduce((counts, item) => {
-          if (item && typeof item === 'object' && annotateActivity(item).kind === 'unknown') {
-            const name = typeof item.__typename === 'string' && item.__typename ? item.__typename : '(missing __typename)';
-            counts[name] = (counts[name] || 0) + 1;
-          }
-          return counts;
-        }, {}),
-        unpricedSwapCount: [...poolSwaps, ...launchpadSwaps].filter(item => item?.amountUsd === null || item?.amountUsd === undefined || item?.amountUsd === "" || !Number.isFinite(Number(item.amountUsd))).length,
-        complete: totalCountKnown && allItems.length >= totalCount && totalCount <= 500 * summaryTake,
-        note: 'This is the sum of indexed swap activity amountUsd values. Multi-hop and split-route transactions may be counted across multiple pools. It is not verified wallet-level trading volume. Events are not deduplicated by transaction hash.'
-      };
+      volumeSummary = await buildWalletVolumeSummary({
+        firstPage: firstSummaryPage,
+        fetchPage,
+        pageSize: summaryTake,
+        maxPages: WALLET_SUMMARY_MAX_PAGES
+      });
     }
 
+    res.setHeader("Cache-Control", wantsSummary
+      ? "public, s-maxage=30, stale-while-revalidate=120"
+      : "public, s-maxage=15, stale-while-revalidate=60");
     return res.status(200).json({
       ok: true,
       source: 'Doma Mainnet Subgraph · userActivities',
@@ -210,7 +177,7 @@ export default async function handler(req, res) {
         hasNextPage: page.hasNextPage ?? false
       },
       methodology: {
-        volume: 'Activity volume is the sum of indexed swap records. Multi-hop and split-route transactions may be counted across multiple pools. This is not verified wallet-level trading volume.',
+        volume: 'Activity volume is the sum of indexed swap records. Multi-hop and split-route transactions may be counted across multiple pools. This is not verified wallet-level trading volume. Check volumeSummary.complete and volumeSummary.scope; incomplete summaries are bounded samples, not full-history totals.',
         chain: 'Chain IDs are taken from each activity originAddress and preserved exactly. The indexer has been observed returning records from other chains; this is not a guaranteed protocol rule and a matching hexadecimal address does not prove common control.',
         evidence: 'A transaction hash is an indexed reference, not independent proof of receipt success, finality, or legal ownership. Block number, log index, and receipt status may be unavailable. Events sharing a transaction hash are preserved and are never deduplicated by hash alone.',
         marketplace: 'A listing is an asking price, not a sale; a cancellation is a withdrawn ask; only a distinct purchase activity is treated as a completed sale. The upstream buyer field is preserved and is not evidence of a counterparty on a listing.',
