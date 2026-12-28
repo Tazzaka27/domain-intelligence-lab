@@ -56,6 +56,7 @@ async function modernRpc(method, id, params = {}) {
     headers,
     body: JSON.stringify({
       jsonrpc: "2.0",
+      _meta: {},
       ...(id === null ? {} : { id }),
       method,
       ...(Object.keys(params).length ? { params } : {})
