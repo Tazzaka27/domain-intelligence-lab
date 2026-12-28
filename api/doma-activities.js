@@ -1,5 +1,6 @@
 import { enforceRateLimit } from "../lib/guard.js";
 import { fetchDomaGraphQL } from "../lib/doma-graphql.js";
+import { getCachedSchemaValue } from "../lib/doma-schema-cache.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -38,9 +39,11 @@ export default async function handler(req, res) {
   };
 
   const safeName = value => /^[A-Za-z_][A-Za-z0-9_]*$/.test(value || '');
+  const typeInfoCache = new Map();
 
   const inspectType = async typeName => {
     if (!safeName(typeName)) return null;
+    if (typeInfoCache.has(typeName)) return typeInfoCache.get(typeName);
     const data = await postGraphQL(`
       query DomainScopeInspectActivityType($typeName: String!) {
         inspected: __type(name: $typeName) {
@@ -55,7 +58,9 @@ export default async function handler(req, res) {
         }
       }
     `, { typeName });
-    return data?.inspected || null;
+    const inspected = data?.inspected || null;
+    typeInfoCache.set(typeName, inspected);
+    return inspected;
   };
 
   const scalarSelection = async (typeName, depth = 0, visited = new Set()) => {
@@ -80,21 +85,37 @@ export default async function handler(req, res) {
   };
 
   try {
-    const unionInfo = await inspectType('NameActivity');
-    if (!unionInfo || unionInfo.kind !== 'UNION' || !unionInfo.possibleTypes?.length) {
-      throw new Error('NameActivity union is unavailable.');
-    }
+    const cachedFragments = await getCachedSchemaValue(
+      "name-activity-fragments:v1",
+      async () => {
+        const unionInfo = await inspectType('NameActivity');
+        if (!unionInfo || unionInfo.kind !== 'UNION' || !unionInfo.possibleTypes?.length) {
+          throw new Error('NameActivity union is unavailable.');
+        }
 
-    const fragments = [];
-    for (const possibleType of unionInfo.possibleTypes) {
-      if (!safeName(possibleType.name)) continue;
-      const fields = await scalarSelection(possibleType.name);
-      if (fields.length) {
-        fragments.push(`... on ${possibleType.name} { ${fields.join(' ')} }`);
+        const builtFragments = [];
+        for (const possibleType of unionInfo.possibleTypes) {
+          if (!safeName(possibleType.name)) continue;
+          const fields = await scalarSelection(possibleType.name);
+          if (fields.length) {
+            builtFragments.push(`... on ${possibleType.name} { ${fields.join(' ')} }`);
+          }
+        }
+        if (!builtFragments.length) throw new Error('No selectable activity fields found.');
+        return builtFragments;
+      },
+      {
+        validate: value => Array.isArray(value) && value.length > 0,
+        name: "doma-name-activity-fragments"
       }
+    );
+    const fragments = cachedFragments.value;
+    if (!cachedFragments.cacheHit) {
+      console.log("doma_schema_cache_miss", {
+        key: "name-activity-fragments:v1",
+        source: cachedFragments.cacheSource
+      });
     }
-
-    if (!fragments.length) throw new Error('No selectable activity fields found.');
 
     const query = `
       query DomainScopeNameActivities($name: String!, $skip: Int!, $take: Int!) {

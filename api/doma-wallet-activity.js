@@ -2,6 +2,7 @@ import { enforceRateLimit } from "../lib/guard.js";
 import { fetchDomaGraphQL } from "../lib/doma-graphql.js";
 import { annotateActivity, chainScope } from "../lib/doma-activity.js";
 import { buildWalletVolumeSummary, WALLET_SUMMARY_MAX_PAGES, WALLET_SUMMARY_PAGE_SIZE } from "../lib/doma-wallet-summary.js";
+import { getCachedSchemaValue } from "../lib/doma-schema-cache.js";
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -57,8 +58,10 @@ export default async function handler(req, res) {
     return current;
   };
 
+  const typeInfoCache = new Map();
   const inspect = async name => {
     if (!safeName(name)) return null;
+    if (typeInfoCache.has(name)) return typeInfoCache.get(name);
     const data = await post(`
       query DomainScopeInspectWalletType($name: String!) {
         inspected: __type(name: $name) {
@@ -72,7 +75,9 @@ export default async function handler(req, res) {
         }
       }
     `, { name });
-    return data?.inspected || null;
+    const inspected = data?.inspected || null;
+    typeInfoCache.set(name, inspected);
+    return inspected;
   };
 
   const buildSelection = async (typeName, depth = 0, visited = new Set()) => {
@@ -109,13 +114,39 @@ export default async function handler(req, res) {
   };
 
   try {
-    const queryInfo = await inspect('Query');
-    const activityField = (queryInfo?.fields || []).find(field => field.name === 'userActivities');
-    const responseType = unwrap(activityField?.type);
-    if (!responseType?.name) throw new Error('Could not identify the Doma userActivities response type.');
+    const cachedSelection = await getCachedSchemaValue(
+      "wallet-activity-selection:v1",
+      async () => {
+        const queryInfo = await inspect('Query');
+        const activityField = (queryInfo?.fields || []).find(field => field.name === 'userActivities');
+        const responseType = unwrap(activityField?.type);
+        if (!responseType?.name) {
+          throw new Error('Could not identify the Doma userActivities response type.');
+        }
 
-    const responseSelection = await buildSelection(responseType.name);
-    if (!responseSelection) throw new Error('Could not inspect the Doma wallet activity response fields.');
+        const responseSelection = await buildSelection(responseType.name);
+        if (!responseSelection) {
+          throw new Error('Could not inspect the Doma wallet activity response fields.');
+        }
+        return {
+          responseTypeName: responseType.name,
+          responseSelection
+        };
+      },
+      {
+        validate: value => typeof value?.responseTypeName === "string"
+          && typeof value?.responseSelection === "string"
+          && value.responseSelection.length > 0,
+        name: "doma-wallet-activity-selection"
+      }
+    );
+    const responseSelection = cachedSelection.value.responseSelection;
+    if (!cachedSelection.cacheHit) {
+      console.log("doma_schema_cache_miss", {
+        key: "wallet-activity-selection:v1",
+        source: cachedSelection.cacheSource
+      });
+    }
 
     const query = `
       query DomainScopeWalletActivity($addresses: [AddressCAIP10!]!, $skip: Int!, $take: Int!) {
