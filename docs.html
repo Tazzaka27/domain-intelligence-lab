@@ -40,6 +40,7 @@
   <nav class="main-nav" aria-label="Main navigation">
     <a href="/doma.html">Wallet Explorer</a>
     <a href="/domain-report.html">Domain Intelligence</a>
+    <a href="/rdap.html">RDAP Lookup</a>
     <a href="/tlds.html">TLD Explorer</a>
     <a href="/network-pulse.html">Network Pulse</a>
     <a href="/agent-hub.html">Agent Hub</a>
@@ -204,6 +205,13 @@ PUBLIC READ-ONLY API
     <p class="callout">The MCP tools reuse DomainScope's existing server-side API handlers and their input validation and rate limits. Doma credentials remain server-side. No write, token transfer, DNS modification, or other account-changing tool is exposed. Preserve every source and retrieval timestamp returned by the tools.</p>
     <pre><code>claude mcp add --transport http domainscope https://www.domainscopelab.xyz/api/mcp</code></pre>
     <p>Other MCP clients can connect by adding the same endpoint as a remote Streamable HTTP server.</p>
+    <h3>Example prompts tested against the MCP endpoint</h3>
+    <ul>
+      <li><code>Look up the A record for example.com and explain the result as a point-in-time DNS observation.</code> — verified with the <code>dns_lookup</code> tool.</li>
+      <li><code>Check the DMARC TXT record at _dmarc.example.com and report whether a record was observed.</code> — verified with the <code>dns_lookup</code> service-label test.</li>
+      <li><code>List all DomainScope tools and identify which are read-only.</code> — verified through <code>tools/list</code> for all 12 tools and their safety annotations.</li>
+    </ul>
+    <p>Support: <a href="mailto:algamerz172@gmail.com">algamerz172@gmail.com</a>. See the <a href="/privacy.html">DomainScope privacy notice</a> for application-level data handling.</p>
   </section>
 
   <section>

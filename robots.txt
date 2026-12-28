@@ -2,5 +2,11 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Allow: /api/mcp
+Allow: /api/dns-lookup
+Allow: /api/rdap-lookup
+Allow: /api/tls-inspect
+Allow: /api/domain-https
+Allow: /api/tld-registry
+Allow: /api/doma-names
 
 Sitemap: https://www.domainscopelab.xyz/sitemap.xml

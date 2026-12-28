@@ -42,5 +42,16 @@
       "source": "/api/tls-inspect",
       "destination": "/api/domain-https?mode=tls"
     }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }
