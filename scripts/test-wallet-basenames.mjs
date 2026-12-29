@@ -58,7 +58,7 @@ try {
   assert.equal(requestedUrl.searchParams.get("holder_address_hash"), address);
   assert.match(requestedUrl.pathname, /\/tokens\/0x03c4738ee98ae44591e1a4a4f3cab6641d95dd9a\/instances$/);
 
-  const cursor = btoa(JSON.stringify({ token_id: tokenId, items_count: 50 })).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  const cursor = Buffer.from(JSON.stringify({ token_id: tokenId, items_count: 50 })).toString("base64url");
   globalThis.fetch = async url => {
     requestedUrl = new URL(url);
     return response({ items: [tokenItem()], next_page_params: null });
