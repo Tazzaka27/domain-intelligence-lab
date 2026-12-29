@@ -3,15 +3,19 @@
   "name": "domain-intelligence-lab",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-20",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
   "vars": {
     "POLICY_WORKER_URL": "https://edge-api.d3.com/v1/decision",
-    "ORIGIN_URL": "https://domain-intelligence-lab-44ko-npp2ud2co-aleiya-s-projects.vercel.app"
+    "ORIGIN_URL": "https://domain-intelligence-lab-44ko-aleiya-s-projects.vercel.app"
   }
 }
