@@ -42,7 +42,7 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 ### Data coverage and limitations
 
 - Doma domain and wallet activity reflects records indexed by the Doma Mainnet Subgraph; it is not guaranteed to include every raw-chain event.
-- Ethereum ENS and Base Basenames are queried from an indexed-only third-party source with per-chain block metadata. This is not a live RPC query or proof of ownership.
+- Ethereum ENS owner/manager relationships use indexed ENS sources. Base Basenames token-holder records are queried from Base Blockscout's BaseRegistrar ERC-721 index, while the primary Basename profile uses Web3.bio. These are separate indexed observations: a token holder is not necessarily the manager, and neither source is a live ownership proof or a complete subdomain-control inventory.
 - RDAP returns public registration metadata from authoritative registry services. Personal registrant contact details are intentionally omitted.
 - DNS, HTTPS, and TLS certificate results are point-in-time observations, not security certifications or full vulnerability audits.
 - Wallet activity counts or volume indicators must not be represented as verified trading volume unless the underlying swaps, token decimals, prices, and wallet attribution have been validated.
@@ -55,6 +55,9 @@ DomainScope is published in the official [Model Context Protocol Registry](https
 Registry publication and directory listings make the server discoverable; they do not automatically connect an agent or prove active agent usage. A user or MCP client must choose to add and use the server. Do not generate synthetic traffic or claim that listings equal active agent adoption.
 
 ## API and security notes
+
+- `/api/wallet-basenames` returns BaseRegistrar ERC-721 token-holder records indexed by Base Blockscout, validates that each returned holder matches the queried wallet, and uses provider pagination. Expiry timestamps are indexer metadata; an expired timestamp does not independently establish whether a registrar grace period has ended or a token has been released.
+- `/api/wallet-basename` returns a provider-reported primary `.base.eth` profile from Web3.bio. It is not a complete name inventory or an on-chain ownership proof.
 
 - Public DNS lookups are served through `/api/dns-lookup`; supported record types include A, AAAA, CNAME, MX, TXT, NS, and DS. Individual resolver transport failures are reported per record as inconclusive, without discarding successful record types. DNS service-label names such as `_dmarc.example.com` and `_sip._tcp.example.com` are also supported. Each record exposes an explicit resolution state (answer, nodata, nxdomain, servfail, or inconclusive); top-level `ok` means the resolver request completed, not that the domain exists.
 - The HTTPS reachability check rejects private/reserved IP destinations, pins the validated public IPv4 address, and does not follow redirects.
