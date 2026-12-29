@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
-  if (!enforceRateLimit(req, res, { limit: 15, scope: "doma-activities" })) return;
+  if (!await enforceRateLimit(req, res, { limit: 15, scope: "doma-activities" })) return;
 
   const apiKey = process.env.DOMA_API_KEY;
   if (!apiKey) {
