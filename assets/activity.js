@@ -18,6 +18,11 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
     try {
       const value = JSON.parse(localStorage.getItem(KEY) || '{}');
       const lastCheckIn = value.lastCheckIn || null;
+      const logs = Array.isArray(value.logs) ? value.logs : [];
+      const checkIns = Array.isArray(value.checkIns)
+        ? value.checkIns
+        : logs.filter(item => item.label === 'Daily check-in' && item.day).map(item => item.day);
+      if (lastCheckIn && !checkIns.includes(lastCheckIn)) checkIns.push(lastCheckIn);
       const today = new Date();
       const yesterday = new Date(today);
       yesterday.setDate(yesterday.getDate() - 1);
@@ -32,10 +37,11 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
         lastCheckIn,
         streak: isCurrentStreak ? Number(value.streak) || 0 : 0,
         longest: Number(value.longest) || 0,
-        logs: Array.isArray(value.logs) ? value.logs : []
+        logs,
+        checkIns: [...new Set(checkIns)].slice(-365)
       };
     } catch (_) {
-      return { lastCheckIn: null, streak: 0, longest: 0, logs: [] };
+      return { lastCheckIn: null, streak: 0, longest: 0, logs: [], checkIns: [] };
     }
   };
   const save = data => {
@@ -79,13 +85,12 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
       const weekTrack = document.querySelector('[data-week-track]');
       const weekLabel = document.querySelector('[data-week-label]');
       const rewardCard = document.querySelector('[data-streak-reward]');
-      const progress = current.streak >= 7 ? 7 : current.streak;
       const today = new Date();
       const todayKey = dayKey(today);
       const weekStart = new Date(today);
       weekStart.setHours(12, 0, 0, 0);
       weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
-      const checkedDays = new Set(current.logs.filter(item => item.label === 'Daily check-in' && item.day).map(item => item.day));
+      const checkedDays = new Set(current.checkIns || []);
       const weekDays = Array.from({ length: 7 }, (_, index) => {
         const date = new Date(weekStart);
         date.setDate(weekStart.getDate() + index);
@@ -125,6 +130,7 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
       current.streak = current.lastCheckIn === dayKey(yesterday) ? current.streak + 1 : 1;
       current.longest = Math.max(current.longest, current.streak);
       current.lastCheckIn = today;
+      current.checkIns = [...new Set([...(current.checkIns || []), today])].slice(-365);
       addLog('Daily check-in', current);
       if (current.streak === 7) addLog('Unlocked Week One streak reward', current);
       render();
