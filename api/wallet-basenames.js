@@ -92,7 +92,11 @@ export default async function handler(req, res) {
   const timeout = setTimeout(() => controller.abort(), 3500);
   try {
     const response = await fetch(url, {
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "DomainScope/1.0 (+https://www.domainscopelab.xyz)",
+        "Referer": "https://base.blockscout.com/"
+      },
       signal: controller.signal
     });
     const payload = await response.json().catch(() => null);
