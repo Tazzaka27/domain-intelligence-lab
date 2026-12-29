@@ -12,7 +12,7 @@
   const formatDate = value => {
     if (value == null || value === "") return "";
     let dateValue = value;
-    if (typeof value === "number" || (typeof value === "string" && /^\d+(?:\\.\d+)?$/.test(value.trim()))) {
+    if (typeof value === "number" || (typeof value === "string" && /^\d+(?:\.\d+)?$/.test(value.trim()))) {
       const numeric = Number(value);
       dateValue = new Date(numeric < 1e12 ? numeric * 1000 : numeric);
     } else {
