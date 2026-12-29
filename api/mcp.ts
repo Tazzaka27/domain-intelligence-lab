@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { DNS_QUERY_NAME } from "../lib/dns-name.js";
+import { consumeRateLimit } from "../lib/guard.js";
 
 import domaStatusHandler from "./doma-schema.js";
 import domaNamesHandler from "./doma-names.js";
@@ -39,9 +40,6 @@ export function rankTldRegistryDomains(domains, query, type, status) {
 }
 
 const requestContext = new AsyncLocalStorage<{ ip: string }>();
-const requestBuckets = new Map();
-const RATE_WINDOW_MS = 60_000;
-const RATE_LIMIT = 30;
 
 const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
 const WALLET = /^(?:0x[a-fA-F0-9]{40}|eip155:[0-9]+:0x[a-fA-F0-9]{40})$/;
@@ -70,28 +68,7 @@ function clientIp(request) {
   return forwarded.split(",")[0].trim() || "unknown";
 }
 
-function checkRequestLimit(ip) {
-  const now = Date.now();
-  let bucket = requestBuckets.get(ip);
 
-  if (!bucket || now >= bucket.resetAt) {
-    bucket = { count: 0, resetAt: now + RATE_WINDOW_MS };
-  }
-
-  bucket.count += 1;
-  requestBuckets.set(ip, bucket);
-
-  if (requestBuckets.size > 5000) {
-    for (const [key, value] of requestBuckets) {
-      if (now >= value.resetAt) requestBuckets.delete(key);
-    }
-  }
-
-  return {
-    allowed: bucket.count <= RATE_LIMIT,
-    retryAfter: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000))
-  };
-}
 
 async function invokeApi(apiHandler, query = {}) {
   const ip = requestContext.getStore()?.ip || "unknown";
@@ -455,7 +432,7 @@ export default {
 
     const ip = clientIp(request);
     if (request.method === "POST") {
-      const limit = checkRequestLimit(ip);
+      const limit = await consumeRateLimit(ip, { limit: 30, windowMs: 60_000, scope: "mcp" });
       if (!limit.allowed) {
         return withCors(new Response(
           JSON.stringify({ error: "Too many MCP requests. Please wait before trying again." }),
@@ -463,7 +440,10 @@ export default {
             status: 429,
             headers: {
               "Content-Type": "application/json",
-              "Retry-After": String(limit.retryAfter)
+              "Retry-After": String(limit.retryAfter),
+              "X-RateLimit-Limit": "30",
+              "X-RateLimit-Remaining": String(limit.remaining),
+              "X-RateLimit-Mode": limit.mode
             }
           }
         ));
