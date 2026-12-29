@@ -101,6 +101,24 @@ try {
   assert.equal(calls[1].pathname, "/v1/addresses/" + address.toLowerCase() + "/names");
 
   calls.length = 0;
+  globalThis.fetch = async url => {
+    const parsed = new URL(url);
+    calls.push(parsed);
+    if (parsed.origin === "https://ens-api.goldsky.com") throw new TypeError("connection failed");
+    return response({
+      data: [{ name: "sample.eth", namespace: "ens", owner: address.toLowerCase() }],
+      page: { next_cursor: "network-fallback-next" },
+      meta: { as_of: { "1": { block_number: "123" } } }
+    });
+  };
+  const networkFallback = makeRes();
+  await handler(makeReq({ address, relation: "owner" }, "GET", "192.0.2.105"), networkFallback);
+  assert.equal(networkFallback.statusCode, 200);
+  assert.equal(networkFallback.body.provider, "bigname");
+  assert.equal(networkFallback.body.degraded, true);
+  assert.equal(calls.length, 2);
+
+  calls.length = 0;
   const fallbackPage = makeRes();
   await handler(makeReq({ address, relation: "owner", provider: "bigname", cursor: "bigname-next" }, "GET", "192.0.2.102"), fallbackPage);
   assert.equal(fallbackPage.statusCode, 200);
