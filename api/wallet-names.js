@@ -4,20 +4,36 @@ const ADDRESS = /^0x[a-fA-F0-9]{40}$/;
 const SOURCE = "https://ens-api.goldsky.com";
 const RELATIONS = new Set(["owner", "manager"]);
 
+function readSingleQuery(query, key, fallback = "") {
+  if (!Object.prototype.hasOwnProperty.call(query || {}, key)) return { value: fallback };
+  const value = query[key];
+  if (typeof value !== "string") return { error: true };
+  return { value };
+}
+
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=120");
+  res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
+
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
   if (!await enforceRateLimit(req, res, { limit: 8, scope: "wallet-names" })) return;
 
-  const address = typeof req.query.address === "string" ? req.query.address.trim() : "";
-  const relation = typeof req.query.relation === "string" ? req.query.relation.toLowerCase() : "owner";
-  const cursor = typeof req.query.cursor === "string" ? req.query.cursor : "";
-  const pageSizeRaw = typeof req.query.page_size === "string" ? req.query.page_size : "25";
-  const pageSize = Number(pageSizeRaw);
+  const addressParam = readSingleQuery(req.query, "address");
+  const relationParam = readSingleQuery(req.query, "relation", "owner");
+  const cursorParam = readSingleQuery(req.query, "cursor");
+  const pageSizeParam = readSingleQuery(req.query, "page_size", "25");
+
+  if ([addressParam, relationParam, cursorParam, pageSizeParam].some(param => param.error)) {
+    return res.status(400).json({ ok: false, error: "Each query parameter must be supplied only once." });
+  }
+
+  const address = addressParam.value.trim();
+  const relation = relationParam.value.toLowerCase();
+  const cursor = cursorParam.value;
+  const pageSize = Number(pageSizeParam.value);
 
   if (!ADDRESS.test(address)) {
     return res.status(400).json({ ok: false, error: "Enter a valid 0x EVM wallet address." });
@@ -45,7 +61,9 @@ export default async function handler(req, res) {
       signal: controller.signal
     });
     const payload = await response.json().catch(() => null);
-    if (!response.ok || !payload || !Array.isArray(payload.data)) {
+    const validItems = Array.isArray(payload?.data)
+      && payload.data.every(item => item && typeof item === "object" && !Array.isArray(item));
+    if (!response.ok || !validItems) {
       return res.status(502).json({
         ok: false,
         status: "unavailable",
@@ -54,6 +72,10 @@ export default async function handler(req, res) {
       });
     }
 
+    const page = payload.page && typeof payload.page === "object" && !Array.isArray(payload.page)
+      ? payload.page
+      : null;
+    res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=120");
     return res.status(200).json({
       ok: true,
       status: "indexed",
@@ -65,7 +87,7 @@ export default async function handler(req, res) {
       relation,
       pageSize,
       items: payload.data,
-      page: payload.page || null,
+      page,
       methodology: "Names are returned from the Goldsky ENS Indexer API. owner represents indexed ownership; manager represents indexed control. These are separate relationships. Results are indexer observations, not a live contract proof, and indexer coverage or freshness may vary."
     });
   } catch (error) {
