@@ -52,6 +52,8 @@ function layout(title, description, content, canonical) {
 <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
 <link rel="stylesheet" href="/assets/styles.css">
 <link rel="stylesheet" href="/assets/design-system.css">
+<script defer src="/assets/analytics.js"></script>
+<script defer src="/assets/site-shell.js"></script>
 <style>
 .agent-content{max-width:1100px;margin:44px auto;padding:0 22px 64px;color:#e8f0f6}
 .agent-content h1{font-size:clamp(32px,5vw,48px);line-height:1.12;margin:8px 0 14px}
@@ -61,12 +63,12 @@ function layout(title, description, content, canonical) {
 .agent-content .eyebrow{color:#5bd6c5;font:11px monospace;letter-spacing:1.8px}
 .agent-content .panel{margin:18px 0;padding:20px;border:1px solid #203647;border-radius:13px;background:#0d1c29}
 .agent-content .meta{color:#91a6b7;font:12px monospace;overflow-wrap:anywhere}
-.agent-content table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+.agent-content .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.agent-content table{width:100%;min-width:640px;border-collapse:collapse;margin:16px 0;font-size:13px}
 .agent-content th,.agent-content td{text-align:left;padding:11px;border-bottom:1px solid #203647;vertical-align:top}
 .agent-content th{color:#5bd6c5;font:11px monospace;letter-spacing:1px}
 .agent-content code{color:#b8e4df;overflow-wrap:anywhere}
 .agent-content .notice{border-left:3px solid #79b8ff;padding:8px 14px;background:#0d1c29}
-@media(max-width:900px){.site-header .main-nav{display:flex;flex-direction:row;flex-wrap:wrap}}
 @media(max-width:650px){.agent-content{margin:28px auto;padding:0 16px 48px}.agent-content .panel{padding:16px}.agent-content table{font-size:12px}.agent-content th,.agent-content td{padding:8px}}
 </style>
 </head>
@@ -74,7 +76,7 @@ function layout(title, description, content, canonical) {
 <header class="site-header">
 <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
 <nav class="main-nav" aria-label="Main navigation">
-<a href="/doma.html">Wallet Explorer</a><a href="/domain-report.html">Domain Intelligence</a><a href="/tlds.html">TLD Explorer</a><a href="/network-pulse.html">Network Pulse</a><a href="/agent-hub.html">Agent Hub</a><a href="/docs.html">Docs</a>
+<a href="/doma.html">Wallet Explorer</a><a href="/domain-report.html">Domain Intelligence</a><a href="/tlds.html">TLD Explorer</a><a href="/network-pulse.html">Network Pulse</a><a href="/agent-hub.html">Agent Hub</a><a href="/knowledge.html">Knowledge</a><a href="/docs.html">Docs</a>
 </nav>
 </header>
 <main class="agent-content">${content}</main>
@@ -105,7 +107,7 @@ async function domaIndex(req) {
   const content = `<p class="eyebrow">DOMA MAINNET / READ-ONLY INDEX</p><h1>Doma domain index</h1>
 <p>This page renders a bounded first page from DomainScope's Doma Mainnet Subgraph integration. It is read-only: no wallet connection, transfer, listing or transaction is available here.</p>
 <p class="meta">Source: Doma Mainnet Subgraph · Retrieved: ${escapeHtml(formatDate(data?.checkedAt))}</p>
-${rows.length ? `<section class="panel"><p><strong>${escapeHtml(data.totalCount ?? rows.length)}</strong> indexed records reported by the source; showing ${rows.length} records from the first page.</p><table><thead><tr><th>DOMAIN</th><th>EXPIRES</th><th>TOKENIZED</th><th>ACTIVE OFFERS</th><th>TRANSFER LOCK</th></tr></thead><tbody>${body}</tbody></table><p class="meta">Upstream pagination: page size ${escapeHtml(data.pageSize ?? "not supplied")}; total pages ${escapeHtml(data.totalPages ?? "not supplied")}.</p></section>` : `<section class="panel"><h2>Live Doma data unavailable</h2><p>The Doma Subgraph did not return a usable list during this request.</p><p>No domain records are fabricated or substituted. Try the read-only API again later.</p></section>`}
+${rows.length ? `<section class="panel"><p><strong>${escapeHtml(data.totalCount ?? rows.length)}</strong> indexed records reported by the source; showing ${rows.length} records from the first page.</p><div class="table-scroll" role="region" aria-label="Doma domain index table" tabindex="0"><table><thead><tr><th>DOMAIN</th><th>EXPIRES</th><th>TOKENIZED</th><th>ACTIVE OFFERS</th><th>TRANSFER LOCK</th></tr></thead><tbody>${body}</tbody></table></div><p class="meta">Upstream pagination: page size ${escapeHtml(data.pageSize ?? "not supplied")}; total pages ${escapeHtml(data.totalPages ?? "not supplied")}.</p></section>` : `<section class="panel"><h2>Live Doma data unavailable</h2><p>The Doma Subgraph did not return a usable list during this request.</p><p>No domain records are fabricated or substituted. Try the read-only API again later.</p></section>`}
 <p><a href="/api/doma-names?take=25&amp;skip=0">Open raw read-only JSON ↗</a> · <a href="/MCP.md">Use the Doma MCP tools ↗</a></p>
 <p class="notice">Coverage limitation: this is one bounded indexed page, not a complete raw-chain inventory. Search relevance and upstream indexing can affect what appears. Absence from this page does not prove a domain does not exist.</p>`;
   const html = layout("Doma Domain Index", "A server-rendered, read-only page of indexed Doma domain records with source and retrieval time.", content, "doma-domain-index.html");
@@ -124,7 +126,7 @@ async function tldFaq(req) {
   const content = `<p class="eyebrow">IANA ROOT ZONE / DATA-DRIVEN FAQ</p><h1>Top-level domain FAQ</h1>
 <p>This page answers basic TLD questions using the current IANA Root Zone dataset returned by DomainScope. It does not describe retail registration prices or whether a second-level domain is available.</p>
 <p class="meta">Source: <a href="https://data.iana.org/TLD/v1/tlds.json">IANA Root Zone TLD dataset</a> · Source generated: ${escapeHtml(formatDate(data?.sourceGeneratedAt))} · Retrieved: ${escapeHtml(formatDate(data?.retrievedAt))}</p>
-${domains.length ? `<section class="panel"><p>The dataset contains <strong>${domains.length}</strong> TLD records; <strong>${activeCount}</strong> are marked active in the returned data.</p><table><thead><tr><th>TLD</th><th>STATUS</th><th>TYPE</th><th>REGISTRY MANAGER</th><th>NS</th><th>DS</th></tr></thead><tbody>${rows}</tbody></table></section>` : `<section class="panel"><h2>IANA data unavailable</h2><p>The IANA dataset did not return a usable response.</p><p>No registry values are invented; retry when the source is available.</p></section>`}
+${domains.length ? `<section class="panel"><p>The dataset contains <strong>${domains.length}</strong> TLD records; <strong>${activeCount}</strong> are marked active in the returned data.</p><div class="table-scroll" role="region" aria-label="IANA TLD FAQ data table" tabindex="0"><table><thead><tr><th>TLD</th><th>STATUS</th><th>TYPE</th><th>REGISTRY MANAGER</th><th>NS</th><th>DS</th></tr></thead><tbody>${rows}</tbody></table></div></section>` : `<section class="panel"><h2>IANA data unavailable</h2><p>The IANA dataset did not return a usable response.</p><p>No registry values are invented; retry when the source is available.</p></section>`}
 <h2>Frequently asked questions</h2>
 <section class="panel"><h2>What is a TLD?</h2><p>A top-level domain is the rightmost label in a DNS name, such as <code>com</code> in <code>example.com</code>. The IANA Root Zone dataset describes delegated top-level domains.</p></section>
 <section class="panel"><h2>Does an active TLD mean a domain name is available?</h2><p>No. An active TLD record describes the top-level delegation. It does not establish whether a particular second-level name can be registered.</p></section>
