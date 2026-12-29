@@ -89,3 +89,59 @@
 #wallet-evm-tools[hidden],#wallet-domain-tools[hidden],#doma-wallet-result[hidden],#doma-wallet-button[hidden]{display:none!important}
 #wallet-evm-tools,#wallet-domain-tools{margin-top:22px}
 @media(max-width:640px){.wallet-chain-picker-all{grid-template-columns:1fr;gap:8px}.wallet-chain-picker-all .wallet-chain-option{min-height:62px}}
+
+
+/* Compact chain selector: preserve the three real capabilities without oversized cards. */
+.wallet-chain-picker-all{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+  margin:18px 0 24px;
+}
+.wallet-chain-picker-all .wallet-chain-option{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:44px;
+  min-width:142px;
+  width:auto;
+  padding:9px 16px;
+  border-radius:10px;
+  text-align:center;
+  grid-template-columns:none;
+  grid-template-rows:none;
+  column-gap:9px;
+  row-gap:0;
+}
+.wallet-chain-picker-all .wallet-chain-icon{
+  grid-row:auto;
+  align-self:center;
+  width:22px;
+  height:22px;
+  flex:0 0 22px;
+}
+.wallet-chain-picker-all .wallet-chain-option span{
+  align-self:center;
+  font-size:13px;
+  line-height:1.2;
+}
+.wallet-chain-picker-all .wallet-chain-option small{display:none}
+@media(max-width:640px){
+  .wallet-chain-picker-all{
+    display:flex;
+    flex-wrap:nowrap;
+    gap:7px;
+    margin:14px 0 20px;
+  }
+  .wallet-chain-picker-all .wallet-chain-option{
+    flex:1 1 0;
+    min-width:0;
+    min-height:42px;
+    padding:8px 9px;
+    gap:6px;
+  }
+  .wallet-chain-picker-all .wallet-chain-icon{width:19px;height:19px;flex-basis:19px}
+  .wallet-chain-picker-all .wallet-chain-option span{font-size:12px}
+}
