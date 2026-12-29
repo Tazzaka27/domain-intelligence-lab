@@ -53,6 +53,7 @@ try {
   assert.equal(found.body.items[0].name, "tazzakaalbukhori.base.eth");
   assert.equal(found.body.items[0].tokenId, tokenId);
   assert.equal(found.body.items[0].holder, address);
+  assert.equal(found.body.items[0].expiryStatus, "expired");
   assert.equal(requestedUrl.origin, "https://base.blockscout.com");
   assert.equal(requestedUrl.searchParams.get("holder_address_hash"), address);
   assert.match(requestedUrl.pathname, /\/tokens\/0x03c4738ee98ae44591e1a4a4f3cab6641d95dd9a\/instances$/);
