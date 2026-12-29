@@ -1,11 +1,9 @@
-import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = "www.domainscopelab.xyz";
-const KEY_FILE = resolve(ROOT, `${process.env.INDEXNOW_KEY || ""}.txt`);
 
 function fail(message) {
   console.error(message);
