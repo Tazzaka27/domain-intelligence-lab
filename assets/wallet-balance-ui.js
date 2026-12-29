@@ -6,6 +6,65 @@
   const output = document.querySelector('#wallet-balance-result');
   if (!form || !addressInput || !chainSelect || !button || !output) return;
 
+  const modeOptions = Array.from(document.querySelectorAll('[data-wallet-mode-choice]'));
+  const domaResult = document.querySelector('#doma-wallet-result');
+  const domaSubmit = document.querySelector('#doma-wallet-button');
+  const evmTools = document.querySelector('#wallet-evm-tools');
+  const domainTools = document.querySelector('#wallet-domain-tools');
+  const activeNetworkLabel = document.querySelector('#wallet-active-network');
+  let walletMode = 'doma';
+  const syncWalletMode = () => {
+    for (const option of modeOptions) {
+      const active = option.dataset.walletModeChoice === walletMode;
+      option.classList.toggle('is-active', active);
+      option.setAttribute('aria-pressed', String(active));
+    }
+    const isDoma = walletMode === 'doma';
+    if (evmTools) evmTools.hidden = isDoma;
+    if (domainTools) domainTools.hidden = isDoma;
+    if (domaResult) domaResult.hidden = !isDoma;
+    if (domaSubmit) domaSubmit.hidden = !isDoma;
+    if (activeNetworkLabel) activeNetworkLabel.textContent = walletMode === 'doma'
+      ? 'Doma selected · wallet profile, rank and indexed activity'
+      : walletMode === 'base'
+        ? 'Base selected · native ETH balance and Basenames lookup'
+        : 'Ethereum selected · native ETH balance and ENS lookup';
+    if (isDoma) return;
+    const balanceOutput = document.querySelector('#wallet-balance-result');
+    const namesOutput = document.querySelector('#wallet-names-result');
+    if (balanceOutput) {
+      balanceOutput.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'wallet-balance-message';
+      message.textContent = 'Choose Check native balance to query the selected network.';
+      balanceOutput.append(message);
+    }
+    if (namesOutput) {
+      namesOutput.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'wallet-names-message';
+      message.textContent = 'Choose Find associated names to query the selected network.';
+      namesOutput.append(message);
+    }
+  };
+  for (const option of modeOptions) {
+    option.addEventListener('click', () => {
+      const mode = option.dataset.walletModeChoice;
+      if (!['doma', 'ethereum', 'base'].includes(mode)) return;
+      walletMode = mode;
+      if (mode !== 'doma') {
+        chainSelect.value = mode;
+        chainSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      syncWalletMode();
+    });
+  }
+  chainSelect.addEventListener('change', () => {
+    if (walletMode !== 'doma') walletMode = chainSelect.value;
+    syncWalletMode();
+  });
+  syncWalletMode();
+
   const addressPattern = /^0x[a-fA-F0-9]{40}$/;
   const setMessage = (message, state = 'info') => {
     output.replaceChildren();

@@ -46,24 +46,29 @@
   <section class="explore-section" id="wallet-explorer">
     <div class="section-heading"><div><p class="eyebrow">MULTI-CHAIN WALLET INTELLIGENCE</p><h2>Explore a wallet</h2></div><span class="section-note">DOMA MAINNET · LIVE</span></div>
     <p class="muted">Look up a Doma wallet profile, protocol level, leaderboard position, points and indexed activity. You can also query native ETH balances on Ethereum and Base. Each capability is separate: native balance availability does not mean ERC-20, NFT or transaction-history support.</p>
-    <div class="ds-chain-coverage" aria-label="Wallet chain coverage"><span class="is-live"><i></i>Doma Mainnet · Profile & activity</span><span class="is-live"><i></i>Ethereum · Native balance</span><span class="is-live"><i></i>Base · Native balance</span></div>
+    <div class="wallet-chain-picker wallet-chain-picker-all" role="group" aria-label="Choose wallet network">
+      <button class="wallet-chain-option is-active" type="button" data-wallet-mode-choice="doma" aria-pressed="true"><img class="wallet-chain-icon doma-icon" src="/assets/doma-symbol.svg" alt=""><span>Doma</span><small>Profile & activity</small></button>
+      <button class="wallet-chain-option" type="button" data-wallet-mode-choice="ethereum" aria-pressed="false"><svg class="wallet-chain-icon ethereum-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 1.5 6.8 16.2 16 20.5l9.2-4.3L16 1.5Z"/><path fill="currentColor" opacity=".72" d="m6.8 18.1 9.2 12.4 9.2-12.4-9.2-4.3-9.2-4.3Z"/></svg><span>Ethereum</span><small>ETH balance & ENS</small></button>
+      <button class="wallet-chain-option" type="button" data-wallet-mode-choice="base" aria-pressed="false"><svg class="wallet-chain-icon base-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0052FF"/><path d="M6.5 16h19" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span>Base</span><small>ETH balance & Basenames</small></button>
+    </div>
     <form id="doma-wallet-form">
       <label for="doma-wallet-input">EVM wallet address</label>
       <div class="inputrow">
         <input id="doma-wallet-input" name="address" type="text" placeholder="0x…" maxlength="100" autocomplete="off" spellcheck="false">
-        <button class="button" id="doma-wallet-button" type="submit">Check wallet</button>
+        <button class="button" id="doma-wallet-button" type="submit">Check Doma wallet</button>
       </div>
       <p class="muted">Enter a 0x wallet address or Doma CAIP-10 address.</p>
     </form>
-    <section class="ds-wallet-balance-tool" aria-labelledby="wallet-balance-title">
+    <section class="ds-wallet-balance-tool" id="wallet-evm-tools" aria-labelledby="wallet-balance-title" hidden>
       <div class="wallet-section-heading">
         <div><span class="eyebrow">ETHEREUM & BASE / READ-ONLY RPC</span><h3 id="wallet-balance-title">Native balance lookup</h3></div>
       </div>
-      <p class="muted">Use the same 0x address above. This checks only the native ETH balance on the selected network; it does not connect a wallet or sign transactions.</p>
+      <p class="muted">The selected network below controls both native balance lookup and the domain-name sources shown in Domain name relationships. This checks only native ETH balance; it does not connect a wallet or sign transactions.</p>
       <div class="ds-wallet-balance-controls">
         <div>
-          <label for="wallet-balance-chain">Network</label>
-          <select id="wallet-balance-chain" name="chain">
+          <label for="wallet-balance-chain">Active network for balance & domain lookup</label>
+          <p class="muted wallet-active-network" id="wallet-active-network">Doma selected · wallet profile, rank and indexed activity</p>
+          <select id="wallet-balance-chain" name="chain" class="wallet-chain-native-select">
             <option value="ethereum">Ethereum Mainnet</option>
             <option value="base">Base</option>
           </select>
@@ -72,15 +77,15 @@
       </div>
       <div id="wallet-balance-result" aria-live="polite"><p class="wallet-balance-message">Enter an EVM address above, choose a network, then check its native balance.</p></div>
     </section>
-    <section class="ds-wallet-names-tool" aria-labelledby="wallet-names-title">
+    <section class="ds-wallet-names-tool" id="wallet-domain-tools" aria-labelledby="wallet-names-title" hidden>
       <div class="wallet-section-heading">
-        <div><span class="eyebrow">ETHEREUM ENS & BASE BASENAMES TOKEN-HOLDER INDEX</span><h3 id="wallet-names-title">Domain name relationships</h3></div>
+        <div><span class="eyebrow">CHAIN-SCOPED DOMAIN INTELLIGENCE</span><h3 id="wallet-names-title">Domain name relationships</h3></div>
       </div>
       <div class="ds-wallet-names-controls">
-        <p>Inspect ENS owner/manager relationships, BaseRegistrar Basenames token-holder records, and the primary Basename profile. These are distinct data sources and relations.</p>
+        <p>Results follow the active network above: Ethereum shows ENS relationships; Base shows Basenames relationships, token-holder records and the primary Basename profile. Data from the other network is not mixed into the result.</p>
         <button class="button" id="wallet-names-submit" type="button">Find associated names</button>
       </div>
-      <div id="wallet-names-result" aria-live="polite"><p class="wallet-names-message">Enter an EVM address above to inspect ENS relationships, Base Basenames token records, and the primary profile.</p></div>
+      <div id="wallet-names-result" aria-live="polite"><p class="wallet-names-message">Enter an EVM address, choose Ethereum or Base above, then run the domain lookup to inspect names for that network.</p></div>
       <p class="wallet-names-disclaimer">Indexer results are not complete proof of ownership. ENSv2 coverage, BaseRegistrar token records, expiry and name-specific roles can vary. Token-holder records do not prove manager authority or control of every subdomain. A missing result does not prove that an address has no names.</p>
     </section>
     <div id="doma-wallet-result" aria-live="polite"><p class="muted">Doma wallet profile, rank and indexed activity will appear here.</p></div>
