@@ -152,7 +152,7 @@
     button.textContent = "Searching…";
     output.setAttribute("aria-busy", "true");
     output.replaceChildren();
-    addText(output, "p", "wallet-names-message", "Checking indexed owner and manager relationships on Ethereum and Base…");
+    addText(output, "p", "wallet-names-message", "Checking indexed ENS relationships and the primary Base profile…");
     try {
       const results = await Promise.allSettled([
         loadRelation("owner", address),
