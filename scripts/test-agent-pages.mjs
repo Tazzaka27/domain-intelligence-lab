@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import agentPages from "../api/agent-pages.js";
 
+const originalFetch = globalThis.fetch;
+
 async function requestPage(page, method = "GET") {
   const response = {
     statusCode: 200,
@@ -77,7 +79,6 @@ try {
   else process.env.DOMA_API_KEY = originalDomaKeyForFailure;
 }
 
-const originalFetch = globalThis.fetch;
 globalThis.fetch = async () => new Response(JSON.stringify({
   meta: { generated: "2026-12-29T00:00:00.000Z" },
   domains: [{
