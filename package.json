@@ -6,8 +6,7 @@
     "@modelcontextprotocol/server": "^2.0.0",
     "mcp-handler": "^2.0.0",
     "zod": "^4.0.0",
-    "@vercel/functions": "^3.13.0",
-    "@d3-inc/d3-edge-cloudflare-adapter": "^0.5.0"
+    "@vercel/functions": "^3.13.0"
   },
   "scripts": {
     "check:syntax": "node --check lib/domain-match.js && node --check lib/doma-activity.js && node --check lib/doma-wallet-summary.js && node --check lib/doma-schema-cache.js && node --check lib/dns-name.js && node --check lib/dns-response.js && node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/domain-ecosystem.js && node --check api/doma-leaderboard.js && node --check assets/app.js && node --check assets/wallet-balance-ui.js && node --check assets/wallet-names-ui.js && node --check assets/site-shell.js && node --check api/doma-names.js && node --check api/doma-activities.js && node --check api/doma-schema.js && node --check api/doma-wallet.js && node --check api/doma-wallet-activity.js && node --check api/wallet-names.js && node --check api/wallet-basename.js && node --check lib/doma-graphql.js && node --check assets/rdap.js && node --check lib/rdap.js && node --check api/tld-registry.js && node --check lib/tls-inspect.js && node --check api/agent-pages.js && node --check lib/evm-wallet.js && node --check api/wallet-balance.js",
@@ -40,7 +39,6 @@
     "build:cloudflare": "mkdir -p dist && cp *.html *.txt *.xml dist/ && cp -R assets dist/assets && if [ -d .well-known ]; then cp -R .well-known dist/.well-known; fi"
   },
   "devDependencies": {
-    "@types/node": "^22.19.0",
-    "wrangler": "^4.0.0"
+    "@types/node": "^22.19.0"
   }
 }
