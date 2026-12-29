@@ -47,6 +47,19 @@ assert.match(doma.body, /Doma domain index/);
 assert.match(doma.body, /Live Doma data unavailable/);
 assert.doesNotMatch(doma.body, /<script\b/i);
 
+// An IANA upstream failure must produce a non-cacheable 503, never a cached success page.
+globalThis.fetch = async () => new Response("upstream unavailable", { status: 503 });
+try {
+  const unavailable = await requestPage("tld-faq");
+  assert.equal(unavailable.statusCode, 503);
+  assert.equal(unavailable.headers["Cache-Control"], "no-store");
+  assert.equal(unavailable.headers["Retry-After"], "300");
+  assert.match(unavailable.body, /IANA data unavailable/);
+  assert.doesNotMatch(unavailable.body, /upstream unavailable/i);
+} finally {
+  globalThis.fetch = originalFetch;
+}
+
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async () => new Response(JSON.stringify({
   meta: { generated: "2026-12-29T00:00:00.000Z" },
@@ -65,19 +78,6 @@ try {
   assert.match(faq.body, /XYZ\.COM LLC/);
   assert.match(faq.body, /\.xyz/);
   assert.doesNotMatch(faq.body, /<script\b/i);
-} finally {
-  globalThis.fetch = originalFetch;
-}
-
-// An IANA upstream failure must produce a non-cacheable 503, never a cached success page.
-globalThis.fetch = async () => new Response("upstream unavailable", { status: 503 });
-try {
-  const unavailable = await requestPage("tld-faq");
-  assert.equal(unavailable.statusCode, 503);
-  assert.equal(unavailable.headers["Cache-Control"], "no-store");
-  assert.equal(unavailable.headers["Retry-After"], "300");
-  assert.match(unavailable.body, /IANA data unavailable/);
-  assert.doesNotMatch(unavailable.body, /upstream unavailable/i);
 } finally {
   globalThis.fetch = originalFetch;
 }
