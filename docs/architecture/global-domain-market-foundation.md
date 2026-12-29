@@ -27,11 +27,12 @@ Do not mix these asset classes into one generic "owner" or "available" field. Th
 
 ### Initial source candidates
 
-| Source | Verified capability from public documentation | Integration decision |
+| Source | Verified capability from current public documentation | Integration decision |
 |---|---|---|
-| Afternic Aftermarket Portfolio API | Seller portfolio management: create/update/delete listings, retrieve listing and Fast Transfer status, portfolio statistics. API docs state 150 requests/minute. | Candidate for an opt-in seller's own portfolio. Do not treat it as a public global listing-search API. Requires seller API credentials and entitlement. |
-| Atom API | Public API documentation describes domain search, domain details, seller listing management, analytics and DNS verification endpoints. | Candidate subject to API key approval, terms review, endpoint testing and confirmation of access scope. |
-| Sedo | Marketplace terms describe Buy Now, Make Offer and auction listings, buyer/seller agreements, transfer support and commission. | Do not scrape. No public read/search API has been established by this audit; obtain an approved partner/feed/API arrangement first. |
+| Afternic Portfolio API | Seller portfolio API supports retrieving a seller's own paginated portfolio, listing/status and portfolio statistics, and managing those listings. The API uses seller credentials and documents 150 requests/minute. | Suitable only for an opt-in seller's own Afternic portfolio after credential/permission review. It is **not** a general public search API for all third-party Afternic inventory. Do not build a global discovery integration from this API alone. |
+| Atom Partnership APIs | Atom's current developer documentation describes premium marketplace search/discovery, inventory browsing, holds, purchase/checkout and commerce integrations. These capabilities are explicitly marked as requiring Partnership API access. Atom advertises a revenue participation program, but commercial terms and actual eligibility must be confirmed directly. | Strongest candidate for Phase 1 read-only premium inventory discovery, conditional on written partnership approval, credentials, permitted caching/display, source attribution, price/status semantics and test access. Do not assume public access from marketing examples. |
+| Atom Seller API | Seller endpoints include listing management, domain list/search, details, analytics and DNS verification. Atom's help article says Seller API access is limited beta and sellers generally need at least 500 listings to be considered. | Not a substitute for the Partnership API for third-party marketplace inventory. Treat as a separate future opt-in seller-portfolio integration, subject to approval. |
+| Sedo | Marketplace terms describe Buy Now, Make Offer and auction listings, buyer/seller agreements, transfer support and commission. | Do not scrape. No approved public listing-search integration has been established by this audit; obtain a partner/feed/API agreement first. |
 | RDAP / registry / registrar | Registration and registrar observations for supported TLDs. | Enrichment and registration-status evidence only; RDAP is not proof that a listing seller controls a domain or can transfer it. |
 | On-chain name registries / indexers | Protocol-specific owner, resolver, manager, expiry or token-holder observations, depending on source. | Keep each relation distinct and label indexer freshness/completeness. Never infer authority from a token-holder record alone. |
 
@@ -39,12 +40,13 @@ Do not mix these asset classes into one generic "owner" or "available" field. Th
 
 Before a source is enabled, record:
 - official documentation URL and provider identity;
-- permitted use, redistribution and display terms;
-- authentication method and account/plan requirements;
+- permitted use, redistribution, caching and display terms;
+- authentication method, account/plan requirements and written partnership approval where required;
 - supported asset classes and TLD/protocol coverage;
 - pagination, freshness, rate limits, quotas and failure behavior;
 - fields supplied by the source versus fields inferred by DomainScope;
 - attribution requirements and official listing/checkout URL rules;
+- revenue share, referral and commission terms if monetization is proposed;
 - a repeatable fixture or integration test.
 
 No scraping, undocumented endpoints, credential sharing, or copying marketplace listings without permission.
@@ -134,6 +136,7 @@ Do not display unsupported valuation estimates, traffic claims, "verified owner"
 - Define canonical listing schema and verification states.
 
 ### Phase 1 — read-only market discovery
+- Prioritize Atom Partnership API evaluation because its documentation explicitly describes marketplace inventory discovery; do not implement until partnership access and terms are confirmed.
 - Integrate one approved source with real listing-search access.
 - Normalize listing data and preserve provenance.
 - Add search/filter/detail UI and outbound official transaction links.
@@ -166,18 +169,21 @@ Do not display unsupported valuation estimates, traffic claims, "verified owner"
 
 ## 10. Open decisions before implementation
 
-- Which approved provider can return public search results for third-party listings, not merely manage the connected seller's own portfolio?
-- Which provider permits caching and republication of listing metadata and prices?
+- Can DomainScope obtain Atom Partnership API approval and written permission for listing metadata display, caching and outbound transaction links?
+- Which seller jurisdictions and buyers are in the initial service scope?
 - Is the initial market DNS-only, or does the first release include a separately labelled Web3-name market?
-- Which countries and seller jurisdictions are in the initial service scope?
-- What is the initial revenue model: referral/affiliate, seller subscription, lead generation, or later transaction commission? Do not assume affiliate terms exist until confirmed.
+- What is the initial revenue model: partnership revenue share, referral/affiliate, seller subscription, lead generation, or later transaction commission? Do not assume any commission until contract terms are confirmed.
+- Is there a viable second source with authorized public third-party listing search, to avoid a single-provider dependency?
 
 ## 11. Public references reviewed
 
 - Afternic Portfolio API overview: https://api.afternic.com/docs/portfolio-api/
-- Afternic listing workflows and status fields: https://api.afternic.com/docs/portfolio-api/guides/common-workflows/
+- Afternic Get Domains endpoint: https://api.afternic.com/docs/portfolio-api/api/domains/getDomains/
+- Afternic Portfolio API launch and seller scope: https://blog.afternic.com/portfolio-api/
+- Atom API introduction: https://apidocs.atom.com/introduction
+- Atom Developer Platform and Partnership API capabilities: https://www.atom.com/developer
 - Atom API reference: https://www.atom.com/api-docs
-- Atom aftermarket buyer flow and escrow overview: https://www.atom.com/aftermarket-domains
+- Atom Seller API access requirements (limited beta): https://www.atom.com/help/article/atom-seller-api-access
 - Sedo Domain Marketplace Agreement: https://sedo.com/us/about-us/policies/domain-marketplace-agreement/
 
-These references describe provider capabilities and terms; they do not establish that DomainScope has partner access, redistribution rights, or transaction authorization.
+These references describe provider capabilities and terms; they do not establish that DomainScope has partnership access, redistribution rights, seller credentials, or transaction authorization.
