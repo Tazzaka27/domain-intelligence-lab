@@ -60,6 +60,23 @@ try {
   globalThis.fetch = originalFetch;
 }
 
+// A configured Doma upstream outage must also become a safe, non-cacheable 503.
+const originalDomaKeyForFailure = process.env.DOMA_API_KEY;
+process.env.DOMA_API_KEY = "test-only-placeholder";
+globalThis.fetch = async () => new Response(JSON.stringify({ errors: [{ message: "internal upstream detail" }] }), { status: 503 });
+try {
+  const unavailable = await requestPage("doma-index");
+  assert.equal(unavailable.statusCode, 503);
+  assert.equal(unavailable.headers["Cache-Control"], "no-store");
+  assert.equal(unavailable.headers["Retry-After"], "300");
+  assert.match(unavailable.body, /Live Doma data unavailable/);
+  assert.doesNotMatch(unavailable.body, /internal upstream detail|test-only-placeholder/i);
+} finally {
+  globalThis.fetch = originalFetch;
+  if (originalDomaKeyForFailure === undefined) delete process.env.DOMA_API_KEY;
+  else process.env.DOMA_API_KEY = originalDomaKeyForFailure;
+}
+
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async () => new Response(JSON.stringify({
   meta: { generated: "2026-12-29T00:00:00.000Z" },
