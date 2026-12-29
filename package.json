@@ -17,7 +17,7 @@
     "test:doma-activity": "node scripts/test-doma-activity.mjs",
     "test:doma-wallet": "node scripts/test-doma-wallet.mjs",
     "test:doma-leaderboard": "node scripts/test-doma-leaderboard.mjs",
-    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-names && npm run test:doma-activity && npm run test:doma-wallet && npm run test:doma-leaderboard && npm run test:doma-wallet-summary && npm run test:doma-schema-cache && npm run test:mcp-contract && npm run test:smoke && npm run test:agent-pages && npm run test:guard && npm run test:doma-timeout && npm run test:rdap && npm run test:tls && npm run test:dns-name && npm run test:dns-response && npm run test:dns-lookup && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout && npm run test:wallet-balance && npm run test:wallet-names && npm run test:wallet-basename && npm run test:wallet-basenames && npm run test:indexnow",
+    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-names && npm run test:doma-activity && npm run test:doma-wallet && npm run test:doma-leaderboard && npm run test:doma-wallet-summary && npm run test:doma-schema-cache && npm run test:mcp-contract && npm run test:smoke && npm run test:agent-pages && npm run test:guard && npm run test:doma-timeout && npm run test:rdap && npm run test:tls && npm run test:dns-name && npm run test:dns-response && npm run test:dns-lookup && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout && npm run test:wallet-balance && npm run test:wallet-names && npm run test:wallet-basename && npm run test:wallet-basenames && npm run test:wallet-ui-stale-response && npm run test:indexnow",
     "build": "npm run check",
     "test:doma-timeout": "node scripts/test-doma-graphql-timeout.mjs",
     "test:rdap": "node scripts/test-rdap.mjs",
@@ -39,7 +39,8 @@
     "test:wallet-names": "node scripts/test-wallet-names.mjs",
     "test:wallet-basename": "node scripts/test-wallet-basename.mjs",
     "build:cloudflare": "mkdir -p dist && cp *.html *.txt *.xml dist/ && cp -R assets dist/assets && if [ -d .well-known ]; then cp -R .well-known dist/.well-known; fi",
-    "test:wallet-basenames": "node scripts/test-wallet-basenames.mjs"
+    "test:wallet-basenames": "node scripts/test-wallet-basenames.mjs",
+    "test:wallet-ui-stale-response": "node scripts/test-wallet-ui-stale-response.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.19.0"
