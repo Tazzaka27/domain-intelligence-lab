@@ -48,7 +48,7 @@ function normalizeItem(item, address) {
   const name = typeof item?.metadata?.name === "string" ? item.metadata.name.trim() : "";
   const owner = typeof item?.owner?.hash === "string" ? item.owner.hash.toLowerCase() : "";
   const tokenId = typeof item?.id === "string" ? item.id : "";
-  if (!name.toLowerCase().endsWith(".base.eth") || owner !== address || !/^\d+$/.test(tokenId)) return null;
+  if (!name.toLowerCase().endsWith(".base.eth") || owner !== address || item?.token_type !== "ERC-721" || !/^\d+$/.test(tokenId)) return null;
   const expiry = Number(item?.metadata?.nameExpires);
   return {
     name,
