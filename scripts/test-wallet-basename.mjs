@@ -65,8 +65,8 @@ try {
   globalThis.fetch = async () => response({ error: "upstream error" }, 503);
   const upstream = makeRes();
   await handler(makeReq({ address }, "GET", "192.0.2.124"), upstream);
-  assert.equal(upstream.statusCode, 200);
-  assert.equal(upstream.body.status, "not_found");
+  assert.equal(upstream.statusCode, 502);
+  assert.equal(upstream.body.status, "unavailable");
 
   globalThis.fetch = async () => { throw new TypeError("network down"); };
   const unavailable = makeRes();
