@@ -1,7 +1,7 @@
 # Wallet Explorer — Chain Capability Audit
 
 **Audit date:** 2026-12-29  
-**Repository baseline:** `main` after PR #68 merge, commit `46080e32698bb0da30f3c3660bf9a3ccdfaa7911`  
+**Repository baseline:** `main` at `2098de31992f6ac677a8284ca0e73280a4dca017` (post PR #75)  
 **Scope:** Read-only capability audit for the first Wallet Explorer implementation. This document records what the repository currently implements versus what upstream providers document. It does not claim that a chain is already integrated merely because a provider supports it.
 
 ## Executive decision
@@ -38,14 +38,20 @@ These references describe provider capabilities, not DomainScope integration sta
 
 ## Recommended staged scope
 
-### Stage A — establish truthful wallet identity and native balances
+### Stage A — truthful wallet identity and native balances (partially complete)
 
-1. Build a chain registry with explicit capabilities and status per feature, not a flat list of supported chain names.
-2. Implement an EVM native-balance adapter for Ethereum (chain ID 1) and Base (chain ID 8453), using the existing public RPC pattern initially. Validate returned chain ID before accepting a response.
-3. Keep Doma indexed activity and Doma rank as a separate Doma-specific data section. Do not label Doma indexed activity as a complete cross-chain transaction history.
-4. Clearly label native coin balance separately from ERC-20/token holdings. Do not show an empty token list as a zero portfolio.
-5. Add per-section `source`, `checkedAt`, `status` (`available`, `partial`, `unavailable`) and an explanatory limitation.
+1. Keep a capability registry per chain and per data type, not a flat list of supported chain names.
+2. Ethereum and Base native balance are implemented; retain chain-ID verification and exact integer formatting.
+3. Keep Doma indexed activity/rank in a separate Doma-specific section.
+4. Keep native coin balance distinct from ERC-20/token holdings.
+5. Expose per-section `source`, `checkedAt`, `status` (`available`, `partial`, `unavailable`) and an explanatory limitation.
 6. Do not infer common ownership from the same hexadecimal address across EVM chains.
+
+The Wallet Explorer UI copy was updated in PR #75 to distinguish Doma profile/activity from Ethereum/Base native ETH balance lookups and to state unsupported ERC-20, NFT and normalized cross-chain history scope.
+
+Remaining Stage A work:
+- Add explicit capability states for each chain/data category where the UI still relies on broad chain-level labels.
+- Verify partial-provider failure and stale-response presentation in browser tests.
 
 ### Stage B — add indexed history and token data
 
