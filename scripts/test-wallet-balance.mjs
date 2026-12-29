@@ -3,8 +3,9 @@ import { fetchEvmNativeBalance, formatUnitsExact, getEvmWalletChain } from "../l
 import walletBalanceHandler from "../api/wallet-balance.js";
 
 const originalFetch = globalThis.fetch;
-const originalRateLimitEnv = process.env.KV_REST_API_URL;
-delete process.env.KV_REST_API_URL;
+const rateLimitEnvNames = ["KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"];
+const originalRateLimitEnv = Object.fromEntries(rateLimitEnvNames.map(name => [name, process.env[name]]));
+for (const name of rateLimitEnvNames) delete process.env[name];
 const address = "0x1365e9C26d51daFbe4E442ae7d08BeA66DeF7ad3";
 
 const makeResponse = (payload, status = 200) => new Response(JSON.stringify(payload), {
@@ -109,6 +110,8 @@ try {
   console.log("DomainScope Wallet native balance tests passed.");
 } finally {
   globalThis.fetch = originalFetch;
-  if (originalRateLimitEnv === undefined) delete process.env.KV_REST_API_URL;
-  else process.env.KV_REST_API_URL = originalRateLimitEnv;
+  for (const name of rateLimitEnvNames) {
+    if (originalRateLimitEnv[name] === undefined) delete process.env[name];
+    else process.env[name] = originalRateLimitEnv[name];
+  }
 }
