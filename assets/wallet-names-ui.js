@@ -69,6 +69,42 @@
     output.append(section);
   };
 
+  const renderBasenameProfile = payload => {
+    const section = document.createElement("section");
+    section.className = "wallet-names-section";
+    addText(section, "h4", "", "Primary Basename");
+    addText(section, "p", "wallet-names-caption", "Independent Base profile lookup.");
+    if (payload?.basename?.name) {
+      addText(section, "strong", "wallet-name-title", payload.basename.displayName || payload.basename.name);
+      if (payload.basename.createdAt) {
+        addText(section, "p", "wallet-names-asof", "Profile created: " + payload.basename.createdAt);
+      }
+      addText(section, "p", "wallet-names-disclaimer",
+        "Source: web3.bio. Provider-reported primary profile only; not a complete Basenames inventory or an onchain ownership proof.");
+    } else if (payload?.status === "not_found") {
+      addText(section, "p", "wallet-names-empty",
+        "No primary Basename was returned by this profile source. This does not prove the address has no Basenames.");
+    } else {
+      addText(section, "p", "wallet-names-message is-error",
+        "Primary Basename profile lookup is temporarily unavailable.");
+    }
+    output.append(section);
+  };
+
+  const loadBasenameProfile = async address => {
+    try {
+      const response = await fetch("/api/wallet-basename?address=" + encodeURIComponent(address), {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.ok) throw new Error(payload?.error || "Basename profile unavailable.");
+      renderBasenameProfile(payload);
+    } catch {
+      renderBasenameProfile(null);
+    }
+  };
+
   const loadRelation = async (relation, address, provider = "auto", cursor = null, section = null, buttonToRestore = null) => {
     const params = new URLSearchParams({ address, relation, page_size: "25", provider });
     if (cursor) params.set("cursor", cursor);
@@ -120,10 +156,11 @@
     try {
       const results = await Promise.allSettled([
         loadRelation("owner", address),
-        loadRelation("manager", address)
+        loadRelation("manager", address),
+        loadBasenameProfile(address)
       ]);
       output.querySelector(".wallet-names-message")?.remove();
-      const failures = results.filter(result => result.status === "rejected").length;
+      const failures = results.slice(0, 2).filter(result => result.status === "rejected").length;
       if (failures === 2) {
         output.replaceChildren();
         addText(output, "p", "wallet-names-message is-error", "The name indexers are temporarily unavailable. No conclusion about name ownership can be made.");
