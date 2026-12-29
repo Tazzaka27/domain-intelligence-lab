@@ -75,7 +75,7 @@
     more.addEventListener("click", () => loadRelation(relation, address, chain, provider, cursor, section, more));
     section.append(more);
   };
-  const renderRelation = (relation, address, chain, payload, existingSection = null) => {
+  const renderRelation = (relation, address, chain, payload, existingSection = null, restoreButton = null) => {
     if (chain === "base") {
       let section = existingSection || output.querySelector("[data-base-relations]");
       if (!section) {
@@ -105,7 +105,7 @@
       cards.replaceChildren();
       if (!baseRelationItems.size) addText(cards, "p", "wallet-names-empty", "No Base Basenames returned by this indexer. This is not proof that the wallet has no names.");
       for (const entry of baseRelationItems.values()) cards.append(renderNameCard(entry.item, Array.from(entry.relationships)));
-      addLoadMore(relation, address, chain, payload.provider, nextCursor(payload), section);
+      addLoadMore(relation, address, chain, payload.provider, nextCursor(payload), section, restoreButton);
       if (primaryBasenamePayload) renderBasenameProfile(primaryBasenamePayload);
       return;
     }
@@ -248,8 +248,7 @@
       }
       if (!section) renderRelation(relation, address, chain, payload);
       else if (chain === "base") {
-        renderRelation(relation, address, chain, payload, section);
-        addLoadMore(relation, address, chain, provider, nextCursor(payload), section, restoreButton);
+        renderRelation(relation, address, chain, payload, section, restoreButton);
       } else {
         const fragment = document.createDocumentFragment();
         for (const item of payload.items.filter(entry => matchesChain(entry, chain))) fragment.append(renderNameCard(item, [relation === "owner" ? "Owner" : "Manager"]));
@@ -278,6 +277,8 @@
       addressInput.focus();
       return;
     }
+    baseRelationItems.clear();
+    primaryBasenamePayload = null;
     button.disabled = true;
     button.textContent = "Searching…";
     output.setAttribute("aria-busy", "true");
