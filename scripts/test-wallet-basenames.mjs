@@ -58,6 +58,17 @@ try {
   assert.equal(requestedUrl.searchParams.get("holder_address_hash"), address);
   assert.match(requestedUrl.pathname, /\/tokens\/0x03c4738ee98ae44591e1a4a4f3cab6641d95dd9a\/instances$/);
 
+  const cursor = btoa(JSON.stringify({ token_id: tokenId, items_count: 50 })).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  globalThis.fetch = async url => {
+    requestedUrl = new URL(url);
+    return response({ items: [tokenItem()], next_page_params: null });
+  };
+  const paged = makeRes();
+  await handler(makeReq({ address, cursor }, "GET", "192.0.2.147"), paged);
+  assert.equal(paged.statusCode, 200);
+  assert.equal(requestedUrl.searchParams.get("token_id"), tokenId);
+  assert.equal(requestedUrl.searchParams.get("holder_address_hash"), address);
+
   globalThis.fetch = async url => {
     requestedUrl = new URL(url);
     return response({ items: [tokenItem("0x0000000000000000000000000000000000000001")] });
