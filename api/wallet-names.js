@@ -28,26 +28,39 @@ function validPage(payload) {
     && payload.data.every(item => item && typeof item === "object" && !Array.isArray(item));
 }
 
-async function requestNames(providerName, address, relation, pageSize, cursor, signal) {
+async function requestNames(providerName, address, relation, pageSize, cursor) {
   const provider = PROVIDERS[providerName];
   const url = new URL(provider.baseUrl + provider.version + "/addresses/" + address.toLowerCase() + "/names");
   url.searchParams.set("relation", relation);
   url.searchParams.set("page_size", String(pageSize));
   if (cursor) url.searchParams.set("cursor", cursor);
 
-  const response = await fetch(url, {
-    headers: { Accept: "application/json" },
-    signal
-  });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || !validPage(payload)) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: controller.signal
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || !validPage(payload)) {
+      return {
+        ok: false,
+        sourceStatus: response.status,
+        error: "The " + providerName + " indexer did not return a valid names page."
+      };
+    }
+    return { ok: true, providerName, provider, payload };
+  } catch (error) {
     return {
       ok: false,
-      sourceStatus: response.status,
-      error: "The " + providerName + " indexer did not return a valid names page."
+      error: error?.name === "AbortError"
+        ? "The " + providerName + " indexer timed out."
+        : "The " + providerName + " indexer could not be reached."
     };
+  } finally {
+    clearTimeout(timeout);
   }
-  return { ok: true, providerName, provider, payload };
 }
 
 export default async function handler(req, res) {
@@ -95,18 +108,16 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: "A pagination cursor must be paired with the provider that issued it." });
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
     let result;
     let degraded = false;
 
     if (requestedProvider === "bigname") {
-      result = await requestNames("bigname", address, relation, pageSize, cursor, controller.signal);
+      result = await requestNames("bigname", address, relation, pageSize, cursor);
     } else {
-      result = await requestNames("goldsky", address, relation, pageSize, cursor, controller.signal);
+      result = await requestNames("goldsky", address, relation, pageSize, cursor);
       if (!result.ok && requestedProvider === "auto" && !cursor) {
-        result = await requestNames("bigname", address, relation, pageSize, "", controller.signal);
+        result = await requestNames("bigname", address, relation, pageSize, "");
         degraded = result.ok;
       }
     }
@@ -145,15 +156,11 @@ export default async function handler(req, res) {
         ? "Goldsky was unavailable, so this response uses the public bigname ENS indexer. It covers indexed Ethereum ENS names only; Base Basenames are not included in fallback results. Owner and manager are distinct indexed relationships, not live contract proofs."
         : "Names are returned from the selected public indexer. Goldsky covers Ethereum ENS and Base Basenames; bigname fallback covers Ethereum ENS only. Results are indexer observations, not live contract proofs, and coverage or freshness may vary."
     });
-  } catch (error) {
+  } catch {
     return res.status(502).json({
       ok: false,
       status: "unavailable",
-      error: error?.name === "AbortError"
-        ? "The names indexer timed out."
-        : "The names indexers are temporarily unavailable."
+      error: "The names indexers are temporarily unavailable."
     });
-  } finally {
-    clearTimeout(timeout);
   }
 }
