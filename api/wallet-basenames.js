@@ -16,7 +16,9 @@ function decodeCursor(cursor) {
   if (!cursor) return {};
   if (cursor.length > 1024 || !/^[A-Za-z0-9_-]+$/.test(cursor)) return null;
   try {
-    const raw = atob(cursor.replace(/-/g, "+").replace(/_/g, "/"));
+    const base64 = cursor.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+    const raw = atob(padded);
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
     const keys = Object.keys(parsed);
@@ -129,7 +131,7 @@ export default async function handler(req, res) {
         nextCursor,
         hasMore: Boolean(nextCursor)
       },
-      methodology: "This list contains Basenames ERC-721 token instances indexed by Base Blockscout for the queried holder address. It represents BaseRegistrar token-holder observations, not manager authority, complete subdomain control, or a live ownership proof. A missing result is not proof that the wallet has no Basenames."
+      methodology: "This list contains Basenames ERC-721 token instances indexed by Base Blockscout for the queried holder address. It represents BaseRegistrar token-holder observations, not manager authority, complete subdomain control, or a live ownership proof. An expired timestamp does not independently establish whether a grace or release period has ended. A missing result is not proof that the wallet has no Basenames."
     });
   } catch (error) {
     return res.status(502).json({
