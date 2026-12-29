@@ -42,6 +42,14 @@ try {
   await handler(makeReq({ address, cursor: "x".repeat(1025) }, "GET", "192.0.2.96"), oversizedCursor);
   assert.equal(oversizedCursor.statusCode, 400);
 
+  const invalidProvider = makeRes();
+  await handler(makeReq({ address, provider: "unknown" }, "GET", "192.0.2.99"), invalidProvider);
+  assert.equal(invalidProvider.statusCode, 400);
+
+  const cursorWithoutProvider = makeRes();
+  await handler(makeReq({ address, cursor: "opaque-cursor" }, "GET", "192.0.2.100"), cursorWithoutProvider);
+  assert.equal(cursorWithoutProvider.statusCode, 400);
+
   const methodNotAllowed = makeRes();
   await handler(makeReq({ address }, "POST", "192.0.2.93"), methodNotAllowed);
   assert.equal(methodNotAllowed.statusCode, 405);
@@ -57,30 +65,65 @@ try {
     });
   };
   const success = makeRes();
-  await handler(makeReq({ address, relation: "owner", page_size: "10", cursor: "prev-page" }), success);
+  await handler(makeReq({ address, relation: "owner", page_size: "10", provider: "goldsky", cursor: "prev-page" }), success);
   assert.equal(success.statusCode, 200);
   assert.equal(success.body.ok, true);
   assert.equal(success.body.items[0].name, "sample.eth");
-  assert.equal(success.body.relation, "owner");
+  assert.equal(success.body.provider, "goldsky");
+  assert.deepEqual(success.body.coverage, ["ethereum-ens", "base-basenames"]);
   assert.equal(success.headers["Cache-Control"], "s-maxage=30, stale-while-revalidate=120");
+  assert.equal(requestedUrl.origin, "https://ens-api.goldsky.com");
   assert.equal(requestedUrl.pathname, "/v2/addresses/" + address.toLowerCase() + "/names");
   assert.equal(requestedUrl.searchParams.get("relation"), "owner");
   assert.equal(requestedUrl.searchParams.get("page_size"), "10");
   assert.equal(requestedUrl.searchParams.get("cursor"), "prev-page");
 
+  const calls = [];
+  globalThis.fetch = async url => {
+    const parsed = new URL(url);
+    calls.push(parsed);
+    if (parsed.origin === "https://ens-api.goldsky.com") return response({ error: "upstream unavailable" }, 522);
+    return response({
+      data: [{ name: "sample.eth", namespace: "ens", owner: address.toLowerCase() }],
+      page: { next_cursor: "bigname-next" },
+      meta: { as_of: { "1": { block_number: "123" } } }
+    });
+  };
+  const fallback = makeRes();
+  await handler(makeReq({ address, relation: "owner" }, "GET", "192.0.2.101"), fallback);
+  assert.equal(fallback.statusCode, 200);
+  assert.equal(fallback.body.provider, "bigname");
+  assert.equal(fallback.body.degraded, true);
+  assert.deepEqual(fallback.body.coverage, ["ethereum-ens"]);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].origin, "https://ens-api.goldsky.com");
+  assert.equal(calls[1].origin, "https://api.bigname.sh");
+  assert.equal(calls[1].pathname, "/v1/addresses/" + address.toLowerCase() + "/names");
+
+  calls.length = 0;
+  const fallbackPage = makeRes();
+  await handler(makeReq({ address, relation: "owner", provider: "bigname", cursor: "bigname-next" }, "GET", "192.0.2.102"), fallbackPage);
+  assert.equal(fallbackPage.statusCode, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].origin, "https://api.bigname.sh");
+  assert.equal(calls[0].searchParams.get("cursor"), "bigname-next");
+
   globalThis.fetch = async () => response({ data: [null] });
   const malformedItems = makeRes();
-  await handler(makeReq({ address }, "GET", "192.0.2.97"), malformedItems);
+  await handler(makeReq({ address, provider: "goldsky" }, "GET", "192.0.2.97"), malformedItems);
   assert.equal(malformedItems.statusCode, 502);
   assert.equal(malformedItems.body.status, "unavailable");
   assert.equal(malformedItems.headers["Cache-Control"], "no-store");
 
-  globalThis.fetch = async () => response({ error: "not found" }, 404);
-  const upstreamFailure = makeRes();
-  await handler(makeReq({ address }, "GET", "192.0.2.94"), upstreamFailure);
-  assert.equal(upstreamFailure.statusCode, 502);
-  assert.equal(upstreamFailure.body.status, "unavailable");
-  assert.equal(upstreamFailure.headers["Cache-Control"], "no-store");
+  globalThis.fetch = async () => new Promise((_, reject) => {
+    const error = new Error("network down");
+    error.name = "TypeError";
+    reject(error);
+  });
+  const networkFailure = makeRes();
+  await handler(makeReq({ address, provider: "bigname" }, "GET", "192.0.2.103"), networkFailure);
+  assert.equal(networkFailure.statusCode, 502);
+  assert.equal(networkFailure.body.status, "unavailable");
 
   globalThis.fetch = async (_url, options) => new Promise((_, reject) => {
     options.signal.addEventListener("abort", () => {
@@ -93,7 +136,7 @@ try {
   const realSetTimeout = globalThis.setTimeout;
   globalThis.setTimeout = (fn, _delay) => realSetTimeout(fn, 0);
   try {
-    await handler(makeReq({ address }, "GET", "192.0.2.98"), timeout);
+    await handler(makeReq({ address, provider: "bigname" }, "GET", "192.0.2.104"), timeout);
   } finally {
     globalThis.setTimeout = realSetTimeout;
   }
