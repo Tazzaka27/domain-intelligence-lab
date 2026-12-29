@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import agentPages from "../api/agent-pages.js";
 
+const originalFetch = globalThis.fetch;
+
 async function requestPage(page, method = "GET") {
   const response = {
     statusCode: 200,
@@ -31,6 +33,7 @@ for (const path of ["domain-research-guide.html", "doma-domain-index.html", "ian
 const guide = await requestPage("domain-guide");
 assert.equal(guide.statusCode, 200);
 assert.match(guide.headers["Content-Type"], /text\/html/);
+assert.equal(guide.headers["Cache-Control"], "public, max-age=0, s-maxage=86400, must-revalidate");
 assert.match(guide.body, /example\.com/);
 assert.match(guide.body, /14 August 1995/);
 assert.match(guide.body, /TLS 1\.3/);
@@ -46,7 +49,36 @@ assert.match(doma.body, /Doma domain index/);
 assert.match(doma.body, /Live Doma data unavailable/);
 assert.doesNotMatch(doma.body, /<script\b/i);
 
-const originalFetch = globalThis.fetch;
+// An IANA upstream failure must produce a non-cacheable 503, never a cached success page.
+globalThis.fetch = async () => new Response("upstream unavailable", { status: 503 });
+try {
+  const unavailable = await requestPage("tld-faq");
+  assert.equal(unavailable.statusCode, 503);
+  assert.equal(unavailable.headers["Cache-Control"], "no-store");
+  assert.equal(unavailable.headers["Retry-After"], "300");
+  assert.match(unavailable.body, /IANA data unavailable/);
+  assert.doesNotMatch(unavailable.body, /upstream unavailable/i);
+} finally {
+  globalThis.fetch = originalFetch;
+}
+
+// A configured Doma upstream outage must also become a safe, non-cacheable 503.
+const originalDomaKeyForFailure = process.env.DOMA_API_KEY;
+process.env.DOMA_API_KEY = "test-only-placeholder";
+globalThis.fetch = async () => new Response(JSON.stringify({ errors: [{ message: "internal upstream detail" }] }), { status: 503 });
+try {
+  const unavailable = await requestPage("doma-index");
+  assert.equal(unavailable.statusCode, 503);
+  assert.equal(unavailable.headers["Cache-Control"], "no-store");
+  assert.equal(unavailable.headers["Retry-After"], "300");
+  assert.match(unavailable.body, /Live Doma data unavailable/);
+  assert.doesNotMatch(unavailable.body, /internal upstream detail|test-only-placeholder/i);
+} finally {
+  globalThis.fetch = originalFetch;
+  if (originalDomaKeyForFailure === undefined) delete process.env.DOMA_API_KEY;
+  else process.env.DOMA_API_KEY = originalDomaKeyForFailure;
+}
+
 globalThis.fetch = async () => new Response(JSON.stringify({
   meta: { generated: "2026-12-29T00:00:00.000Z" },
   domains: [{
@@ -59,6 +91,7 @@ globalThis.fetch = async () => new Response(JSON.stringify({
 try {
   const faq = await requestPage("tld-faq");
   assert.equal(faq.statusCode, 200);
+  assert.equal(faq.headers["Cache-Control"], "public, max-age=0, s-maxage=21600, must-revalidate");
   assert.match(faq.body, /Top-level domain FAQ/);
   assert.match(faq.body, /XYZ\.COM LLC/);
   assert.match(faq.body, /\.xyz/);
