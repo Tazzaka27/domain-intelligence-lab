@@ -66,7 +66,7 @@ for (const item of mockBaseRelations) {
   mergedMockNames.set(key, current);
 }
 assert.equal(mergedMockNames.size, 1, "Mock Owner/Manager duplicates must merge into one Base name.");
-assert.deepEqual(Array.from(mergedMockNames.get("sample.base.eth").relationships).sort(), ["Manager", "Owner"]);
+assert.deepEqual(Array.from(mergedMockNames.get("sample.base.eth").relationships).sort(), ["BaseRegistrar holder", "Manager", "Owner"]);
 assert.equal(mergedMockNames.get("sample.base.eth").status, "grace_period");
 assert.equal(mergedMockNames.get("sample.base.eth").relationships.size, 3,
   "Mock BaseRegistrar records must join the existing name card instead of creating a duplicate.");
