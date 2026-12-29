@@ -36,6 +36,10 @@ for (let i = 0; i < pages.length; i += 1) {
   }
 }
 
+for (const page of ["rdap.html", "privacy.html", "security.html"]) {
+  const html = htmlPages[pages.indexOf(page)];
+  assert.ok(html.includes('src="/assets/analytics.js"'), page + " must load GA4 measurement without depending on the streak widget");
+}
 assert.match(designCss, /--ds-bg:\s*#07111b/i, "Design layer must preserve DomainScope navy");
 assert.match(designCss, /--ds-panel:\s*#0d1c29/i, "Design layer must preserve DomainScope panel");
 assert.match(designCss, /--ds-accent:\s*#5bd6c5/i, "Design layer must preserve turquoise accent");
