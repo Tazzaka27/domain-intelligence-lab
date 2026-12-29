@@ -74,7 +74,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ ok: false, error: 'Doma returned no readable leaderboard fields.' });
     }
 
-    const selection = scalarFields.map((field) => field.name).join('\\n');
+    const selection = scalarFields.map((field) => field.name).join('\n');
     // Omitting seasonNumber lets Doma resolve the active season. The response
     // below reports the seasonNumber actually returned by the upstream API.
     const query = `
