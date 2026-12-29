@@ -17,4 +17,21 @@
 .wallet-balance-meta dt{color:var(--ds-muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 .wallet-balance-meta dd{margin:5px 0 0;color:var(--ds-text);font-size:12px;overflow-wrap:anywhere}
 .wallet-balance-note{margin:14px 0 0;color:var(--ds-muted);font-size:11px;line-height:1.65}
-@media(max-width:640px){.ds-wallet-balance-controls{grid-template-columns:1fr}.ds-wallet-balance-controls button{width:100%}.wallet-balance-meta{grid-template-columns:1fr}.wallet-balance-card{padding:16px}}
+.ds-wallet-names-tool{margin:18px 0 30px;padding:20px;border:1px solid rgba(121,184,255,.2);border-radius:14px;background:rgba(13,28,41,.72)}
+.ds-wallet-names-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ds-wallet-names-controls p{max-width:600px;margin:0;color:var(--ds-muted);font-size:12px;line-height:1.6}
+#wallet-names-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.wallet-names-section{min-width:0;padding:15px;border:1px solid var(--ds-line);border-radius:10px;background:rgba(7,17,27,.48)}
+.wallet-names-section h4{margin:0 0 5px;color:var(--ds-text);font-size:15px}
+.wallet-names-caption,.wallet-names-empty,.wallet-names-asof{color:var(--ds-muted);font-size:11px;line-height:1.6}
+.wallet-name-card{margin-top:10px;padding:12px;border:1px solid var(--ds-line);border-radius:8px}
+.wallet-name-title{display:block;color:var(--ds-accent);overflow-wrap:anywhere}
+.wallet-name-card dl{display:grid;gap:6px;margin:10px 0 0}
+.wallet-name-card dl>div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;font-size:10px}
+.wallet-name-card dt{color:var(--ds-muted)}
+.wallet-name-card dd{margin:0;color:var(--ds-text);overflow-wrap:anywhere}
+.wallet-names-message{grid-column:1/-1;margin:0;padding:13px 15px;border:1px solid var(--ds-line);border-radius:9px;color:var(--ds-muted);font-size:13px}
+.wallet-names-message.is-error{border-color:rgba(255,120,120,.35);color:#ffb5b5}
+.wallet-names-disclaimer{margin:12px 0 0;color:var(--ds-muted);font-size:11px;line-height:1.65}
+.wallet-names-section button{margin-top:10px}
+@media(max-width:640px){.ds-wallet-balance-controls{grid-template-columns:1fr}.ds-wallet-balance-controls button{width:100%}.wallet-balance-meta{grid-template-columns:1fr}.wallet-balance-card{padding:16px}.ds-wallet-names-tool{padding:15px}#wallet-names-result{grid-template-columns:1fr}}
