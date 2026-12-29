@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "domainscope": {
+      "url": "https://www.domainscopelab.xyz/api/mcp"
+    }
+  }
+}
