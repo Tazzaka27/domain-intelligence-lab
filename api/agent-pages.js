@@ -135,9 +135,11 @@ ${domains.length ? `<section class="panel"><p>The dataset contains <strong>${dom
 }
 
 const PAGES = {
-  "domain-guide": { render: domainGuide, cache: "public, s-maxage=86400, stale-while-revalidate=604800" },
-  "doma-index": { render: domaIndex, cache: "public, s-maxage=300, stale-while-revalidate=900" },
-  "tld-faq": { render: tldFaq, cache: "public, s-maxage=21600, stale-while-revalidate=86400" }
+  // Browser clients revalidate; Vercel/CDN may cache only for the bounded shared TTL.
+  // Avoid stale-while-revalidate because each page embeds a source retrieval timestamp.
+  "domain-guide": { render: domainGuide, cache: "public, max-age=0, s-maxage=86400, must-revalidate" },
+  "doma-index": { render: domaIndex, cache: "public, max-age=0, s-maxage=300, must-revalidate" },
+  "tld-faq": { render: tldFaq, cache: "public, max-age=0, s-maxage=21600, must-revalidate" }
 };
 
 export default async function handler(req, res) {
