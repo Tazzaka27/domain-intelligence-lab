@@ -80,10 +80,25 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
       const weekLabel = document.querySelector('[data-week-label]');
       const rewardCard = document.querySelector('[data-streak-reward]');
       const progress = current.streak >= 7 ? 7 : current.streak;
-      if (weekLabel) weekLabel.textContent = progress + ' of 7 check-in days';
-      if (weekTrack) weekTrack.innerHTML = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day, index) =>
-        '<div class="streak-day ' + (index < progress ? 'is-done' : '') + (index === progress - 1 && progress ? ' is-latest' : '') + '"><span>' + day + '</span><b>' + (index < progress ? '✓' : (index + 1)) + '</b></div>'
-      ).join('');
+      const today = new Date();
+      const todayKey = dayKey(today);
+      const weekStart = new Date(today);
+      weekStart.setHours(12, 0, 0, 0);
+      weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+      const checkedDays = new Set(current.logs.filter(item => item.label === 'Daily check-in' && item.day).map(item => item.day));
+      const weekDays = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(weekStart);
+        date.setDate(weekStart.getDate() + index);
+        const key = dayKey(date);
+        return { date, key, checked: checkedDays.has(key), isToday: key === todayKey };
+      });
+      const weeklyCheckins = weekDays.filter(day => day.checked).length;
+      if (weekLabel) weekLabel.textContent = weeklyCheckins + ' of 7 check-in days';
+      if (weekTrack) weekTrack.innerHTML = weekDays.map(day => {
+        const weekday = day.date.toLocaleDateString(undefined, { weekday: 'short' });
+        const classes = ['streak-day', day.checked ? 'is-done' : '', day.isToday ? 'is-today' : ''].filter(Boolean).join(' ');
+        return '<div class="' + classes + '" aria-label="' + weekday + ' ' + day.date.getDate() + (day.checked ? ', checked in' : ', not checked in') + '"><span>' + weekday + '</span><b>' + (day.checked ? '✓' : day.date.getDate()) + '</b></div>';
+      }).join('');
       if (rewardCard) {
         const unlocked = current.streak >= 7;
         rewardCard.classList.toggle('is-unlocked', unlocked);
