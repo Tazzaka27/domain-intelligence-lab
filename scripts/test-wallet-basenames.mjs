@@ -3,7 +3,7 @@ import handler from "../api/wallet-basenames.js";
 
 const originalFetch = globalThis.fetch;
 const envNames = ["KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"];
-const originalEnv = Object.fromEntries(envNames.map(name => [name, process.env[name]));
+const originalEnv = Object.fromEntries(envNames.map(name => [name, process.env[name]]));
 for (const name of envNames) delete process.env[name];
 
 const address = "0xf5ec99213da53e3b216e24aa2de3e97906003597";
