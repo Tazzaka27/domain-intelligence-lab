@@ -23,7 +23,7 @@
       ["Chain ID", item.chain_id || item.chainId],
       ["Owner", item.owner || item.registrant || item.token_owner],
       ["Manager", item.manager || item.controller],
-      ["Expires", item.expiry_date || item.expires_at || item.expiry]
+      ["Expires", item.expires_at || item.expiry_date || item.expiry]
     ];
     for (const [label, value] of rows) {
       if (value == null || value === "") continue;
@@ -38,14 +38,14 @@
 
   const nextCursor = payload => payload.page?.next_cursor || payload.page?.nextCursor || null;
 
-  const addLoadMore = (relation, address, cursor, section, previousButton = null) => {
+  const addLoadMore = (relation, address, provider, cursor, section, previousButton = null) => {
     if (previousButton) previousButton.remove();
     if (!cursor) return;
     const more = document.createElement("button");
     more.type = "button";
     more.className = "button secondary";
     more.textContent = "Load more";
-    more.addEventListener("click", () => loadRelation(relation, address, cursor, section, more));
+    more.addEventListener("click", () => loadRelation(relation, address, provider, cursor, section, more));
     section.append(more);
   };
 
@@ -56,17 +56,21 @@
     addText(section, "p", "wallet-names-caption",
       relation === "owner" ? "Names indexed as owned by this address." : "Names indexed as managed or controlled by this address.");
 
+    if (payload.degraded || payload.provider === "bigname") {
+      addText(section, "p", "wallet-names-message", "Fallback source: Bigname. Ethereum ENS only; Base Basenames are not included in this result.");
+    }
+
     const items = Array.isArray(payload.items) ? payload.items : [];
     if (!items.length) addText(section, "p", "wallet-names-empty", "No names returned in this indexer result.");
     for (const item of items) section.append(renderNameCard(item));
 
-    addLoadMore(relation, address, nextCursor(payload), section);
+    addLoadMore(relation, address, payload.provider, nextCursor(payload), section);
     if (payload.asOf) addText(section, "p", "wallet-names-asof", "Indexer snapshot: " + JSON.stringify(payload.asOf));
     output.append(section);
   };
 
-  const loadRelation = async (relation, address, cursor = null, section = null, buttonToRestore = null) => {
-    const params = new URLSearchParams({ address, relation, page_size: "25" });
+  const loadRelation = async (relation, address, provider = "auto", cursor = null, section = null, buttonToRestore = null) => {
+    const params = new URLSearchParams({ address, relation, page_size: "25", provider });
     if (cursor) params.set("cursor", cursor);
     if (buttonToRestore) {
       buttonToRestore.disabled = true;
@@ -88,7 +92,7 @@
         const fragment = document.createDocumentFragment();
         for (const item of payload.items) fragment.append(renderNameCard(item));
         section.append(fragment);
-        addLoadMore(relation, address, nextCursor(payload), section, buttonToRestore);
+        addLoadMore(relation, address, provider, nextCursor(payload), section, buttonToRestore);
       }
     } catch (error) {
       if (buttonToRestore) {
@@ -122,7 +126,7 @@
       const failures = results.filter(result => result.status === "rejected").length;
       if (failures === 2) {
         output.replaceChildren();
-        addText(output, "p", "wallet-names-message is-error", "The name indexer is temporarily unavailable. No conclusion about name ownership can be made.");
+        addText(output, "p", "wallet-names-message is-error", "The name indexers are temporarily unavailable. No conclusion about name ownership can be made.");
       } else if (failures === 1) {
         addText(output, "p", "wallet-names-message is-error", "One relationship query failed. Results are partial and do not represent a complete name inventory.");
       }
