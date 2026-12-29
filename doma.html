@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#07111b">
   <title>Doma Explorer — DomainScope</title>
   <link rel="stylesheet" href="/assets/styles.css">
-  <link rel="stylesheet" href="/assets/design-system.css">
+  <link rel="stylesheet" href="/assets/design-system.css">\n  <link rel="stylesheet" href="/assets/wallet-explorer.css">
   <script defer src="/assets/app.js"></script>
-  <script defer src="/assets/activity.js"></script>
+  <script defer src="/assets/activity.js"></script>\n  <script defer src="/assets/wallet-balance-ui.js"></script>
   <link rel="canonical" href="https://www.domainscopelab.xyz/doma.html">
   <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
   <link rel="apple-touch-icon" href="/assets/domainscope-logo.png">
@@ -52,7 +52,24 @@
       </div>
       <p class="muted">Enter a 0x wallet address or Doma CAIP-10 address.</p>
     </form>
-    <div id="doma-wallet-result" aria-live="polite"><p class="muted">Wallet rank results will appear here.</p></div>
+    <section class="ds-wallet-balance-tool" aria-labelledby="wallet-balance-title">
+      <div class="wallet-section-heading">
+        <div><span class="eyebrow">ETHEREUM & BASE / READ-ONLY RPC</span><h3 id="wallet-balance-title">Native balance lookup</h3></div>
+      </div>
+      <p class="muted">Use the same 0x address above. This checks only the native ETH balance on the selected network; it does not connect a wallet or sign transactions.</p>
+      <div class="ds-wallet-balance-controls">
+        <div>
+          <label for="wallet-balance-chain">Network</label>
+          <select id="wallet-balance-chain" name="chain">
+            <option value="ethereum">Ethereum Mainnet</option>
+            <option value="base">Base</option>
+          </select>
+        </div>
+        <button class="button" id="wallet-balance-submit" type="button">Check native balance</button>
+      </div>
+      <div id="wallet-balance-result" aria-live="polite"><p class="wallet-balance-message">Enter an EVM address above, choose a network, then check its native balance.</p></div>
+    </section>
+    <div id="doma-wallet-result" aria-live="polite"><p class="muted">Doma wallet profile, rank and indexed activity will appear here.</p></div>
   </section>
 
   <section class="explore-section" id="domain-lookup">
