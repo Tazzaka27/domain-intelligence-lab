@@ -75,7 +75,7 @@
     addText(card, "strong", "wallet-name-title", item.name);
     const details = document.createElement("dl");
     for (const [label, value] of [
-      ["Relationship", "BaseRegistrar ERC-721 holder"],
+      ["Relationship", "Indexed BaseRegistrar ERC-721 holder"],
       ["Token ID", item.tokenId],
       ["Expires", item.expiresAt],
       ["Expiry status", item.expiryStatus === "expired" ? "Expired (grace/release state not verified)" : item.expiryStatus === "not_expired" ? "Not expired (indexer timestamp)" : "Unknown"],
@@ -105,7 +105,7 @@
   const renderBasenameTokens = (address, payload) => {
     const section = document.createElement("section");
     section.className = "wallet-names-section";
-    addText(section, "h4", "", "Basenames held on Base");
+    addText(section, "h4", "", "Basenames token records on Base");
     addText(section, "p", "wallet-names-caption",
       "ERC-721 token-holder records from Base Blockscout. This is separate from primary profile and manager relationships.");
     const items = Array.isArray(payload.items) ? payload.items : [];
@@ -116,7 +116,7 @@
     for (const item of items) section.append(renderBasenameToken(item));
     addBasenameLoadMore(address, payload.page?.nextCursor || null, section);
     addText(section, "p", "wallet-names-disclaimer",
-      "Source: Base Blockscout, BaseRegistrar ERC-721. Holder is not equivalent to manager authority or control of every subdomain; indexed data is not a live ownership proof.");
+      "Source: Base Blockscout, BaseRegistrar ERC-721. Expired registrations may remain in token history during grace or release transitions. Holder is not manager authority or proof of control over every subdomain.");
     output.append(section);
   };
 
