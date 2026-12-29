@@ -82,9 +82,17 @@
       if (!response.ok || !payload?.ok || !payload.data) {
         throw new Error(payload?.error || 'Native balance is temporarily unavailable. Please retry.');
       }
+      if (addressInput.value.trim() !== address || chainSelect.value !== chain) {
+        setMessage('The wallet address or network changed while the request was running. Run the balance check again.');
+        return;
+      }
       renderBalance(payload.data);
     } catch (error) {
-      setMessage(error.message || 'Native balance is temporarily unavailable. Please retry.', 'error');
+      if (addressInput.value.trim() !== address || chainSelect.value !== chain) {
+        setMessage('The wallet address or network changed while the request was running. Run the balance check again.');
+      } else {
+        setMessage(error.message || 'Native balance is temporarily unavailable. Please retry.', 'error');
+      }
     } finally {
       button.disabled = false;
       button.textContent = 'Check native balance';
