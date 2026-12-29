@@ -136,7 +136,10 @@
       if (!response.ok || !payload?.ok || !Array.isArray(payload.items)) {
         throw new Error(payload?.error || "Basenames indexer unavailable.");
       }
-      if (addressInput.value.trim() !== address) return;
+      if (addressInput.value.trim() !== address) {
+        if (buttonToRestore) { buttonToRestore.disabled = false; buttonToRestore.textContent = "Load more Basenames"; }
+        return;
+      }
       if (!section) {
         renderBasenameTokens(address, payload);
       } else {
@@ -146,7 +149,10 @@
         addBasenameLoadMore(address, payload.page?.nextCursor || null, section, buttonToRestore);
       }
     } catch {
-      if (addressInput.value.trim() !== address) return;
+      if (addressInput.value.trim() !== address) {
+        if (buttonToRestore) { buttonToRestore.disabled = false; buttonToRestore.textContent = "Load more Basenames"; }
+        return;
+      }
       if (buttonToRestore) {
         buttonToRestore.disabled = false;
         buttonToRestore.textContent = "Retry loading Basenames";
@@ -215,7 +221,10 @@
       if (!response.ok || !payload?.ok || !Array.isArray(payload.items)) {
         throw new Error(payload?.error || "Name indexer unavailable.");
       }
-      if (addressInput.value.trim() !== address) return;
+      if (addressInput.value.trim() !== address) {
+        if (buttonToRestore) { buttonToRestore.disabled = false; buttonToRestore.textContent = "Load more"; }
+        return;
+      }
 
       if (!section) {
         renderRelation(relation, address, payload);
@@ -226,7 +235,10 @@
         addLoadMore(relation, address, provider, nextCursor(payload), section, buttonToRestore);
       }
     } catch (error) {
-      if (addressInput.value.trim() !== address) return;
+      if (addressInput.value.trim() !== address) {
+        if (buttonToRestore) { buttonToRestore.disabled = false; buttonToRestore.textContent = "Load more"; }
+        return;
+      }
       if (buttonToRestore) {
         buttonToRestore.disabled = false;
         buttonToRestore.textContent = "Retry loading";
