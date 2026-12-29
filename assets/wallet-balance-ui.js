@@ -6,6 +6,25 @@
   const output = document.querySelector('#wallet-balance-result');
   if (!form || !addressInput || !chainSelect || !button || !output) return;
 
+  const chainOptions = Array.from(document.querySelectorAll('[data-chain-choice]'));
+  const syncChainOptions = () => {
+    for (const option of chainOptions) {
+      const active = option.dataset.chainChoice === chainSelect.value;
+      option.classList.toggle('is-active', active);
+      option.setAttribute('aria-pressed', String(active));
+    }
+  };
+  for (const option of chainOptions) {
+    option.addEventListener('click', () => {
+      if (option.dataset.chainChoice !== 'ethereum' && option.dataset.chainChoice !== 'base') return;
+      chainSelect.value = option.dataset.chainChoice;
+      chainSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      syncChainOptions();
+    });
+  }
+  chainSelect.addEventListener('change', syncChainOptions);
+  syncChainOptions();
+
   const addressPattern = /^0x[a-fA-F0-9]{40}$/;
   const setMessage = (message, state = 'info') => {
     output.replaceChildren();
