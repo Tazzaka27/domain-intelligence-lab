@@ -1,0 +1,20 @@
+/* Wallet Explorer: verified EVM native-balance panel */
+.ds-wallet-balance-tool{margin:18px 0 30px;padding:20px;border:1px solid rgba(91,214,197,.2);border-radius:14px;background:linear-gradient(145deg,rgba(16,35,51,.8),rgba(9,23,34,.92))}
+.ds-wallet-balance-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.ds-wallet-balance-controls label{display:block;margin-bottom:7px;color:var(--ds-muted);font-size:12px}
+.ds-wallet-balance-controls select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--ds-line);border-radius:9px;background:#091722;color:var(--ds-text)}
+.ds-wallet-balance-controls button{min-width:190px}
+#wallet-balance-result{margin-top:14px}
+.wallet-balance-message{margin:0;padding:13px 15px;border:1px solid var(--ds-line);border-radius:9px;color:var(--ds-muted);font-size:13px}
+.wallet-balance-message.is-error{border-color:rgba(255,120,120,.35);color:#ffb5b5}
+.wallet-balance-card{margin:0;padding:20px;border:1px solid rgba(91,214,197,.25);border-radius:12px;background:rgba(7,17,27,.55)}
+.wallet-balance-card-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wallet-balance-card-heading h3{margin:5px 0 0;font-size:20px}
+.wallet-balance-status{padding:5px 9px;border:1px solid rgba(91,214,197,.3);border-radius:99px;color:var(--ds-accent);font:10px 'DM Mono',monospace;white-space:nowrap}
+.wallet-balance-amount{margin:18px 0;font:600 clamp(26px,4vw,38px) 'Space Grotesk',sans-serif;overflow-wrap:anywhere}
+.wallet-balance-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.wallet-balance-meta>div{min-width:0;padding:11px;border:1px solid var(--ds-line);border-radius:8px}
+.wallet-balance-meta dt{color:var(--ds-muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.wallet-balance-meta dd{margin:5px 0 0;color:var(--ds-text);font-size:12px;overflow-wrap:anywhere}
+.wallet-balance-note{margin:14px 0 0;color:var(--ds-muted);font-size:11px;line-height:1.65}
+@media(max-width:640px){.ds-wallet-balance-controls{grid-template-columns:1fr}.ds-wallet-balance-controls button{width:100%}.wallet-balance-meta{grid-template-columns:1fr}.wallet-balance-card{padding:16px}}
