@@ -69,6 +69,95 @@
     output.append(section);
   };
 
+  const renderBasenameToken = item => {
+    const card = document.createElement("article");
+    card.className = "wallet-name-card";
+    addText(card, "strong", "wallet-name-title", item.name);
+    const details = document.createElement("dl");
+    for (const [label, value] of [
+      ["Relationship", "BaseRegistrar ERC-721 holder"],
+      ["Token ID", item.tokenId],
+      ["Expires", item.expiresAt],
+      ["Holder", item.holder]
+    ]) {
+      if (!value) continue;
+      const wrapper = document.createElement("div");
+      addText(wrapper, "dt", "", label);
+      addText(wrapper, "dd", "", value);
+      details.append(wrapper);
+    }
+    card.append(details);
+    return card;
+  };
+
+  const addBasenameLoadMore = (address, cursor, section, previousButton = null) => {
+    if (previousButton) previousButton.remove();
+    if (!cursor) return;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "button secondary";
+    more.textContent = "Load more Basenames";
+    more.addEventListener("click", () => loadBasenameTokens(address, cursor, section, more));
+    section.append(more);
+  };
+
+  const renderBasenameTokens = (address, payload) => {
+    const section = document.createElement("section");
+    section.className = "wallet-names-section";
+    addText(section, "h4", "", "Basenames held on Base");
+    addText(section, "p", "wallet-names-caption",
+      "ERC-721 token-holder records from Base Blockscout. This is separate from primary profile and manager relationships.");
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    if (!items.length) {
+      addText(section, "p", "wallet-names-empty",
+        "No Basenames token-holder records were returned by this indexer. This is not proof that the wallet has no Basenames.");
+    }
+    for (const item of items) section.append(renderBasenameToken(item));
+    addBasenameLoadMore(address, payload.page?.nextCursor || null, section);
+    addText(section, "p", "wallet-names-disclaimer",
+      "Source: Base Blockscout, BaseRegistrar ERC-721. Holder is not equivalent to manager authority or control of every subdomain; indexed data is not a live ownership proof.");
+    output.append(section);
+  };
+
+  const loadBasenameTokens = async (address, cursor = null, section = null, buttonToRestore = null) => {
+    const params = new URLSearchParams({ address });
+    if (cursor) params.set("cursor", cursor);
+    if (buttonToRestore) {
+      buttonToRestore.disabled = true;
+      buttonToRestore.textContent = "Loading…";
+    }
+    try {
+      const response = await fetch("/api/wallet-basenames?" + params.toString(), {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.ok || !Array.isArray(payload.items)) {
+        throw new Error(payload?.error || "Basenames indexer unavailable.");
+      }
+      if (!section) {
+        renderBasenameTokens(address, payload);
+      } else {
+        const fragment = document.createDocumentFragment();
+        for (const item of payload.items) fragment.append(renderBasenameToken(item));
+        section.append(fragment);
+        addBasenameLoadMore(address, payload.page?.nextCursor || null, section, buttonToRestore);
+      }
+    } catch {
+      if (buttonToRestore) {
+        buttonToRestore.disabled = false;
+        buttonToRestore.textContent = "Retry loading Basenames";
+      } else {
+        const sectionError = document.createElement("section");
+        sectionError.className = "wallet-names-section";
+        addText(sectionError, "h4", "", "Basenames held on Base");
+        addText(sectionError, "p", "wallet-names-message is-error",
+          "The Base Blockscout Basenames indexer is temporarily unavailable.");
+        output.append(sectionError);
+      }
+    }
+  };
+
   const renderBasenameProfile = payload => {
     const section = document.createElement("section");
     section.className = "wallet-names-section";
@@ -157,13 +246,13 @@
       const results = await Promise.allSettled([
         loadRelation("owner", address),
         loadRelation("manager", address),
-        loadBasenameProfile(address)
+        loadBasenameProfile(address),
+        loadBasenameTokens(address)
       ]);
       output.querySelector(".wallet-names-message")?.remove();
       const failures = results.slice(0, 2).filter(result => result.status === "rejected").length;
       if (failures === 2) {
-        output.replaceChildren();
-        addText(output, "p", "wallet-names-message is-error", "The name indexers are temporarily unavailable. No conclusion about name ownership can be made.");
+        addText(output, "p", "wallet-names-message is-error", "The ENS relationship indexers are temporarily unavailable. Primary profile and Basenames token results, if present, are separate data sources.");
       } else if (failures === 1) {
         addText(output, "p", "wallet-names-message is-error", "One relationship query failed. Results are partial and do not represent a complete name inventory.");
       }
