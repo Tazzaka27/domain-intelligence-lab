@@ -48,7 +48,7 @@ export default async function handler(req, res) {
   }
   const rawQuery = typeof req.query.name === "string" ? req.query.name.trim() : "";
   const exactLookupRequest = EXACT_DOMAIN.test(rawQuery);
-  if (!enforceRateLimit(req, res, exactLookupRequest
+  if (!await enforceRateLimit(req, res, exactLookupRequest
     ? { limit: 10, scope: "doma-names-exact" }
     : { limit: 30, scope: "doma-names" })) return;
 
