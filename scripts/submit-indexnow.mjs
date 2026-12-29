@@ -4,10 +4,28 @@ import { dirname, resolve } from "node:path";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = "www.domainscopelab.xyz";
+const MAX_URLS = 10_000;
 
 function fail(message) {
   console.error(message);
   process.exitCode = 1;
+}
+
+function decodeXml(value) {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'");
+}
+
+function sitemapUrls(xml) {
+  const urls = [...xml.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)]
+    .map((match) => decodeXml(match[1].trim()));
+  if (!urls.length) throw new Error("sitemap.xml contains no <loc> URLs.");
+  if (urls.length > MAX_URLS) throw new Error(`sitemap.xml exceeds IndexNow's ${MAX_URLS.toLocaleString()} URL limit.`);
+  return urls;
 }
 
 const key = process.env.INDEXNOW_KEY || "";
@@ -26,9 +44,18 @@ if (!/^[A-Za-z0-9-]{8,128}$/.test(key)) {
     fail("IndexNow key file contents do not match INDEXNOW_KEY.");
   }
 
-  const rawUrls = process.argv.slice(2);
-  if (!rawUrls.length) {
-    fail("Pass one or more exact URLs that were added, updated, or deleted. No URLs are submitted by default.");
+  const args = process.argv.slice(2);
+  let rawUrls = [];
+  if (args.length === 1 && args[0] === "--sitemap") {
+    try {
+      rawUrls = sitemapUrls(await readFile(resolve(ROOT, "sitemap.xml"), "utf8"));
+    } catch (error) {
+      fail(`Unable to read sitemap URLs: ${error.message}`);
+    }
+  } else if (args.length && !args.includes("--sitemap")) {
+    rawUrls = args;
+  } else {
+    fail("Choose --sitemap for the initial sitemap submission, or pass only the exact changed URLs. Nothing is submitted by default.");
   }
 
   const urls = [];
@@ -55,6 +82,10 @@ if (!/^[A-Za-z0-9-]{8,128}$/.test(key)) {
   }
 
   const uniqueUrls = [...new Set(urls)];
+  if (uniqueUrls.length > MAX_URLS) {
+    fail(`Submission exceeds IndexNow's ${MAX_URLS.toLocaleString()} URL limit.`);
+  }
+
   if (process.exitCode !== 1 && uniqueUrls.length) {
     const payload = {
       host: HOST,
