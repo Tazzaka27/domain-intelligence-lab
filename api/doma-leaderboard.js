@@ -1,7 +1,8 @@
 import { enforceRateLimit } from "../lib/guard.js";
 
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store');
+  // Wallet-specific results must not be stored in shared or browser caches.
+  res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -73,10 +74,12 @@ export default async function handler(req, res) {
       return res.status(502).json({ ok: false, error: 'Doma returned no readable leaderboard fields.' });
     }
 
-    const selection = scalarFields.map((field) => field.name).join('\n');
+    const selection = scalarFields.map((field) => field.name).join('\\n');
+    // Omitting seasonNumber lets Doma resolve the active season. The response
+    // below reports the seasonNumber actually returned by the upstream API.
     const query = `
-      query DomainScopeSeasonOneLeaderboard($walletAddress: AddressCAIP10!) {
-        leaderboard(walletAddress: $walletAddress, scope: SEASON, seasonNumber: 1) {
+      query DomainScopeCurrentSeasonLeaderboard($walletAddress: AddressCAIP10!) {
+        leaderboard(walletAddress: $walletAddress, scope: SEASON) {
           ${selection}
         }
       }
@@ -93,21 +96,22 @@ export default async function handler(req, res) {
     if (!upstream.ok || payload?.errors?.length) {
       return res.status(502).json({
         ok: false,
-        error: 'Doma could not return the Season 1 leaderboard entry.',
+        error: 'Doma could not return the current-season leaderboard entry.',
         upstreamStatus: upstream.status,
         details: payload?.errors?.map((item) => item.message).slice(0, 3) ?? []
       });
     }
 
+    const leaderboard = payload?.data?.leaderboard ?? null;
     return res.status(200).json({
       ok: true,
       source: 'Doma Multi-Chain Subgraph',
       scope: 'SEASON',
-      seasonNumber: 1,
+      seasonNumber: leaderboard?.seasonNumber ?? null,
       walletAddress: rawWallet,
       checkedAt: new Date().toISOString(),
-      data: payload?.data?.leaderboard ?? null,
-      note: 'Rank and points are returned only when supplied by Doma. No values are estimated.'
+      data: leaderboard,
+      note: 'Rank, points, and season number are returned only when supplied by Doma. No values are estimated.'
     });
   } catch (error) {
     return res.status(502).json({
