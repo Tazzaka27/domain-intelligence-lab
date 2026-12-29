@@ -109,6 +109,7 @@
         baseRelationItems.set(key, current);
       }
       renderBaseNameCards(section);
+      if (payload.asOf) addText(section, "p", "wallet-names-asof", (relation === "owner" ? "Owner" : "Manager") + " indexer snapshot: " + JSON.stringify(payload.asOf));
       addLoadMore(relation, address, chain, payload.provider, nextCursor(payload), section, restoreButton);
       if (primaryBasenamePayload) renderBasenameProfile(primaryBasenamePayload);
       return;
