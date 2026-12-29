@@ -30,7 +30,26 @@ export default async function handler(req, res) {
     const identity = typeof profile?.identity === "string" ? profile.identity.trim() : "";
     const reportedAddress = typeof profile?.address === "string" ? profile.address.toLowerCase() : "";
 
-    if (!response.ok || !profile || reportedAddress !== address || !identity.toLowerCase().endsWith(".base.eth")) {
+    if (response.status === 404) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json({
+        ok: true,
+        status: "not_found",
+        address,
+        basename: null,
+        source: "web3.bio",
+        verification: "provider_profile_only",
+        scope: "primary_basename_only"
+      });
+    }
+    if (!response.ok) {
+      return res.status(502).json({
+        ok: false,
+        status: "unavailable",
+        error: "The Basenames profile source returned HTTP " + response.status + "."
+      });
+    }
+    if (!profile || reportedAddress !== address || !identity.toLowerCase().endsWith(".base.eth")) {
       res.setHeader("Cache-Control", "no-store");
       return res.status(200).json({
         ok: true,
