@@ -51,11 +51,12 @@ assert.match(walletCss, /\.wallet-names-asof[\s\S]*?white-space: normal/,
 
 
 const mockExpirySeconds = 1792157637;
-assert.equal(new Date(mockExpirySeconds * 1000).toISOString(), "2026-10-16T00:13:57.000Z",
+assert.equal(new Date(mockExpirySeconds * 1000).toISOString(), "2026-10-16T13:33:57.000Z",
   "Mock Unix-second expiry values must convert to a readable date.");
 const mockBaseRelations = [
   { name: "sample.base.eth", relationship: "Owner", status: "grace_period", grace_ends_at: 1793000000 },
-  { name: "sample.base.eth", relationship: "Manager", status: "grace_period", grace_ends_at: 1793000000 }
+  { name: "sample.base.eth", relationship: "Manager", status: "grace_period", grace_ends_at: 1793000000 },
+  { name: "sample.base.eth", relationship: "BaseRegistrar holder", expiryStatus: "expired", tokenId: "12345" }
 ];
 const mergedMockNames = new Map();
 for (const item of mockBaseRelations) {
@@ -67,6 +68,10 @@ for (const item of mockBaseRelations) {
 assert.equal(mergedMockNames.size, 1, "Mock Owner/Manager duplicates must merge into one Base name.");
 assert.deepEqual(Array.from(mergedMockNames.get("sample.base.eth").relationships).sort(), ["Manager", "Owner"]);
 assert.equal(mergedMockNames.get("sample.base.eth").status, "grace_period");
-assert.equal(new Date(mergedMockNames.get("sample.base.eth").grace_ends_at * 1000).toISOString(), "2026-10-25T18:13:20.000Z");
+assert.equal(mergedMockNames.get("sample.base.eth").relationships.size, 2,
+  "Mock BaseRegistrar records must join the existing name card instead of creating a duplicate.");
+assert.match(names, /current\.relationships\.add\("BaseRegistrar holder"\)/,
+  "BaseRegistrar holder records must be merged into the consolidated Base name card.");
+assert.equal(new Date(mergedMockNames.get("sample.base.eth").grace_ends_at * 1000).toISOString(), "2026-10-26T07:33:20.000Z");
 
 console.log("Wallet Explorer stale-response, chain-scope, mode separation and overflow checks passed.");
