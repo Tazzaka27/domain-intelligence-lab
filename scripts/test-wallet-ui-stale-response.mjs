@@ -34,19 +34,39 @@ for (const mode of ["doma", "ethereum", "base"]) {
 }
 assert.match(balance, /addressInput\.value\.trim\(\) !== address \|\| chainSelect\.value !== chain/,
   "Balance lookup must reject responses after either the address or network changes.");
-assert.match(app, /selectedMode === 'ethereum' \|\| selectedMode === 'base'[\\s\\S]*?wallet-balance-submit[\\s\\S]*?return;/,
+assert.match(app, /selectedMode === 'ethereum' \|\| selectedMode === 'base'[\s\S]*?wallet-balance-submit[\s\S]*?return;/,
   "Enter in Ethereum/Base mode must dispatch native balance lookup instead of Doma wallet lookup.");
-assert.match(names, /const formatDate = value =>[\\s\\S]*?numeric < 1e12 \? numeric \* 1000 : numeric/,
+assert.match(names, /const formatDate = value =>[\s\S]*?numeric < 1e12 \? numeric \* 1000 : numeric/,
   "Unix-second and millisecond expiry timestamps must render as readable dates.");
-assert.match(names, /item\.grace_ends_at[\\s\\S]*?Grace ends/,
+assert.match(names, /item\.grace_ends_at[\s\S]*?Grace ends/,
   "Name cards must show indexer-provided grace end data.");
 assert.match(names, /statusLabel\(status\)/,
   "Name cards and Primary Basename must visibly distinguish expiry status.");
-assert.match(names, /baseRelationItems\.get\(key\)[\\s\\S]*?current\.relationships\.add/,
+assert.match(names, /baseRelationItems\.get\(key\)[\s\S]*?current\.relationships\.add/,
   "Base names returned by owner and manager relations must be merged into one card with relationship labels.");
 assert.match(walletCss, /\.wallet-name-card dd[\s\S]*?overflow-wrap: anywhere/,
   "Long domain identifiers and metadata must wrap inside their cards.");
 assert.match(walletCss, /\.wallet-names-asof[\s\S]*?white-space: normal/,
   "Indexer snapshot metadata must wrap rather than overflow.");
+
+
+const mockExpirySeconds = 1792157637;
+assert.equal(new Date(mockExpirySeconds * 1000).toISOString(), "2026-10-16T00:13:57.000Z",
+  "Mock Unix-second expiry values must convert to a readable date.");
+const mockBaseRelations = [
+  { name: "sample.base.eth", relationship: "Owner", status: "grace_period", grace_ends_at: 1793000000 },
+  { name: "sample.base.eth", relationship: "Manager", status: "grace_period", grace_ends_at: 1793000000 }
+];
+const mergedMockNames = new Map();
+for (const item of mockBaseRelations) {
+  const key = item.name.toLowerCase();
+  const current = mergedMockNames.get(key) || { relationships: new Set(), status: item.status, grace_ends_at: item.grace_ends_at };
+  current.relationships.add(item.relationship);
+  mergedMockNames.set(key, current);
+}
+assert.equal(mergedMockNames.size, 1, "Mock Owner/Manager duplicates must merge into one Base name.");
+assert.deepEqual(Array.from(mergedMockNames.get("sample.base.eth").relationships).sort(), ["Manager", "Owner"]);
+assert.equal(mergedMockNames.get("sample.base.eth").status, "grace_period");
+assert.equal(new Date(mergedMockNames.get("sample.base.eth").grace_ends_at * 1000).toISOString(), "2026-10-25T18:13:20.000Z");
 
 console.log("Wallet Explorer stale-response, chain-scope, mode separation and overflow checks passed.");

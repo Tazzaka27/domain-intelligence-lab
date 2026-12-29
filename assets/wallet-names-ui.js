@@ -12,7 +12,7 @@
   const formatDate = value => {
     if (value == null || value === "") return "";
     let dateValue = value;
-    if (typeof value === "number" || (typeof value === "string" && /^\\d+(?:\\.\\d+)?$/.test(value.trim()))) {
+    if (typeof value === "number" || (typeof value === "string" && /^\d+(?:\.\d+)?$/.test(value.trim()))) {
       const numeric = Number(value);
       dateValue = new Date(numeric < 1e12 ? numeric * 1000 : numeric);
     } else {
@@ -22,7 +22,7 @@
   };
   const statusLabel = value => {
     if (value == null || value === "") return "Status unavailable";
-    return String(value).replace(/[_-]+/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
+    return String(value).replace(/[_-]+/g, " ").replace(/\b\w/g, char => char.toUpperCase());
   };
   const statusFor = item => item?.status ?? item?.expiry_status ?? item?.expiryStatus ?? null;
   const nameOf = item => String(item?.name || item?.full_name || item?.label || "");
