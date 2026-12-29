@@ -1,14 +1,53 @@
 import { enforceRateLimit } from "../lib/guard.js";
 
 const ADDRESS = /^0x[a-fA-F0-9]{40}$/;
-const SOURCE = "https://ens-api.goldsky.com";
+const PROVIDERS = {
+  goldsky: {
+    baseUrl: "https://ens-api.goldsky.com",
+    version: "/v2",
+    coverage: ["ethereum-ens", "base-basenames"]
+  },
+  bigname: {
+    baseUrl: "https://api.bigname.sh",
+    version: "/v1",
+    coverage: ["ethereum-ens"]
+  }
+};
 const RELATIONS = new Set(["owner", "manager"]);
+const PROVIDER_NAMES = new Set(["auto", "goldsky", "bigname"]);
 
 function readSingleQuery(query, key, fallback = "") {
   if (!Object.prototype.hasOwnProperty.call(query || {}, key)) return { value: fallback };
   const value = query[key];
   if (typeof value !== "string") return { error: true };
   return { value };
+}
+
+function validPage(payload) {
+  return Array.isArray(payload?.data)
+    && payload.data.every(item => item && typeof item === "object" && !Array.isArray(item));
+}
+
+async function requestNames(providerName, address, relation, pageSize, cursor, signal) {
+  const provider = PROVIDERS[providerName];
+  const url = new URL(provider.baseUrl + provider.version + "/addresses/" + address.toLowerCase() + "/names");
+  url.searchParams.set("relation", relation);
+  url.searchParams.set("page_size", String(pageSize));
+  if (cursor) url.searchParams.set("cursor", cursor);
+
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    signal
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !validPage(payload)) {
+    return {
+      ok: false,
+      sourceStatus: response.status,
+      error: "The " + providerName + " indexer did not return a valid names page."
+    };
+  }
+  return { ok: true, providerName, provider, payload };
 }
 
 export default async function handler(req, res) {
@@ -25,8 +64,9 @@ export default async function handler(req, res) {
   const relationParam = readSingleQuery(req.query, "relation", "owner");
   const cursorParam = readSingleQuery(req.query, "cursor");
   const pageSizeParam = readSingleQuery(req.query, "page_size", "25");
+  const providerParam = readSingleQuery(req.query, "provider", "auto");
 
-  if ([addressParam, relationParam, cursorParam, pageSizeParam].some(param => param.error)) {
+  if ([addressParam, relationParam, cursorParam, pageSizeParam, providerParam].some(param => param.error)) {
     return res.status(400).json({ ok: false, error: "Each query parameter must be supplied only once." });
   }
 
@@ -34,6 +74,7 @@ export default async function handler(req, res) {
   const relation = relationParam.value.toLowerCase();
   const cursor = cursorParam.value;
   const pageSize = Number(pageSizeParam.value);
+  const requestedProvider = providerParam.value.toLowerCase();
 
   if (!ADDRESS.test(address)) {
     return res.status(400).json({ ok: false, error: "Enter a valid 0x EVM wallet address." });
@@ -47,40 +88,52 @@ export default async function handler(req, res) {
   if (cursor.length > 1024) {
     return res.status(400).json({ ok: false, error: "Pagination cursor is too long." });
   }
+  if (!PROVIDER_NAMES.has(requestedProvider)) {
+    return res.status(400).json({ ok: false, error: "provider must be auto, goldsky or bigname." });
+  }
+  if (cursor && requestedProvider === "auto") {
+    return res.status(400).json({ ok: false, error: "A pagination cursor must be paired with the provider that issued it." });
+  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const url = new URL(SOURCE + "/v2/addresses/" + address.toLowerCase() + "/names");
-    url.searchParams.set("relation", relation);
-    url.searchParams.set("page_size", String(pageSize));
-    if (cursor) url.searchParams.set("cursor", cursor);
+    let result;
+    let degraded = false;
 
-    const response = await fetch(url, {
-      headers: { Accept: "application/json" },
-      signal: controller.signal
-    });
-    const payload = await response.json().catch(() => null);
-    const validItems = Array.isArray(payload?.data)
-      && payload.data.every(item => item && typeof item === "object" && !Array.isArray(item));
-    if (!response.ok || !validItems) {
+    if (requestedProvider === "bigname") {
+      result = await requestNames("bigname", address, relation, pageSize, cursor, controller.signal);
+    } else {
+      result = await requestNames("goldsky", address, relation, pageSize, cursor, controller.signal);
+      if (!result.ok && requestedProvider === "auto" && !cursor) {
+        result = await requestNames("bigname", address, relation, pageSize, "", controller.signal);
+        degraded = result.ok;
+      }
+    }
+
+    if (!result.ok) {
       return res.status(502).json({
         ok: false,
         status: "unavailable",
-        error: "The ENS and Basenames indexer did not return a valid names page.",
-        sourceStatus: response.status
+        error: result.error || "The ENS and Basenames indexers are temporarily unavailable.",
+        sourceStatus: result.sourceStatus
       });
     }
 
+    const { providerName, provider, payload } = result;
     const page = payload.page && typeof payload.page === "object" && !Array.isArray(payload.page)
-      ? payload.page
-      : null;
+      ? { ...payload.page, provider: providerName }
+      : { provider: providerName };
+
     res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=120");
     return res.status(200).json({
       ok: true,
       status: "indexed",
-      source: SOURCE,
+      provider: providerName,
+      degraded,
+      source: provider.baseUrl,
       sourceType: "indexed",
+      coverage: provider.coverage,
       checkedAt: new Date().toISOString(),
       asOf: payload.meta?.as_of || null,
       address: address.toLowerCase(),
@@ -88,15 +141,17 @@ export default async function handler(req, res) {
       pageSize,
       items: payload.data,
       page,
-      methodology: "Names are returned from the Goldsky ENS Indexer API. owner represents indexed ownership; manager represents indexed control. These are separate relationships. Results are indexer observations, not a live contract proof, and indexer coverage or freshness may vary."
+      methodology: degraded
+        ? "Goldsky was unavailable, so this response uses the public bigname ENS indexer. It covers indexed Ethereum ENS names only; Base Basenames are not included in fallback results. Owner and manager are distinct indexed relationships, not live contract proofs."
+        : "Names are returned from the selected public indexer. Goldsky covers Ethereum ENS and Base Basenames; bigname fallback covers Ethereum ENS only. Results are indexer observations, not live contract proofs, and coverage or freshness may vary."
     });
   } catch (error) {
     return res.status(502).json({
       ok: false,
       status: "unavailable",
       error: error?.name === "AbortError"
-        ? "The ENS and Basenames indexer timed out."
-        : "The ENS and Basenames indexer is temporarily unavailable."
+        ? "The names indexer timed out."
+        : "The names indexers are temporarily unavailable."
     });
   } finally {
     clearTimeout(timeout);
