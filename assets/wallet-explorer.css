@@ -63,3 +63,16 @@
   white-space: normal;
   line-height: 1.65;
 }
+
+
+/* Branded, accessible network picker; native select remains the source of truth. */
+.wallet-chain-picker{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 8px}
+.wallet-chain-option{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px 15px;border:1px solid var(--ds-line);border-radius:10px;background:#091722;color:var(--ds-muted);font:600 13px inherit;cursor:pointer;transition:border-color .18s ease,background .18s ease,color .18s ease}
+.wallet-chain-option:hover{border-color:rgba(91,214,197,.55);color:var(--ds-text)}
+.wallet-chain-option.is-active{border-color:var(--ds-accent);background:rgba(91,214,197,.1);color:var(--ds-text);box-shadow:0 0 0 1px rgba(91,214,197,.12) inset}
+.wallet-chain-icon{width:23px;height:23px;display:block;flex:0 0 23px}
+.ethereum-icon{color:#aebbd0}
+.base-icon{border-radius:50%}
+.wallet-chain-native-select{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.wallet-chain-native-select:focus-visible+.wallet-chain-picker{outline:2px solid var(--ds-accent);outline-offset:3px}
+@media(max-width:640px){.wallet-chain-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wallet-chain-option{width:100%}}
