@@ -28,7 +28,7 @@ export default async function handler(req, res) {
   if (req.query?.mode === "rdap") {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
-    if (!enforceRateLimit(req, res, { limit: 8, scope: "rdap-lookup" })) return;
+    if (!await enforceRateLimit(req, res, { limit: 8, scope: "rdap-lookup" })) return;
     try {
       const result = await lookupRdap(typeof req.query.domain === "string" ? req.query.domain : "");
       return res.status(200).json({ ok: true, ...result });
@@ -39,7 +39,7 @@ export default async function handler(req, res) {
     }
   }
 
-  if (!enforceRateLimit(req, res, { limit: 30, scope: "tld-registry" })) return;
+  if (!await enforceRateLimit(req, res, { limit: 30, scope: "tld-registry" })) return;
 
   res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=86400');
 
