@@ -42,6 +42,8 @@ assert.match(names, /item\.grace_ends_at[\s\S]*?Grace ends/,
   "Name cards must show indexer-provided grace end data.");
 assert.match(names, /statusLabel\(status\)/,
   "Name cards and Primary Basename must visibly distinguish expiry status.");
+assert.match(names, /baseRelationItems\.clear\(\)/,
+  "A new lookup must not retain names from the previous wallet.");
 assert.match(names, /baseRelationItems\.get\(key\)[\s\S]*?current\.relationships\.add/,
   "Base names returned by owner and manager relations must be merged into one card with relationship labels.");
 assert.match(walletCss, /\.wallet-name-card dd[\s\S]*?overflow-wrap: anywhere/,
