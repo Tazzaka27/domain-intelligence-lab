@@ -12,6 +12,7 @@
   <script defer src="/assets/app.js"></script>
   <script defer src="/assets/activity.js"></script>
   <script defer src="/assets/wallet-balance-ui.js"></script>
+  <script defer src="/assets/wallet-names-ui.js"></script>
   <link rel="canonical" href="https://www.domainscopelab.xyz/doma.html">
   <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
   <link rel="apple-touch-icon" href="/assets/domainscope-logo.png">
@@ -71,6 +72,17 @@
       </div>
       <div id="wallet-balance-result" aria-live="polite"><p class="wallet-balance-message">Enter an EVM address above, choose a network, then check its native balance.</p></div>
     </section>
+    <section class="ds-wallet-names-tool" aria-labelledby="wallet-names-title">
+      <div class="wallet-section-heading">
+        <div><span class="eyebrow">ETHEREUM ENS & BASE BASENAMES / INDEXED DATA</span><h3 id="wallet-names-title">Domain name relationships</h3></div>
+      </div>
+      <div class="ds-wallet-names-controls">
+        <p>Search names indexed as owned by or managed by this address. Owner and manager are reported separately.</p>
+        <button class="button" id="wallet-names-submit" type="button">Find associated names</button>
+      </div>
+      <div id="wallet-names-result" aria-live="polite"><p class="wallet-names-message">Enter an EVM address above to inspect indexed ENS and Basenames relationships.</p></div>
+      <p class="wallet-names-disclaimer">Indexer results are not a complete proof of ownership. ENSv2 coverage, indexing freshness and name-specific contract roles can vary. A missing result does not prove that an address has no names.</p>
+    </section>
     <div id="doma-wallet-result" aria-live="polite"><p class="muted">Doma wallet profile, rank and indexed activity will appear here.</p></div>
   </section>
 
@@ -117,8 +129,6 @@
       </article>
     </div>
   </section>
-
-
 
   <section class="ds-rank-footer" id="doma-rank"><div><p class="eyebrow">DOMA ECOSYSTEM / SPECIALIZED FEATURE</p><h2>Doma Rank</h2><p>Wallet level, leaderboard position and points are shown from official indexed protocol responses in the wallet profile above. DomainScope never estimates missing ranks.</p></div><a class="button" href="#wallet-explorer">Check wallet rank ↗</a></section>
 
