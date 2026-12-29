@@ -54,7 +54,10 @@ function normalizeItem(item, address) {
     tokenContract: BASE_REGISTRAR,
     tokenType: item.token_type === "ERC-721" ? "ERC-721" : null,
     holder: owner,
-    expiresAt: Number.isFinite(expiry) && expiry > 0 ? new Date(expiry * 1000).toISOString() : null
+    expiresAt: Number.isFinite(expiry) && expiry > 0 ? new Date(expiry * 1000).toISOString() : null,
+    expiryStatus: Number.isFinite(expiry) && expiry > 0
+      ? (expiry * 1000 < Date.now() ? "expired" : "not_expired")
+      : "unknown"
   };
 }
 
