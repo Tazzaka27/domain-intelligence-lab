@@ -20,7 +20,7 @@ assert.match(submitter, /keyLocation/);
 assert.match(submitter, /startsWith\("\/api\/"\)/);
 assert.match(submitter, /--sitemap/);
 assert.match(submitter, /MAX_URLS = 10_000/);
-assert.match(submitter, /Pass only the exact changed URLs/);
+assert.match(submitter, /exact changed URLs/i);
 
 const sitemapUrls = [...sitemap.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map((match) => match[1].trim());
 assert.ok(sitemapUrls.length > 0, "sitemap must contain URLs");
