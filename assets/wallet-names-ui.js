@@ -136,6 +136,10 @@
       if (!response.ok || !payload?.ok || !Array.isArray(payload.items)) {
         throw new Error(payload?.error || "Basenames indexer unavailable.");
       }
+      if (addressInput.value.trim() !== address) {
+        if (buttonToRestore) { buttonToRestore.disabled = false; buttonToRestore.textContent = "Load more Basenames"; }
+        return;
+      }
       if (!section) {
         renderBasenameTokens(address, payload);
       } else {
@@ -145,6 +149,10 @@
         addBasenameLoadMore(address, payload.page?.nextCursor || null, section, buttonToRestore);
       }
     } catch {
+      if (addressInput.value.trim() !== address) {
+        if (buttonToRestore) { buttonToRestore.disabled = false; buttonToRestore.textContent = "Load more Basenames"; }
+        return;
+      }
       if (buttonToRestore) {
         buttonToRestore.disabled = false;
         buttonToRestore.textContent = "Retry loading Basenames";
@@ -189,8 +197,10 @@
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok || !payload?.ok) throw new Error(payload?.error || "Basename profile unavailable.");
+      if (addressInput.value.trim() !== address) return;
       renderBasenameProfile(payload);
     } catch {
+      if (addressInput.value.trim() !== address) return;
       renderBasenameProfile(null);
     }
   };
@@ -211,6 +221,10 @@
       if (!response.ok || !payload?.ok || !Array.isArray(payload.items)) {
         throw new Error(payload?.error || "Name indexer unavailable.");
       }
+      if (addressInput.value.trim() !== address) {
+        if (buttonToRestore) { buttonToRestore.disabled = false; buttonToRestore.textContent = "Load more"; }
+        return;
+      }
 
       if (!section) {
         renderRelation(relation, address, payload);
@@ -221,6 +235,10 @@
         addLoadMore(relation, address, provider, nextCursor(payload), section, buttonToRestore);
       }
     } catch (error) {
+      if (addressInput.value.trim() !== address) {
+        if (buttonToRestore) { buttonToRestore.disabled = false; buttonToRestore.textContent = "Load more"; }
+        return;
+      }
       if (buttonToRestore) {
         buttonToRestore.disabled = false;
         buttonToRestore.textContent = "Retry loading";
@@ -251,6 +269,11 @@
         loadBasenameTokens(address)
       ]);
       output.querySelector(".wallet-names-message")?.remove();
+      if (addressInput.value.trim() !== address) {
+        output.replaceChildren();
+        addText(output, "p", "wallet-names-message", "The wallet address changed while results were loading. Run the lookup again for the current address.");
+        return;
+      }
       const failures = results.slice(0, 2).filter(result => result.status === "rejected").length;
       if (failures === 2) {
         addText(output, "p", "wallet-names-message is-error", "The ENS relationship indexers are temporarily unavailable. Primary profile and Basenames token results, if present, are separate data sources.");
