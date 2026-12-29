@@ -9,13 +9,13 @@
     "@vercel/functions": "^3.13.0"
   },
   "scripts": {
-    "check:syntax": "node --check lib/domain-match.js && node --check lib/doma-activity.js && node --check lib/doma-wallet-summary.js && node --check lib/doma-schema-cache.js && node --check lib/dns-name.js && node --check lib/dns-response.js && node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/domain-ecosystem.js && node --check api/doma-leaderboard.js && node --check assets/app.js && node --check assets/wallet-balance-ui.js && node --check assets/site-shell.js && node --check api/doma-names.js && node --check api/doma-activities.js && node --check api/doma-schema.js && node --check api/doma-wallet.js && node --check api/doma-wallet-activity.js && node --check lib/doma-graphql.js && node --check assets/rdap.js && node --check lib/rdap.js && node --check api/tld-registry.js && node --check lib/tls-inspect.js && node --check api/agent-pages.js && node --check lib/evm-wallet.js && node --check api/wallet-balance.js",
+    "check:syntax": "node --check lib/domain-match.js && node --check lib/doma-activity.js && node --check lib/doma-wallet-summary.js && node --check lib/doma-schema-cache.js && node --check lib/dns-name.js && node --check lib/dns-response.js && node --check api/dns-lookup.js && node --check api/domain-https.js && node --check api/domain-ecosystem.js && node --check api/doma-leaderboard.js && node --check assets/app.js && node --check assets/wallet-balance-ui.js && node --check assets/wallet-names-ui.js && node --check assets/site-shell.js && node --check api/doma-names.js && node --check api/doma-activities.js && node --check api/doma-schema.js && node --check api/doma-wallet.js && node --check api/doma-wallet-activity.js && node --check api/wallet-names.js && node --check lib/doma-graphql.js && node --check assets/rdap.js && node --check lib/rdap.js && node --check api/tld-registry.js && node --check lib/tls-inspect.js && node --check api/agent-pages.js && node --check lib/evm-wallet.js && node --check api/wallet-balance.js",
     "test:smoke": "node scripts/smoke-check.mjs",
     "test:domain-match": "node scripts/test-domain-match.mjs",
     "test:doma-activity": "node scripts/test-doma-activity.mjs",
     "test:doma-wallet": "node scripts/test-doma-wallet.mjs",
     "test:doma-leaderboard": "node scripts/test-doma-leaderboard.mjs",
-    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-names && npm run test:doma-activity && npm run test:doma-wallet && npm run test:doma-leaderboard && npm run test:doma-wallet-summary && npm run test:doma-schema-cache && npm run test:mcp-contract && npm run test:smoke && npm run test:agent-pages && npm run test:guard && npm run test:doma-timeout && npm run test:rdap && npm run test:tls && npm run test:dns-name && npm run test:dns-response && npm run test:dns-lookup && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout && npm run test:wallet-balance",
+    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-names && npm run test:doma-activity && npm run test:doma-wallet && npm run test:doma-leaderboard && npm run test:doma-wallet-summary && npm run test:doma-schema-cache && npm run test:mcp-contract && npm run test:smoke && npm run test:agent-pages && npm run test:guard && npm run test:doma-timeout && npm run test:rdap && npm run test:tls && npm run test:dns-name && npm run test:dns-response && npm run test:dns-lookup && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout && npm run test:wallet-balance && npm run test:wallet-names",
     "build": "npm run check",
     "test:doma-timeout": "node scripts/test-doma-graphql-timeout.mjs",
     "test:rdap": "node scripts/test-rdap.mjs",
@@ -33,7 +33,8 @@
     "test:doma-schema-cache": "node scripts/test-doma-schema-cache.mjs",
     "test:agent-pages": "node scripts/test-agent-pages.mjs",
     "test:guard": "node scripts/test-guard.mjs",
-    "test:wallet-balance": "node scripts/test-wallet-balance.mjs"
+    "test:wallet-balance": "node scripts/test-wallet-balance.mjs",
+    "test:wallet-names": "node scripts/test-wallet-names.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.19.0"
