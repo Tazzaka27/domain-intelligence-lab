@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
-  if (!enforceRateLimit(req, res, { limit: 8, scope: 'doma-leaderboard' })) return;
+  if (!await enforceRateLimit(req, res, { limit: 8, scope: 'doma-leaderboard' })) return;
 
   const input = typeof req.query?.walletAddress === 'string'
     ? req.query.walletAddress.trim()

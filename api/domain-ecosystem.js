@@ -22,11 +22,11 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
-  if (!enforceRateLimit(req, res, { limit: 8, scope: "domain-ecosystem" })) return;
+  if (!await enforceRateLimit(req, res, { limit: 8, scope: "domain-ecosystem" })) return;
 
   if (req.query.mode === "network-pulse") {
     res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=15");
-    if (!enforceRateLimit(req, res, { limit: 12, scope: "network-pulse" })) return;
+    if (!await enforceRateLimit(req, res, { limit: 12, scope: "network-pulse" })) return;
     const checkedAt = new Date().toISOString();
     const networks = [
       { id: "ethereum", name: "Ethereum", chainId: 1, rpc: "https://ethereum-rpc.publicnode.com" },

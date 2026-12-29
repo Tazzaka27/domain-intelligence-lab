@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
   if (req.query?.mode === "status") {
-    if (!enforceRateLimit(req, res, { limit: 10, scope: "doma-status" })) return;
+    if (!await enforceRateLimit(req, res, { limit: 10, scope: "doma-status" })) return;
 
     const apiKey = process.env.DOMA_API_KEY;
     if (!apiKey) {
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     }
   }
 
-  if (!enforceRateLimit(req, res, { limit: 6, scope: "doma-schema" })) return;
+  if (!await enforceRateLimit(req, res, { limit: 6, scope: "doma-schema" })) return;
 
   const apiKey = process.env.DOMA_API_KEY;
   if (!apiKey) {
