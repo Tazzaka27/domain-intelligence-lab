@@ -78,6 +78,7 @@
       ["Relationship", "BaseRegistrar ERC-721 holder"],
       ["Token ID", item.tokenId],
       ["Expires", item.expiresAt],
+      ["Expiry status", item.expiryStatus === "expired" ? "Expired (grace/release state not verified)" : item.expiryStatus === "not_expired" ? "Not expired (indexer timestamp)" : "Unknown"],
       ["Holder", item.holder]
     ]) {
       if (!value) continue;
