@@ -40,13 +40,13 @@
   <p class="lead">A wallet-first workspace for exploring on-chain identity, indexed activity and ecosystem signals. Doma wallet intelligence is available now, with broader chain coverage being added transparently.</p>
 
   <p class="muted" style="max-width:720px;margin:22px 0 34px">
-    Start with a wallet address. Current wallet profiles and rank data are sourced from Doma Mainnet; Ethereum and Base name-index coverage is available in Domain Intelligence, while broader wallet-level chain support is still expanding.
+    Start with a wallet address. Doma Mainnet provides wallet profile, rank and indexed activity. Ethereum and Base provide read-only native ETH balance lookup, while ENS and Basenames name relationships use separate indexer and profile sources. Token portfolios, NFT holdings and normalized cross-chain transaction history are not yet supported.
   </p>
 
   <section class="explore-section" id="wallet-explorer">
     <div class="section-heading"><div><p class="eyebrow">MULTI-CHAIN WALLET INTELLIGENCE</p><h2>Explore a wallet</h2></div><span class="section-note">DOMA MAINNET · LIVE</span></div>
-    <p class="muted">Look up a wallet profile, protocol level, leaderboard position, points and indexed activity. Doma Mainnet is the currently supported wallet-profile source. Ethereum and Base wallet-level coverage will be clearly marked as it becomes available.</p>
-    <div class="ds-chain-coverage" aria-label="Wallet chain coverage"><span class="is-live"><i></i>Doma Mainnet · Wallet data live</span><span>Ethereum · Expanding</span><span>Base · Expanding</span></div>
+    <p class="muted">Look up a Doma wallet profile, protocol level, leaderboard position, points and indexed activity. You can also query native ETH balances on Ethereum and Base. Each capability is separate: native balance availability does not mean ERC-20, NFT or transaction-history support.</p>
+    <div class="ds-chain-coverage" aria-label="Wallet chain coverage"><span class="is-live"><i></i>Doma Mainnet · Profile & activity</span><span class="is-live"><i></i>Ethereum · Native balance</span><span class="is-live"><i></i>Base · Native balance</span></div>
     <form id="doma-wallet-form">
       <label for="doma-wallet-input">EVM wallet address</label>
       <div class="inputrow">
