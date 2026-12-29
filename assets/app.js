@@ -577,6 +577,11 @@ if (domaWalletForm) {
 
   domaWalletForm.addEventListener('submit', async event => {
     event.preventDefault();
+    const selectedMode = document.querySelector('[data-wallet-mode-choice].is-active')?.dataset.walletModeChoice;
+    if (selectedMode === 'ethereum' || selectedMode === 'base') {
+      document.querySelector('#wallet-balance-submit')?.click();
+      return;
+    }
     const address = walletInput.value.trim();
     walletButton.disabled = true;
     walletButton.textContent = 'Checking…';
