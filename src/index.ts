@@ -43,13 +43,20 @@ async function proxyApiRequest(request: Request, origin: URL): Promise<Response>
 
 const site = {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const requestUrl = new URL(request.url);
-
-    if (requestUrl.pathname.startsWith("/api/")) {
-      return proxyApiRequest(request, new URL(env.ORIGIN_URL));
+    try {
+      // Keep Vercel as the single source of truth for both pages/assets and API routes.
+      return await proxyApiRequest(request, new URL(env.ORIGIN_URL));
+    } catch {
+      // Retain the last uploaded static assets as an outage fallback.
+      const requestUrl = new URL(request.url);
+      if (!requestUrl.pathname.startsWith("/api/")) {
+        return env.ASSETS.fetch(request);
+      }
+      return Response.json(
+        { ok: false, error: "The application origin is temporarily unavailable." },
+        { status: 502, headers: { "Cache-Control": "no-store" } }
+      );
     }
-
-    return env.ASSETS.fetch(request);
   },
 };
 
