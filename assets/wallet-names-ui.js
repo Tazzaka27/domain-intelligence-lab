@@ -50,6 +50,7 @@
       ["Chain ID", item.chain_id || item.chainId],
       ["Owner", item.owner || item.registrant || item.token_owner],
       ["Manager", item.manager || item.controller],
+      ["Token ID", item.tokenId || item.token_id],
       ["Status", statusLabel(status)],
       ["Grace ends", item.grace_ends_at ? formatDate(item.grace_ends_at) : null],
       ["Expires", expiry != null && expiry !== "" ? formatDate(expiry) : null]
@@ -64,6 +65,17 @@
     card.append(details);
     return card;
   };
+  const renderBaseNameCards = section => {
+    let cards = section.querySelector("[data-base-name-cards]");
+    if (!cards) {
+      cards = document.createElement("div");
+      cards.dataset.baseNameCards = "true";
+      section.append(cards);
+    }
+    cards.replaceChildren();
+    if (!baseRelationItems.size) addText(cards, "p", "wallet-names-empty", "No Base Basenames returned by the available indexers. This is not proof that the wallet has no names.");
+    for (const entry of baseRelationItems.values()) cards.append(renderNameCard(entry.item, Array.from(entry.relationships)));
+  };
   const nextCursor = payload => payload.page?.next_cursor || payload.page?.nextCursor || null;
   const addLoadMore = (relation, address, chain, provider, cursor, section, previousButton = null) => {
     if (previousButton) previousButton.remove();
@@ -75,7 +87,7 @@
     more.addEventListener("click", () => loadRelation(relation, address, chain, provider, cursor, section, more));
     section.append(more);
   };
-  const renderRelation = (relation, address, chain, payload, existingSection = null) => {
+  const renderRelation = (relation, address, chain, payload, existingSection = null, restoreButton = null) => {
     if (chain === "base") {
       let section = existingSection || output.querySelector("[data-base-relations]");
       if (!section) {
@@ -96,16 +108,8 @@
         current.relationships.add(relation === "owner" ? "Owner" : "Manager");
         baseRelationItems.set(key, current);
       }
-      let cards = section.querySelector("[data-base-name-cards]");
-      if (!cards) {
-        cards = document.createElement("div");
-        cards.dataset.baseNameCards = "true";
-        section.append(cards);
-      }
-      cards.replaceChildren();
-      if (!baseRelationItems.size) addText(cards, "p", "wallet-names-empty", "No Base Basenames returned by this indexer. This is not proof that the wallet has no names.");
-      for (const entry of baseRelationItems.values()) cards.append(renderNameCard(entry.item, Array.from(entry.relationships)));
-      addLoadMore(relation, address, chain, payload.provider, nextCursor(payload), section);
+      renderBaseNameCards(section);
+      addLoadMore(relation, address, chain, payload.provider, nextCursor(payload), section, restoreButton);
       if (primaryBasenamePayload) renderBasenameProfile(primaryBasenamePayload);
       return;
     }
@@ -146,17 +150,44 @@
     more.addEventListener("click", () => loadBasenameTokens(address, "base", cursor, section, more));
     section.append(more);
   };
-  const renderBasenameTokens = (payload) => {
-    const section = document.createElement("section");
-    section.className = "wallet-names-section";
-    addText(section, "h4", "", "Basenames token records · Base");
-    addText(section, "p", "wallet-names-caption", "ERC-721 token-holder records from Base Blockscout. Separate from the primary profile and manager relationships.");
+  const renderBasenameTokens = (payload, existingSection = null, restoreButton = null) => {
     const items = Array.isArray(payload.items) ? payload.items : [];
-    if (!items.length) addText(section, "p", "wallet-names-empty", "No Basenames token-holder records were returned by this indexer. This is not proof that the wallet has no Basenames.");
-    for (const item of items) section.append(renderBasenameToken(item));
-    addBasenameLoadMore(addressInput.value.trim(), payload.page?.nextCursor || null, section);
-    addText(section, "p", "wallet-names-disclaimer", "Source: Base Blockscout, BaseRegistrar ERC-721. Expired registrations may remain in token history during grace or release transitions. Holder is not manager authority or proof of control over every subdomain.");
-    output.append(section);
+    let relationSection = output.querySelector("[data-base-relations]");
+    if (!relationSection && items.length) {
+      relationSection = document.createElement("section");
+      relationSection.className = "wallet-names-section";
+      relationSection.dataset.baseRelations = "true";
+      addText(relationSection, "h4", "", "Basenames · Base");
+      addText(relationSection, "p", "wallet-names-caption", "Each name is consolidated into one card with its indexed relationships and token-holder record.");
+      output.append(relationSection);
+    }
+    for (const item of items) {
+      const key = nameOf(item).toLowerCase();
+      if (!key) continue;
+      const current = baseRelationItems.get(key) || { item, relationships: new Set() };
+      current.item = {
+        ...current.item,
+        ...item,
+        expires_at: current.item?.expires_at ?? item.expiresAt,
+        status: current.item?.status ?? item.expiryStatus
+      };
+      current.relationships.add("BaseRegistrar holder");
+      baseRelationItems.set(key, current);
+    }
+    if (relationSection) renderBaseNameCards(relationSection);
+    if (primaryBasenamePayload) renderBasenameProfile(primaryBasenamePayload);
+
+    const section = existingSection || document.createElement("section");
+    if (!existingSection) {
+      section.className = "wallet-names-section";
+      addText(section, "h4", "", "Basenames token records · Base");
+      addText(section, "p", "wallet-names-caption", "Token-holder records are consolidated into the matching name cards above to avoid duplicate Basename entries.");
+      if (!items.length) addText(section, "p", "wallet-names-empty", "No Basenames token-holder records were returned by this indexer.");
+      addText(section, "p", "wallet-names-disclaimer", "Source: Base Blockscout, BaseRegistrar ERC-721. Expired registrations may remain in token history during grace or release transitions. Holder is not manager authority or proof of control over every subdomain.");
+      output.append(section);
+    }
+    addBasenameLoadMore(addressInput.value.trim(), payload.page?.nextCursor || null, section, restoreButton);
+    return section;
   };
   const loadBasenameTokens = async (address, chain, cursor = null, section = null, restoreButton = null) => {
     if (chain !== "base") return;
@@ -171,13 +202,7 @@
         if (restoreButton) { restoreButton.disabled = false; restoreButton.textContent = "Load more Basenames"; }
         return;
       }
-      if (!section) renderBasenameTokens(payload);
-      else {
-        const fragment = document.createDocumentFragment();
-        for (const item of payload.items) fragment.append(renderBasenameToken(item));
-        section.append(fragment);
-        addBasenameLoadMore(address, payload.page?.nextCursor || null, section, restoreButton);
-      }
+      renderBasenameTokens(payload, section, restoreButton);
     } catch {
       if (!isCurrent(address, chain)) {
         if (restoreButton) { restoreButton.disabled = false; restoreButton.textContent = "Load more Basenames"; }
@@ -248,8 +273,7 @@
       }
       if (!section) renderRelation(relation, address, chain, payload);
       else if (chain === "base") {
-        renderRelation(relation, address, chain, payload, section);
-        addLoadMore(relation, address, chain, provider, nextCursor(payload), section, restoreButton);
+        renderRelation(relation, address, chain, payload, section, restoreButton);
       } else {
         const fragment = document.createDocumentFragment();
         for (const item of payload.items.filter(entry => matchesChain(entry, chain))) fragment.append(renderNameCard(item, [relation === "owner" ? "Owner" : "Manager"]));
@@ -278,6 +302,8 @@
       addressInput.focus();
       return;
     }
+    baseRelationItems.clear();
+    primaryBasenamePayload = null;
     button.disabled = true;
     button.textContent = "Searching…";
     output.setAttribute("aria-busy", "true");
