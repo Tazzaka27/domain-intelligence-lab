@@ -27,7 +27,21 @@ const allowed = await enforceRateLimit({
   socket: { remoteAddress: "127.0.0.1" }
 }, res, { limit: 1, scope: "guard-header-test" });
 assert.equal(allowed, true);
+
 assert.equal(res.headers["X-RateLimit-Mode"], "local");
+
+const limitedRes1 = response();
+const limitedReq = {
+  headers: { "x-forwarded-for": "203.0.113.9" },
+  socket: { remoteAddress: "127.0.0.1" }
+};
+assert.equal(await enforceRateLimit(limitedReq, limitedRes1, { limit: 1, scope: "guard-429-test" }), true);
+const limitedRes2 = response();
+assert.equal(await enforceRateLimit(limitedReq, limitedRes2, { limit: 1, scope: "guard-429-test" }), false);
+assert.equal(limitedRes2.statusCode, 429);
+assert.equal(limitedRes2.headers["Cache-Control"], "no-store");
+assert.ok(Number(limitedRes2.headers["Retry-After"]) > 0);
+assert.equal(limitedRes2.body?.ok, false);
 
 
 const previousFetch = globalThis.fetch;
