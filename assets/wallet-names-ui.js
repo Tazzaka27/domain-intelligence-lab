@@ -13,7 +13,43 @@
     return node;
   };
 
-  const renderRelation = (relation, payload) => {
+  const renderNameCard = item => {
+    const card = document.createElement("article");
+    card.className = "wallet-name-card";
+    addText(card, "strong", "wallet-name-title", item.name || item.full_name || item.label || "Unnamed indexed record");
+    const details = document.createElement("dl");
+    const rows = [
+      ["Namespace", item.namespace || item.namespace_id],
+      ["Chain ID", item.chain_id || item.chainId],
+      ["Owner", item.owner || item.registrant || item.token_owner],
+      ["Manager", item.manager || item.controller],
+      ["Expires", item.expiry_date || item.expires_at || item.expiry]
+    ];
+    for (const [label, value] of rows) {
+      if (value == null || value === "") continue;
+      const wrapper = document.createElement("div");
+      addText(wrapper, "dt", "", label);
+      addText(wrapper, "dd", "", value);
+      details.append(wrapper);
+    }
+    card.append(details);
+    return card;
+  };
+
+  const nextCursor = payload => payload.page?.next_cursor || payload.page?.nextCursor || null;
+
+  const addLoadMore = (relation, address, cursor, section, previousButton = null) => {
+    if (previousButton) previousButton.remove();
+    if (!cursor) return;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "button secondary";
+    more.textContent = "Load more";
+    more.addEventListener("click", () => loadRelation(relation, address, cursor, section, more));
+    section.append(more);
+  };
+
+  const renderRelation = (relation, address, payload) => {
     const section = document.createElement("section");
     section.className = "wallet-names-section";
     addText(section, "h4", "", relation === "owner" ? "Owner relationships" : "Manager relationships");
@@ -22,46 +58,14 @@
 
     const items = Array.isArray(payload.items) ? payload.items : [];
     if (!items.length) addText(section, "p", "wallet-names-empty", "No names returned in this indexer result.");
+    for (const item of items) section.append(renderNameCard(item));
 
-    for (const item of items) {
-      const card = document.createElement("article");
-      card.className = "wallet-name-card";
-      addText(card, "strong", "wallet-name-title", item.name || item.full_name || item.label || "Unnamed indexed record");
-      const meta = document.createElement("dl");
-      const rows = [
-        ["Namespace", item.namespace || item.namespace_id],
-        ["Chain ID", item.chain_id || item.chainId],
-        ["Owner", item.owner || item.registrant || item.token_owner],
-        ["Manager", item.manager || item.controller],
-        ["Expires", item.expiry_date || item.expires_at || item.expiry]
-      ];
-      for (const [label, value] of rows) {
-        if (value == null || value === "") continue;
-        const wrapper = document.createElement("div");
-        addText(wrapper, "dt", "", label);
-        addText(wrapper, "dd", "", value);
-        meta.append(wrapper);
-      }
-      card.append(meta);
-      section.append(card);
-    }
-
-    const page = payload.page || {};
-    const cursor = page.next_cursor || page.nextCursor || null;
-    if (cursor) {
-      const more = document.createElement("button");
-      more.type = "button";
-      more.className = "button secondary";
-      more.textContent = "Load more";
-      more.addEventListener("click", () => loadRelation(relation, cursor, section, more));
-      section.append(more);
-    }
+    addLoadMore(relation, address, nextCursor(payload), section);
     if (payload.asOf) addText(section, "p", "wallet-names-asof", "Indexer snapshot: " + JSON.stringify(payload.asOf));
     output.append(section);
   };
 
-  const loadRelation = async (relation, cursor = null, section = null, buttonToRestore = null) => {
-    const address = addressInput.value.trim();
+  const loadRelation = async (relation, address, cursor = null, section = null, buttonToRestore = null) => {
     const params = new URLSearchParams({ address, relation, page_size: "25" });
     if (cursor) params.set("cursor", cursor);
     if (buttonToRestore) {
@@ -70,55 +74,26 @@
     }
     try {
       const response = await fetch("/api/wallet-names?" + params.toString(), {
-        headers: { Accept: "application/json" }, cache: "no-store"
+        headers: { Accept: "application/json" },
+        cache: "no-store"
       });
       const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.ok) throw new Error(payload?.error || "Name indexer unavailable.");
-      if (!section) renderRelation(relation, payload);
-      else {
-        const items = Array.isArray(payload.items) ? payload.items : [];
-        const oldButton = buttonToRestore;
-        const meta = section.querySelector("dl");
+      if (!response.ok || !payload?.ok || !Array.isArray(payload.items)) {
+        throw new Error(payload?.error || "Name indexer unavailable.");
+      }
+
+      if (!section) {
+        renderRelation(relation, address, payload);
+      } else {
         const fragment = document.createDocumentFragment();
-        for (const item of items) {
-          const card = document.createElement("article");
-          card.className = "wallet-name-card";
-          addText(card, "strong", "wallet-name-title", item.name || item.full_name || item.label || "Unnamed indexed record");
-          const details = document.createElement("dl");
-          for (const [label, value] of [
-            ["Namespace", item.namespace || item.namespace_id],
-            ["Chain ID", item.chain_id || item.chainId],
-            ["Owner", item.owner || item.registrant || item.token_owner],
-            ["Manager", item.manager || item.controller],
-            ["Expires", item.expiry_date || item.expires_at || item.expiry]
-          ]) {
-            if (value == null || value === "") continue;
-            const wrapper = document.createElement("div");
-            addText(wrapper, "dt", "", label);
-            addText(wrapper, "dd", "", value);
-            details.append(wrapper);
-          }
-          card.append(details);
-          fragment.append(card);
-        }
-        oldButton.remove();
+        for (const item of payload.items) fragment.append(renderNameCard(item));
         section.append(fragment);
-        const next = payload.page?.next_cursor || payload.page?.nextCursor;
-        if (next) {
-          const more = document.createElement("button");
-          more.type = "button";
-          more.className = "button secondary";
-          more.textContent = "Load more";
-          more.addEventListener("click", () => loadRelation(relation, next, section, more));
-          section.append(more);
-        }
+        addLoadMore(relation, address, nextCursor(payload), section, buttonToRestore);
       }
     } catch (error) {
       if (buttonToRestore) {
         buttonToRestore.disabled = false;
         buttonToRestore.textContent = "Retry loading";
-      } else {
-        const p = addText(output, "p", "wallet-names-message is-error", relation + ": " + (error.message || "Lookup unavailable."));
       }
       throw error;
     }
@@ -132,24 +107,27 @@
       addressInput.focus();
       return;
     }
+
     button.disabled = true;
     button.textContent = "Searching…";
+    output.setAttribute("aria-busy", "true");
     output.replaceChildren();
     addText(output, "p", "wallet-names-message", "Checking indexed owner and manager relationships on Ethereum and Base…");
     try {
       const results = await Promise.allSettled([
-        loadRelation("owner"),
-        loadRelation("manager")
+        loadRelation("owner", address),
+        loadRelation("manager", address)
       ]);
       output.querySelector(".wallet-names-message")?.remove();
-      const failures = results.filter(result => result.status === "rejected");
-      if (failures.length === 2) {
+      const failures = results.filter(result => result.status === "rejected").length;
+      if (failures === 2) {
         output.replaceChildren();
         addText(output, "p", "wallet-names-message is-error", "The name indexer is temporarily unavailable. No conclusion about name ownership can be made.");
-      } else if (failures.length) {
+      } else if (failures === 1) {
         addText(output, "p", "wallet-names-message is-error", "One relationship query failed. Results are partial and do not represent a complete name inventory.");
       }
     } finally {
+      output.removeAttribute("aria-busy");
       button.disabled = false;
       button.textContent = "Find associated names";
     }
