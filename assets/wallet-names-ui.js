@@ -156,7 +156,8 @@
     }
   };
   const loadRelation = async (relation, address, chain, provider = "auto", cursor = null, section = null, restoreButton = null) => {
-    const selectedProvider = chain === "base" ? "goldsky" : provider;\n    const params = new URLSearchParams({ address, relation, page_size: "25", provider: selectedProvider });
+    const selectedProvider = chain === "base" ? "goldsky" : provider;
+    const params = new URLSearchParams({ address, relation, page_size: "25", provider: selectedProvider });
     if (cursor) params.set("cursor", cursor);
     if (restoreButton) { restoreButton.disabled = true; restoreButton.textContent = "Loading…"; }
     try {
