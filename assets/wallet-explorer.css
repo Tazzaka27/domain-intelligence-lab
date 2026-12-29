@@ -35,3 +35,31 @@
 .wallet-names-disclaimer{margin:12px 0 0;color:var(--ds-muted);font-size:11px;line-height:1.65}
 .wallet-names-section button{margin-top:10px}
 @media(max-width:640px){.ds-wallet-balance-controls{grid-template-columns:1fr}.ds-wallet-balance-controls button{width:100%}.wallet-balance-meta{grid-template-columns:1fr}.wallet-balance-card{padding:16px}.ds-wallet-names-tool{padding:15px}#wallet-names-result{grid-template-columns:1fr}}
+
+
+/* Wallet name results: keep long identifiers and indexer snapshots inside cards. */
+#wallet-names-result,
+#wallet-names-result > *,
+.wallet-names-section,
+.wallet-name-card,
+.wallet-name-card dl,
+.wallet-name-card dl > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.wallet-name-card dd,
+.wallet-name-title,
+.wallet-names-asof,
+.wallet-names-disclaimer,
+.wallet-names-caption,
+.wallet-names-empty {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.wallet-name-card dd {
+  min-width: 0;
+}
+.wallet-names-asof {
+  white-space: normal;
+  line-height: 1.65;
+}
