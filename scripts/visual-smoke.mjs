@@ -153,6 +153,34 @@ try {
         }]
       })
     }));
+    await marketPage.route("**/api/market-insights*", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        source: "Mock Doma activity",
+        checkedAt: "2026-12-30T08:00:00.000Z",
+        windowDays: 7,
+        sampleSize: 3,
+        totalItems: 3,
+        distinctNames: 2,
+        trending: [
+          { name: "domainscope.doma", eventCount: 2, lastActivity: "2026-12-30T07:50:00.000Z", activityTypes: { SALE: 1, LISTING: 1 } },
+          { name: "domainscope.eth", eventCount: 1, lastActivity: "2026-12-30T07:30:00.000Z", activityTypes: { TRANSFER: 1 } }
+        ],
+        recent: [
+          { name: "domainscope.doma", type: "SALE", timestamp: "2026-12-30T07:50:00.000Z", priceUsd: 120 },
+          { name: "domainscope.doma", type: "LISTING", timestamp: "2026-12-30T07:45:00.000Z" },
+          { name: "domainscope.eth", type: "TRANSFER", timestamp: "2026-12-30T07:30:00.000Z" }
+        ],
+        insights: {
+          topSuffix: { suffix: "doma", eventCount: 2 },
+          topActivityType: { type: "SALE", eventCount: 1 },
+          dailyActivity: [{ date: "2026-12-30", count: 3 }]
+        },
+        methodology: "Mocked seven-day activity ranking based on indexed events, not demand."
+      })
+    }));
     await marketPage.route("**/api/rdap-lookup?*", route => {
       const domain = new URL(route.request().url()).searchParams.get("domain");
       return route.fulfill({
@@ -166,6 +194,8 @@ try {
     });
     await marketPage.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
     await marketPage.getByText(".com", { exact: true }).waitFor();
+    await marketPage.getByText("domainscope.doma", { exact: true }).waitFor();
+    await marketPage.getByText("Most active extension", { exact: true }).waitFor();
     await checkPage(marketPage, "Domain Market at " + viewport.width + "px");
     const marketMenu = marketPage.locator(".ds-mobile-menu-button");
     if (viewport.width <= 760) {
@@ -177,7 +207,7 @@ try {
     }
     await marketPage.locator("#market-name").fill("domainscope");
     await marketPage.locator("#market-purpose").selectOption("business");
-    await marketPage.getByRole("button", { name: "Find options" }).click();
+    await marketPage.getByRole("button", { name: "Explore domains" }).click();
     await marketPage.getByText("domainscope.com", { exact: true }).waitFor();
     await marketPage.getByRole("button", { name: "Check RDAP" }).click();
     await marketPage.getByText("No matching RDAP record returned", { exact: true }).waitFor();

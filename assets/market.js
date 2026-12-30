@@ -17,15 +17,17 @@
     { ext: "dev", group: "technology", label: "Technology", text: "A developer-oriented extension; browsers require HTTPS for .dev sites." },
     { ext: "app", group: "technology", label: "Technology", text: "A clear fit for apps, software products and digital services." },
     { ext: "tech", group: "technology", label: "Technology", text: "A broad technology label for products, teams and services." },
-    { ext: "ai", group: "technology", label: "Technology", text: "Often chosen by AI and technology projects; check renewal cost carefully." },
-    { ext: "io", group: "technology", label: "Technology", text: "Popular in technology communities; compare the renewal price before choosing." },
+    { ext: "ai", group: "technology", label: "Technology", text: "Often chosen by AI and technology projects; compare renewal cost carefully." },
+    { ext: "io", group: "technology", label: "Technology", text: "Popular in technology communities; compare renewal price before choosing." },
     { ext: "me", group: "personal", label: "Personal", text: "A concise option for a personal site, portfolio or identity." },
     { ext: "xyz", group: "personal", label: "Personal", text: "A flexible, general-purpose option for experiments and new projects." },
     { ext: "online", group: "personal", label: "Personal", text: "A descriptive choice for a website, creator or digital presence." }
   ];
 
-  let catalog = null;
   let provider = null;
+  let activeFilter = "all";
+  let insightPayload = null;
+  let pricePayload = null;
 
   const formatUsd = value => {
     if (value === null || value === undefined || value === "") return "Not listed";
@@ -42,13 +44,26 @@
   };
   const porkbunUrl = domain => "https://porkbun.com/products/domains?search=" + encodeURIComponent(domain);
   const getPrice = ext => provider?.prices?.[ext] || null;
+  const safeDate = value => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Time unavailable" : date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  };
+  const relativeDate = value => {
+    const diff = Math.max(0, Date.now() - new Date(value).getTime());
+    if (!Number.isFinite(diff)) return "time unavailable";
+    const minutes = Math.floor(diff / 60000);
+    if (minutes < 1) return "just now";
+    if (minutes < 60) return minutes + "m ago";
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + "h ago";
+    return Math.floor(hours / 24) + "d ago";
+  };
 
   function renderExtensions() {
     grid.replaceChildren();
-    const group = purpose.value;
-    const available = recommendations.filter(item => (group === "all" || item.group === group) && getPrice(item.ext));
+    const available = recommendations.filter(item => (activeFilter === "all" || item.group === activeFilter) && getPrice(item.ext));
     if (!available.length) {
-      grid.append(make("p", "market-empty", "No matching prices are available from the current registrar source. Try another category."));
+      grid.append(make("p", "market-empty", "No matching registrar prices are available right now. No estimated prices are shown."));
       return;
     }
     for (const item of available) {
@@ -60,16 +75,15 @@
       const desc = make("p", "", item.text);
       const priceRow = make("div", "market-extension-price");
       priceRow.append(make("span", "", "Registration"), make("strong", "", formatUsd(price.registration)));
-      card.append(top, desc, priceRow, make("span", "market-card-link", "View price details →"));
+      const renew = make("small", "market-renewal-price", "Renewal " + formatUsd(price.renewal));
+      card.append(top, desc, priceRow, renew, make("span", "market-card-link", "View price details →"));
       grid.append(card);
     }
   }
 
   function showRdapResult(domain, message, detail, found) {
     const card = make("section", "market-rdap-result");
-    const heading = make("strong", "", message);
-    const paragraph = make("p", "", detail);
-    const meta = make("p", "", "");
+    card.append(make("strong", "", message), make("p", "", detail));
     const actions = make("div", "market-result-actions");
     const buy = make("a", "market-primary-action", "Check & buy on Porkbun ↗");
     buy.href = porkbunUrl(domain);
@@ -82,7 +96,7 @@
       pricingLink.href = "/market/" + encodeURIComponent(extension);
       actions.append(pricingLink);
     }
-    card.append(heading, paragraph, meta, actions);
+    card.append(actions);
     results.replaceChildren(card);
   }
 
@@ -90,15 +104,13 @@
     results.replaceChildren(make("p", "market-empty", "Checking the authoritative RDAP service…"));
     try {
       const response = await fetch("/api/rdap-lookup?domain=" + encodeURIComponent(domain), { headers: { Accept: "application/json" } });
-      let payload;
-      try { payload = await response.json(); }
-      catch { throw new Error("RDAP response could not be read. Try again later."); }
+      const payload = await response.json();
       if (!response.ok || !payload.ok) throw new Error(payload.error || "RDAP lookup is temporarily unavailable.");
       const checked = payload.checkedAt ? " Checked at " + new Date(payload.checkedAt).toLocaleString() + "." : "";
       if (payload.found) {
-        showRdapResult(domain, "RDAP record found", "A registry returned a domain object. This usually means the domain is registered; check the registrar for current purchase options." + checked, true);
+        showRdapResult(domain, "RDAP record found", "A registry returned a domain object. Check the registrar for current purchase options." + checked, true);
       } else {
-        showRdapResult(domain, "No matching RDAP record returned", (payload.note || "No record was returned.") + " This does not guarantee that the name is available." + checked, false);
+        showRdapResult(domain, "No matching RDAP record returned", (payload.note || "No record was returned.") + " This does not guarantee availability." + checked, false);
       }
     } catch (error) {
       results.replaceChildren(make("p", "market-empty", error.message || "RDAP lookup failed. Try again later."));
@@ -113,14 +125,14 @@
       return;
     }
     const heading = make("h2", "", "Name ideas for " + name);
-    const intro = make("p", "market-hint", "Choose an extension, then check the full domain with RDAP. A missing RDAP record is not proof of availability.");
+    const intro = make("p", "market-hint", "Compare registration and renewal prices. Check each full name with RDAP; no record does not prove availability.");
     const list = make("div", "market-search-results");
     for (const item of available) {
       const domain = name + "." + item.ext;
       const price = getPrice(item.ext);
       const card = make("article", "market-result-card");
       const copy = make("div");
-      copy.append(make("h3", "", domain), make("p", "", item.text + " Standard registration: " + formatUsd(price.registration) + "."));
+      copy.append(make("h3", "", domain), make("p", "", item.text + " Registration " + formatUsd(price.registration) + " · Renewal " + formatUsd(price.renewal) + "."));
       const actions = make("div", "market-result-actions");
       const check = make("button", "", "Check RDAP");
       check.type = "button";
@@ -132,6 +144,171 @@
       list.append(card);
     }
     results.replaceChildren(heading, intro, list);
+  }
+
+  function renderTrending(data) {
+    const target = document.getElementById("market-trending-grid");
+    if (!target) return;
+    target.replaceChildren();
+    if (!data?.trending?.length) {
+      target.append(make("p", "market-empty", "Doma has not returned enough named activity records for a reliable trend ranking yet."));
+      return;
+    }
+    data.trending.slice(0, 8).forEach((item, index) => {
+      const card = make("article", "market-trend-card");
+      const top = make("div", "market-trend-top");
+      top.append(make("span", "market-trend-rank", String(index + 1).padStart(2, "0")), make("span", "market-trend-badge", "DOMA INDEXED"));
+      const title = make("h3", "", item.name);
+      const summary = make("p", "", item.eventCount + " indexed event" + (item.eventCount === 1 ? "" : "s") + " in 7 days");
+      const types = Object.entries(item.activityTypes || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([type, count]) => type + " · " + count).join(" / ");
+      const meta = make("small", "market-trend-meta", types || "Activity observed");
+      const footer = make("div", "market-trend-footer");
+      const button = make("button", "", "Explore name ↗");
+      button.type = "button";
+      button.dataset.marketDomain = item.name;
+      footer.append(make("span", "", "Last activity " + relativeDate(item.lastActivity)), button);
+      card.append(top, title, summary, meta, footer);
+      target.append(card);
+    });
+  }
+
+  function renderInsights(data, prices) {
+    const target = document.getElementById("market-insight-list");
+    if (!target) return;
+    target.replaceChildren();
+    const insights = [];
+    if (data?.insights?.topSuffix) {
+      insights.push({
+        label: "Most active extension",
+        value: "." + data.insights.topSuffix.suffix,
+        detail: data.insights.topSuffix.eventCount + " indexed Doma events in the seven-day sample."
+      });
+    }
+    if (data?.insights?.topActivityType) {
+      insights.push({
+        label: "Dominant activity type",
+        value: data.insights.topActivityType.type,
+        detail: data.insights.topActivityType.eventCount + " records in the returned activity sample."
+      });
+    }
+    if (data?.trending?.[0]) {
+      insights.push({
+        label: "Most active name",
+        value: data.trending[0].name,
+        detail: data.trending[0].eventCount + " events. This measures indexer activity, not buyer demand."
+      });
+    }
+    const priceItems = recommendations.map(item => ({ ...item, price: prices?.[item.ext] }))
+      .filter(item => item.price && Number.isFinite(Number(item.price.registration)) && Number.isFinite(Number(item.price.renewal)));
+    const renewalGap = priceItems
+      .map(item => ({ ext: item.ext, gap: Number(item.price.renewal) - Number(item.price.registration) }))
+      .sort((a, b) => b.gap - a.gap)[0];
+    if (renewalGap) {
+      insights.push({
+        label: "Largest renewal gap",
+        value: "." + renewalGap.ext,
+        detail: "Renewal is " + formatUsd(renewalGap.gap) + " above its standard registration price in the current Porkbun catalog."
+      });
+    }
+    if (!insights.length) {
+      target.append(make("p", "market-empty", "Insights will appear as soon as the connected sources return usable data."));
+      return;
+    }
+    insights.forEach(item => {
+      const row = make("div", "market-insight-row");
+      row.append(make("span", "", item.label), make("strong", "", item.value), make("p", "", item.detail));
+      target.append(row);
+    });
+  }
+
+  function renderActivity(data) {
+    const target = document.getElementById("market-activity-list");
+    if (!target) return;
+    target.replaceChildren();
+    if (!data?.recent?.length) {
+      target.append(make("p", "market-empty", "No recent named domain activity is available from Doma."));
+      return;
+    }
+    data.recent.slice(0, 8).forEach(item => {
+      const row = make("article", "market-activity-row");
+      const dot = make("i", "market-activity-dot");
+      const copy = make("div");
+      copy.append(make("strong", "", item.name), make("small", "", item.type));
+      const time = make("time", "", relativeDate(item.timestamp));
+      time.dateTime = item.timestamp;
+      row.append(dot, copy, time);
+      target.append(row);
+    });
+  }
+
+  function updateSnapshot(data) {
+    const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
+    set("market-stat-events", data ? String(data.sampleSize) : "—");
+    set("market-stat-names", data ? String(data.distinctNames) : "—");
+    set("market-stat-suffix", data?.insights?.topSuffix ? "." + data.insights.topSuffix.suffix : "—");
+    set("market-stat-suffix-meta", data?.insights?.topSuffix ? data.insights.topSuffix.eventCount + " observed events" : "No suffix signal");
+    set("market-updated-at", data?.checkedAt ? "Doma checked " + safeDate(data.checkedAt) : "Doma source unavailable");
+    const state = document.getElementById("market-source-doma");
+    if (state) state.textContent = data ? "Available" : "Unavailable";
+    const radar = document.getElementById("market-radar-state");
+    if (radar) radar.textContent = data ? "SOURCE CONNECTED" : "SOURCE OFFLINE";
+  }
+
+  function renderSourceStatus() {
+    const count = pricePayload?.extensions?.length || 0;
+    const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
+    set("market-stat-price-count", count ? String(count) : "—");
+    set("market-source-pricing", provider ? "Available" : "Unavailable");
+    if (sourceStatus) sourceStatus.textContent = provider
+      ? "PORKBUN · " + count + " EXTENSIONS · CHECKED " + safeDate(provider.checkedAt)
+      : "PORKBUN PRICE SOURCE UNAVAILABLE";
+  }
+
+  async function loadInsights(force = false) {
+    const target = document.getElementById("market-trending-grid");
+    if (target && !insightPayload) target.replaceChildren(make("p", "market-empty", "Reading Doma's indexed activity…"));
+    try {
+      const response = await fetch("/api/market-insights" + (force ? "?refresh=1" : ""), { headers: { Accept: "application/json" } });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "Doma market signals are unavailable.");
+      insightPayload = payload;
+      renderTrending(payload);
+      renderInsights(payload, provider?.prices);
+      renderActivity(payload);
+      updateSnapshot(payload);
+      const note = document.getElementById("market-trending-note");
+      if (note) note.textContent = payload.methodology || "Trend ranking is based on observed indexed activity.";
+      const stream = document.getElementById("market-stream-state");
+      if (stream) stream.textContent = "DOMA · " + payload.sampleSize + " EVENTS";
+    } catch (error) {
+      insightPayload = null;
+      renderTrending(null);
+      renderInsights(null, provider?.prices);
+      renderActivity(null);
+      updateSnapshot(null);
+      const target = document.getElementById("market-trending-grid");
+      if (target) target.replaceChildren(make("p", "market-empty", error.message || "Doma market signals are temporarily unavailable. No trend data is estimated."));
+      const stream = document.getElementById("market-stream-state");
+      if (stream) stream.textContent = "SOURCE UNAVAILABLE";
+    }
+  }
+
+  async function loadPricing() {
+    try {
+      const response = await fetch("/api/market-pricing", { headers: { Accept: "application/json" } });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok || !Array.isArray(payload.providers)) throw new Error(payload.error || "Pricing source unavailable.");
+      pricePayload = payload;
+      provider = payload.providers.find(item => item.id === "porkbun") || null;
+      if (!provider) throw new Error("No supported registrar pricing provider returned data.");
+      renderExtensions();
+      renderSourceStatus();
+      if (insightPayload) renderInsights(insightPayload, provider.prices);
+    } catch (error) {
+      if (sourceStatus) sourceStatus.textContent = "PORKBUN PRICE SOURCE UNAVAILABLE";
+      grid.replaceChildren(make("p", "market-empty", error.message || "Registrar prices are temporarily unavailable. No estimated prices are shown."));
+      renderSourceStatus();
+    }
   }
 
   form.addEventListener("submit", event => {
@@ -153,6 +330,8 @@
   });
 
   purpose.addEventListener("change", () => {
+    activeFilter = purpose.value;
+    document.querySelectorAll(".market-filter").forEach(button => button.classList.toggle("is-active", button.dataset.filter === activeFilter));
     renderExtensions();
     if (input.value.trim() && !input.value.includes(".")) {
       const value = input.value.trim().toLowerCase();
@@ -160,21 +339,35 @@
     }
   });
 
-  async function init() {
-    try {
-      const response = await fetch("/api/market-pricing", { headers: { Accept: "application/json" } });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok || !Array.isArray(payload.providers)) throw new Error(payload.error || "Pricing source unavailable.");
-      catalog = payload;
-      provider = catalog.providers.find(item => item.id === "porkbun") || null;
-      if (!provider) throw new Error("No supported registrar pricing provider returned data.");
-      if (sourceStatus) sourceStatus.textContent = "PRICES FROM PORKBUN · CHECKED " + new Date(provider.checkedAt).toLocaleString();
-      renderExtensions();
-    } catch (error) {
-      if (sourceStatus) sourceStatus.textContent = "PRICING SOURCE UNAVAILABLE";
-      grid.replaceChildren(make("p", "market-empty", error.message || "Registrar prices are temporarily unavailable. No estimated prices are shown."));
-    }
-  }
+  document.querySelectorAll(".market-filter").forEach(button => button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter;
+    purpose.value = activeFilter;
+    document.querySelectorAll(".market-filter").forEach(item => item.classList.toggle("is-active", item === button));
+    renderExtensions();
+  }));
 
+  document.getElementById("market-refresh")?.addEventListener("click", event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = "Refreshing…";
+    loadInsights(true).finally(() => {
+      button.disabled = false;
+      button.textContent = "Refresh signals ↻";
+    });
+  });
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest("[data-market-domain]");
+    if (!button) return;
+    input.value = button.dataset.marketDomain || "";
+    input.focus();
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+    renderNameIdeas(input.value);
+  });
+
+  async function init() {
+    await Promise.all([loadPricing(), loadInsights()]);
+    window.setInterval(() => loadInsights(false), 120000);
+  }
   init();
 })();
