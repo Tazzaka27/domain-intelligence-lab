@@ -195,6 +195,27 @@
     results.replaceChildren(card);
   }
 
+  async function checkRdap(domain) {
+    results.replaceChildren(make("p", "market-empty", "Checking the registry's RDAP service…"));
+    try {
+      const response = await fetch("/api/rdap-lookup?domain=" + encodeURIComponent(domain), { headers: { Accept: "application/json" } });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "RDAP lookup is temporarily unavailable.");
+      const checked = payload.checkedAt ? " Checked at " + new Date(payload.checkedAt).toLocaleString() + "." : "";
+      if (payload.found) {
+        showRdapResult(domain, "This domain is already registered", "A registry returned a registration record. Check aftermarket options or explore alternatives below." + checked, true, payload.record);
+      } else {
+        const note = String(payload.note || "No matching RDAP object was returned.")
+          .replace(/(?:\\s*This does not guarantee(?: registration)? availability\\.?)+/gi, "")
+          .replace(/\\s*Verify directly with a registrar\\.?/gi, "")
+          .trim();
+        showRdapResult(domain, "No matching RDAP record returned", note + " No RDAP record is not proof of availability. Confirm the exact name with a registrar." + checked, false, payload.record);
+      }
+    } catch (error) {
+      results.replaceChildren(make("p", "market-empty", error.message || "RDAP lookup failed. Try again later."));
+    }
+  }
+
   function renderNameIdeas(name) {
     const group = purpose.value;
     const available = recommendations.filter(item => group === "all" || item.group === group);
