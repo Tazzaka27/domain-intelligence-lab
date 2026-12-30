@@ -39,9 +39,13 @@ assert.ok(packageJson.dependencies["@modelcontextprotocol/server"], "MCP server 
 assert.ok(packageJson.dependencies.zod, "Zod schema dependency must be installed");
 assert.match(robots, /Disallow:\s*\/api\//, "API routes should not be indexed");
 assert.match(robots, /Allow:\s*\/api\/mcp/, "MCP endpoint must be explicitly discoverable");
+assert.match(robots, /Allow:\s*\/api\/market-pricing/, "Public Market pricing API must be crawlable");
+assert.match(robots, /Allow:\s*\/api\/market-insights/, "Public Market insights API must be crawlable");
 assert.match(robots, /Sitemap:\s*https:\/\//, "robots.txt must publish the sitemap");
 assert.match(sitemap, /<urlset[\s\S]*<\/urlset>/, "sitemap must have a urlset");
 assert.ok(vercelConfig.redirects.some(rule => rule.source === "/research.html" && rule.destination === "/domain-report.html" && rule.permanent === true), "Legacy DNS Research URL must permanently redirect to Domain Intelligence");
+assert.ok(vercelConfig.redirects.some(rule => rule.source === "/market" && rule.destination === "/market.html" && rule.permanent === true), "Market root URL must permanently redirect to the discovery page");
+assert.ok(vercelConfig.redirects.some(rule => rule.source === "/market/" && rule.destination === "/market.html" && rule.permanent === true), "Market slash URL must permanently redirect to the discovery page");
 const globalHeaders = vercelConfig.headers.find(rule => rule.source === "/(.*)")?.headers || [];
 for (const [key, value] of [["X-Content-Type-Options", "nosniff"], ["Referrer-Policy", "strict-origin-when-cross-origin"], ["X-Frame-Options", "DENY"]]) {
   assert.ok(globalHeaders.some(header => header.key === key && header.value === value), "Global security header missing or incorrect: " + key);
