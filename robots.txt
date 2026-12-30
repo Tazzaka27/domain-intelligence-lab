@@ -8,6 +8,8 @@ Allow: /api/tls-inspect
 Allow: /api/domain-https
 Allow: /api/tld-registry
 Allow: /api/doma-names
+Allow: /api/market-pricing
+Allow: /api/market-insights
 
 # The wildcard policy above applies to all compliant crawlers, including AI agents
 # whose user-agent names are not listed below. These explicit groups document
