@@ -24,6 +24,16 @@
       "permanent": true
     },
     {
+      "source": "/market",
+      "destination": "/market.html",
+      "permanent": true
+    },
+    {
+      "source": "/market/",
+      "destination": "/market.html",
+      "permanent": true
+    },
+    {
       "source": "/research.html",
       "destination": "/domain-report.html",
       "permanent": true
