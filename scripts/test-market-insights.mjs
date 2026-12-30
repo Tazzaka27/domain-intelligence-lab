@@ -17,7 +17,8 @@ const payload = {
       { id: "4", domainName: "gamma.eth", type: "MINT", timestamp: "2026-12-28T10:00:00.000Z" },
       { id: "5", name: "too-old.eth", type: "SALE", timestamp: "2026-12-20T10:00:00.000Z" },
       { id: "6", name: "not-a-domain", type: "SALE", timestamp: "2026-12-30T10:00:00.000Z" },
-      { id: "7", name: "no-time.eth", type: "SALE" }
+      { id: "7", name: "no-time.eth", type: "SALE" },
+      { id: "8", name: "boundary.xyz", type: "MINT", timestamp: "2026-12-23T12:30:00.000Z" }
     ]
   }
 };
@@ -25,12 +26,12 @@ const payload = {
 const graphqlNormalized = normalizeDomaMarketActivities({
   data: { tokenActivities: { items: payload.data.items, totalCount: 12 } }
 }, { now, windowDays: 7 });
-assert.equal(graphqlNormalized.sampleSize, 4);
+assert.equal(graphqlNormalized.sampleSize, 5);
 assert.equal(graphqlNormalized.totalItems, 12);
 
 const normalized = normalizeDomaMarketActivities(payload, { now, windowDays: 7 });
-assert.equal(normalized.sampleSize, 4);
-assert.equal(normalized.distinctNames, 3);
+assert.equal(normalized.sampleSize, 5);
+assert.equal(normalized.distinctNames, 4);
 assert.equal(normalized.trending[0].name, "alpha.doma");
 assert.equal(normalized.trending[0].eventCount, 2);
 assert.equal(normalized.trending[0].latestPriceUsd, 120);
@@ -39,7 +40,9 @@ assert.equal(normalized.recent[0].name, "alpha.doma");
 assert.equal(normalized.recent[0].priceUsd, 120);
 assert.equal(normalized.recent[0].networkId, "eip155:97477");
 assert.deepEqual(normalized.insights.topSuffix, { suffix: "doma", eventCount: 2 });
-assert.equal(normalized.insights.dailyActivity.length, 7);
+assert.equal(normalized.insights.dailyActivity.length, 8);
+assert.equal(normalized.insights.dailyActivity.reduce((sum, day) => sum + day.count, 0), normalized.sampleSize,
+  "UTC daily buckets must include the partial first day in the rolling seven-day window");
 assert.equal(normalized.totalItems, 12);
 assert.match(normalized.methodology, /not search demand/);
 
@@ -57,7 +60,7 @@ const fetchImpl = async (url, options) => {
   return { ok: true, json: async () => ({ data: { tokenActivities: { totalCount: 12, items: payload.data.items } } }) };
 };
 const loaded = await loadDomaMarketInsights({ apiKey: "test-key", fetchImpl, now });
-assert.equal(loaded.sampleSize, 4);
+assert.equal(loaded.sampleSize, 5);
 assert.equal(calls, 1);
 assert.equal(requestUrl.pathname, "/graphql");
 assert.match(requestBody.query, /tokenActivities/);
