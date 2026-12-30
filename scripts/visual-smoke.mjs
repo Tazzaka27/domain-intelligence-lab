@@ -194,7 +194,7 @@ try {
     });
     await marketPage.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
     await marketPage.getByText(".com", { exact: true }).waitFor();
-    await marketPage.getByText("domainscope.doma", { exact: true }).waitFor();
+    await marketPage.getByRole("heading", { name: "domainscope.doma", exact: true }).waitFor();
     await marketPage.getByText("Most active extension", { exact: true }).waitFor();
     await checkPage(marketPage, "Domain Market at " + viewport.width + "px");
     const marketMenu = marketPage.locator(".ds-mobile-menu-button");
