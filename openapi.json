@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "DomainScope Public Research API",
-    "version": "1.2.0",
+    "version": "1.3.1",
     "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route. Includes a point-in-time Ethereum and Base Network Pulse mode. The MCP endpoint and Doma Season 1 leaderboard route are documented in paths."
   },
   "servers": [
@@ -23,7 +23,8 @@
             "schema": {
               "type": "string",
               "maxLength": 100
-            }
+            },
+            "description": "Search term. The q parameter is an equivalent alias; do not provide conflicting name and q values."
           },
           {
             "name": "take",
@@ -45,6 +46,16 @@
               "minimum": 0,
               "maximum": 10000,
               "default": 0
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Alias for name. If both name and q are supplied they must match; conflicting or non-string values are rejected.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
             }
           }
         ],
@@ -663,6 +674,167 @@
           },
           "429": {
             "description": "Best-effort per-instance request limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/market-pricing": {
+      "get": {
+        "summary": "Read the Domain Market Review registrar TLD price catalog",
+        "description": "Returns standard TLD-level registration, renewal and transfer price references from configured registrar catalog providers. These are not exact-domain quotes. Missing prices remain null and must be shown as Not listed. The current verified provider is Porkbun. Catalog responses are cached for up to 24 hours.",
+        "responses": {
+          "200": {
+            "description": "Standard TLD catalog and provider source metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cacheTtlSeconds": {
+                      "type": "integer"
+                    },
+                    "extensions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "providers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed"
+          },
+          "503": {
+            "description": "Registrar catalog unavailable; no prices are estimated"
+          }
+        }
+      }
+    },
+    "/api/market-insights": {
+      "get": {
+        "summary": "Read Domain Market Review indexed activity signals",
+        "description": "Returns a bounded seven-day sample of Doma Multi-Chain Subgraph token activity, normalized domain activity rankings, latest observations and UTC calendar-day buckets. The daily buckets include the partial first UTC day intersecting the rolling window, so their sum reconciles to sampleSize. This is not a complete market-wide ranking, search demand or sales volume.",
+        "parameters": [
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to bypass the short in-process cache and request a fresh upstream sample.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-labelled Doma activity sample and derived observations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "windowDays": {
+                      "type": "integer"
+                    },
+                    "sampleSize": {
+                      "type": "integer"
+                    },
+                    "totalItems": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "distinctNames": {
+                      "type": "integer"
+                    },
+                    "trending": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "recent": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "insights": {
+                      "type": "object",
+                      "properties": {
+                        "dailyActivity": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "count": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "date",
+                              "count"
+                            ]
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "methodology": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed"
+          },
+          "429": {
+            "description": "Best-effort per-instance rate limit exceeded"
+          },
+          "503": {
+            "description": "Doma activity unavailable; no trend data is estimated"
           }
         }
       }
