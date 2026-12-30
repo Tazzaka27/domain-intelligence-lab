@@ -224,7 +224,11 @@ try {
       await marketPage.waitForFunction(() => document.querySelector("#market-radar-state")?.textContent === "DOMA + PORKBUN LIVE");
       assert.ok(marketInsightsRequests >= 2, "Market Radar orb must refresh Doma activity.");
     } else {
-      await marketPage.locator("#market-radar-refresh").waitFor({ state: "hidden" });
+      const radarRefresh = marketPage.locator("#market-radar-refresh");
+      await radarRefresh.waitFor({ state: "visible" });
+      await radarRefresh.click();
+      await marketPage.waitForFunction(() => document.querySelector("#market-radar-state")?.textContent === "DOMA + PORKBUN LIVE");
+      assert.ok(marketInsightsRequests >= 2, "Mobile Market Radar orb must refresh Doma activity.");
     }
     await checkPage(marketPage, "Domain Market at " + viewport.width + "px");
     const marketMenu = marketPage.locator(".ds-mobile-menu-button");
