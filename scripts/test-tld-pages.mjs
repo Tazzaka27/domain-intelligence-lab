@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { FEATURED_TLDS, loadTldPages, renderTldDetail, renderTldIndex } from "../lib/tld-pages.js";
+import { FEATURED_TLDS, loadIanaTldRecord, loadTldPages, renderTldDetail, renderTldIndex } from "../lib/tld-pages.js";
 assert.equal(FEATURED_TLDS.length, 40);
 assert.equal(new Set(FEATURED_TLDS).size, 40);
-const fixture = { meta: { generated: "2026-12-29T17:49:03+00:00" }, domains: FEATURED_TLDS.map(name => ({ name, status: "active", type: name === "id" ? "country-code" : "generic", manager: { organization: "Registry " + name }, nameservers: [{ name: "ns1." + name }], rdap_base_urls: name === "io" ? [] : ["https://rdap.example/" + name + "/"], last_updated: "2026-12-01", events: { delegation: null } })) };
+const fixture = { meta: { generated: "2026-12-29T17:49:03+00:00" }, domains: [...FEATURED_TLDS.map(name => ({ name, status: "active", type: name === "id" ? "country-code" : "generic", manager: { organization: "Registry " + name }, nameservers: [{ name: "ns1." + name }], rdap_base_urls: name === "io" ? [] : ["https://rdap.example/" + name + "/"], last_updated: "2026-12-01", events: { delegation: null } })), { name: "unfeatured", status: "active", type: "generic", manager: { organization: "Extra Registry" }, nameservers: [], last_updated: "2026-12-02" }] };
 const data = await loadTldPages({ fetchImpl: async () => ({ ok: true, json: async () => fixture }), now: 1000 });
 assert.equal(data.domains.length, 40);
 assert.equal(data.domains.find(x => x.name === "id").manager.organization, "Registry id");
 assert.equal(data.domains.find(x => x.name === "io").rdap_base_urls.length, 0);
+assert.equal((await loadIanaTldRecord("unfeatured", { now: 2000 })).manager.organization, "Extra Registry");
 const index = renderTldIndex(data);
 assert.match(index, /canonical" href="https:\/\/www\.domainscopelab\.xyz\/tld\//);
 assert.match(index, /href="\/tld\/com"/);

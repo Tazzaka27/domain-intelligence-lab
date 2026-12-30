@@ -75,12 +75,10 @@ function layout(title, description, content, canonical) {
 <body>
 <header class="site-header">
 <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
-<nav class="main-nav" aria-label="Main navigation">
-<a href="/doma.html">Wallet Explorer</a><a href="/domain-report.html">Domain Intelligence</a><a href="/tlds.html">TLD Explorer</a><a href="/network-pulse.html">Network Pulse</a><a href="/agent-hub.html">Agent Hub</a><a href="/knowledge.html">Knowledge</a><a href="/docs.html">Docs</a>
-</nav>
+<nav class=\"main-nav\" aria-label=\"Main navigation\">\n<a href=\"/market.html\">Market</a><a href=\"/domain-tools.html\">Domain Tools</a><a href=\"/doma.html\">Wallet Explorer</a><a href=\"/agent-hub.html\">Agents</a>\n</nav>
 </header>
 <main class="agent-content">${content}</main>
-<footer class="site-footer"><a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a><p>© DomainScope. Independent domain intelligence.</p><nav class="ds-footer-links"><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/security.html">Security</a></nav></footer>
+<footer class="site-footer"><a class="brand" href="/"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a><p>© DomainScope. Independent domain intelligence.</p><nav class=\"ds-footer-links\" aria-label=\"Footer\"><a href=\"/domain-report.html\">Domain Report</a><a href=\"/rdap.html\">RDAP Lookup</a><a href=\"/tlds.html\">TLD Explorer</a><a href=\"/network-pulse.html\">Network Pulse</a><a href=\"/knowledge.html\">Knowledge</a><a href=\"/docs.html\">Docs</a><a href=\"/about.html\">About</a><a href=\"/streak.html\">Research streak</a><a href=\"/privacy.html\">Privacy</a><a href=\"/security.html\">Security</a></nav></footer>
 </body>
 </html>`;
 }

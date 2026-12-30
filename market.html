@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover active domain names, on-chain Doma activity, market insights and registrar prices with DomainScope.">
+  <meta name="theme-color" content="#07111b">
+  <title>Domain Market & Discovery Radar | DomainScope</title>
+  <link rel="canonical" href="https://www.domainscopelab.xyz/market.html">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/design-system.css">
+  <link rel="stylesheet" href="/assets/market.css">
+  <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
+  <script defer src="/assets/site-shell.js"></script>
+  <script defer src="/assets/market.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="/market.html" aria-current="page">Market</a>
+    <a href="/domain-tools.html">Domain Tools</a>
+    <a href="/doma.html">Wallet Explorer</a>
+    <a href="/agent-hub.html">Agents</a>
+  </nav>
+</header>
+
+<main class="market-main market-discovery">
+  <section class="market-hero market-hero-discovery">
+    <div class="market-hero-copy">
+      <p class="eyebrow">DOMAINSCOPE / MARKET INTELLIGENCE</p>
+      <h1>Discover names.<br><span>Read the signals.</span></h1>
+      <p class="market-lead">Explore domain names gaining on-chain activity, follow market signals and compare registrar prices — with source data and limitations kept visible.</p>
+      <form id="market-search-form" class="market-search-form">
+        <label for="market-name">Search a domain or explore a name</label>
+        <div class="market-search-row">
+          <input id="market-name" name="domain" type="text" maxlength="253" placeholder="Try a name or example.com" autocomplete="off" spellcheck="false">
+          <select id="market-purpose" name="purpose" aria-label="Filter extension suggestions">
+            <option value="all">All purposes</option>
+            <option value="business">Business / brand</option>
+            <option value="technology">Technology / app</option>
+            <option value="community">Organization / community</option>
+            <option value="personal">Personal / portfolio</option>
+          </select>
+          <button type="submit">Explore domains <span>↗</span></button>
+        </div>
+        <p class="market-hint">Search a full domain for its RDAP record, or a name to explore extensions and standard registrar price references.</p>
+      </form>
+      <div id="market-search-results" class="market-search-output" aria-live="polite">
+        <p class="market-hint">Your discovery starts here. Search a name or choose a domain from the activity radar below.</p>
+      </div>
+      <div class="market-source-chips" aria-label="Market data sources">
+        <span><i class="source-dot source-doma"></i>Doma indexed activity</span>
+        <span><i class="source-dot source-registrar"></i>Porkbun public TLD catalog</span>
+        <span><i class="source-dot source-iana"></i>IANA root-zone reference</span>
+        <span><i class="source-dot source-indexer"></i>RDAP registry lookup</span>
+      </div>
+    </div>
+    <aside class="market-radar-panel" aria-label="DomainScope market radar">
+      <button class="market-radar-orbit" id="market-radar-refresh" type="button" aria-label="Refresh Doma and registrar sources" title="Refresh market sources"><div class="radar-ring radar-ring-one"></div><div class="radar-ring radar-ring-two"></div><div class="radar-ring radar-ring-three"></div><span>DS</span><i class="radar-node radar-node-a"></i><i class="radar-node radar-node-b"></i><i class="radar-node radar-node-c"></i><small class="market-radar-action">CLICK TO REFRESH</small></button>
+      <div class="market-radar-caption"><span>MARKET RADAR</span><span id="market-radar-state" aria-live="polite">CONNECTING SOURCES</span></div>
+      <div class="market-radar-source"><span class="radar-source-index">01</span><div><strong>Doma activity</strong><small>Tokenized domain events</small></div><b id="market-source-doma">Checking</b></div>
+      <div class="market-radar-source"><span class="radar-source-index">02</span><div><strong>Registrar prices</strong><small>Registration · renewal · transfer</small></div><b id="market-source-pricing">Checking</b></div>
+      <div class="market-radar-source"><span class="radar-source-index">03</span><div><strong>RDAP lookup</strong><small>Registry record check on search</small></div><b>On demand</b></div>
+      <p class="market-radar-foot">SOURCE-FIRST · READ-ONLY · NO ESTIMATED DATA</p>
+    </aside>
+  </section>
+
+  <section class="market-snapshot" aria-label="Market activity snapshot">
+    <div class="market-snapshot-head"><div><p class="eyebrow">ROLLING MARKET SNAPSHOT</p><h2>What is moving now</h2></div><div class="market-updated"><span class="source-dot source-doma"></span><span id="market-updated-at">Waiting for source data</span></div></div>
+    <div class="market-stat-grid">
+      <article class="market-stat-card"><span>DOMA EVENTS · 7D</span><strong id="market-stat-events">—</strong><small>Indexed activity sample</small></article>
+      <article class="market-stat-card"><span>ACTIVE DOMAIN NAMES</span><strong id="market-stat-names">—</strong><small>Distinct names in sample</small></article>
+      <article class="market-stat-card"><span>MOST ACTIVE EXTENSION</span><strong id="market-stat-suffix">—</strong><small id="market-stat-suffix-meta">Waiting for Doma data</small></article>
+      <article class="market-stat-card"><span>PRICE CATALOG</span><strong id="market-stat-price-count">—</strong><small>Extensions with source prices</small></article>
+    </div>
+  </section>
+
+  <section class="market-section market-trending-section" id="market-trending">
+    <div class="market-section-heading">
+      <div><p class="eyebrow">ON-CHAIN MOMENTUM / DOMA</p><h2>Trending domains</h2><p>Names with the most indexed activity in the rolling seven-day Doma sample.</p></div>
+      <button class="market-refresh" id="market-refresh" type="button">Refresh signals ↻</button>
+    </div>
+    <div class="market-trending-grid" id="market-trending-grid" aria-live="polite"><p class="market-empty">Loading Doma activity signals…</p></div>
+    <p class="market-data-note" id="market-trending-note">Trend ranking is based on observed indexed activity, not search volume or investment performance.</p>
+  </section>
+
+  <section class="market-insight-layout">
+    <article class="market-insight-card market-insight-primary">
+      <div class="market-section-heading"><div><p class="eyebrow">SIGNAL ANALYSIS</p><h2>Market insights</h2></div><span class="market-insight-tag">DATA-DRIVEN</span></div>
+      <div class="market-insight-list" id="market-insight-list"><p class="market-empty">Insights will appear when source data is available.</p></div>
+    </article>
+    <article class="market-activity-card">
+      <div class="market-section-heading"><div><p class="eyebrow">LATEST OBSERVATIONS</p><h2>Activity stream</h2></div><span class="market-stream-state" id="market-stream-state">Doma · 7D</span></div>
+      <div class="market-activity-list" id="market-activity-list"><p class="market-empty">Waiting for Doma activity records…</p></div>
+    </article>
+  </section>
+
+  <section class="market-section">
+    <div class="market-section-heading"><div><p class="eyebrow">REGISTRAR PRICE DISCOVERY</p><h2>Explore extensions</h2><p>Browse standard TLD catalog prices from Porkbun. Exact-name availability and premium pricing must be confirmed at checkout.</p></div><p class="market-source-status" id="market-source-status">Loading Porkbun public TLD catalog…</p></div>
+    <div class="market-filter-row" role="group" aria-label="Filter extensions by purpose">
+      <button type="button" class="market-filter is-active" data-filter="all">All extensions</button>
+      <button type="button" class="market-filter" data-filter="business">Business</button>
+      <button type="button" class="market-filter" data-filter="technology">Technology</button>
+      <button type="button" class="market-filter" data-filter="community">Community</button>
+      <button type="button" class="market-filter" data-filter="personal">Personal</button>
+    </div>
+    <div class="market-extension-grid" id="market-extension-grid" aria-live="polite"><p class="market-empty">Loading current price data…</p></div>
+  </section>
+
+  <section class="market-source-note">
+    <strong>How to read Domain Market</strong>
+    <p>Doma activity reflects indexed on-chain events. A high activity count does not prove that a name is valuable, in demand, or a completed sale. Activity types and source coverage matter.</p>
+    <p>Registrar prices are standard, non-premium USD references. Premium names, promotions, taxes and registry conditions may change checkout prices. RDAP “no record returned” does not prove availability.</p>
+    <p>DomainScope is an independent research and referral interface. It does not register domains, collect payments, or claim registrar partnership. Always verify the final price and availability with the registrar.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <p>© <span id="year"></span> DomainScope. Independent domain intelligence.</p>
+  <nav class="ds-footer-links" aria-label="Footer"><a href="/about.html">About</a><a href="/streak.html">Research streak</a><a href="/privacy.html">Privacy</a><a href="/security.html">Security</a></nav>
+</footer>
+</body>
+</html>

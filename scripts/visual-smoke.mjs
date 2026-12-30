@@ -67,10 +67,14 @@ try {
       await page.locator(".main-nav").waitFor({ state: "visible" });
     }
 
-    await page.getByRole("link", { name: "Domain Intelligence", exact: true }).click();
+    await page.getByRole("link", { name: "Domain Tools", exact: true }).click();
+    await page.waitForURL("**/domain-tools.html");
+    await page.waitForTimeout(100);
+    await checkPage(page, "Domain Tools at " + viewport.width + "px");
+    await page.locator('a.market-extension-card[href="/domain-report.html"]').click();
     await page.waitForURL("**/domain-report.html");
     await page.waitForTimeout(100);
-    await checkPage(page, "Domain Intelligence at " + viewport.width + "px");
+    await checkPage(page, "Domain Report at " + viewport.width + "px");
 
     const report = await page.evaluate(() => {
       const submit = document.querySelector("#report-submit");
@@ -125,6 +129,164 @@ try {
     }
     await mobile.close();
   }
+
+  for (const viewport of [{ width: 320, height: 780 }, { width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    const marketPage = await browser.newPage({ viewport });
+    await marketPage.route("**/api/market-pricing", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        checkedAt: "2026-12-30T08:00:00.000Z",
+        cacheTtlSeconds: 86400,
+        unavailableProviders: 0,
+        extensions: ["com", "dev", "org", "me"],
+        providers: [{
+          id: "porkbun", name: "Porkbun", sourceUrl: "https://api.porkbun.com/api/json/v3/pricing/get",
+          currency: "USD", checkedAt: "2026-12-30T08:00:00.000Z",
+          prices: {
+            com: { registration: "11.08", renewal: "11.08", transfer: "11.08" },
+            dev: { registration: "12.00", renewal: "16.00", transfer: "12.00" },
+            org: { registration: "8.00", renewal: "10.00", transfer: "8.00" },
+            me: { registration: "9.00", renewal: "18.00", transfer: "9.00" }
+          }
+        }]
+      })
+    }));
+    let marketInsightsRequests = 0;
+    let marketRegistryRequests = 0;
+    await marketPage.route("**/api/tld-registry*", route => {
+      marketRegistryRequests += 1;
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, domains: [{ name: "com", status: "active" }] }) });
+    });
+    await marketPage.route("**/api/market-insights*", route => {
+      marketInsightsRequests += 1;
+      return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        source: "Mock Doma activity",
+        checkedAt: "2026-12-30T08:00:00.000Z",
+        windowDays: 7,
+        sampleSize: 3,
+        totalItems: 3,
+        distinctNames: 2,
+        trending: [
+          { name: "domainscope.doma", eventCount: 2, lastActivity: "2026-12-30T07:50:00.000Z", activityTypes: { SALE: 1, LISTING: 1 } },
+          { name: "domainscope.eth", eventCount: 1, lastActivity: "2026-12-30T07:30:00.000Z", activityTypes: { TRANSFER: 1 } }
+        ],
+        recent: [
+          { name: "domainscope.doma", type: "SALE", timestamp: "2026-12-30T07:50:00.000Z", priceUsd: 120, networkId: "eip155:97477" },
+          { name: "domainscope.doma", type: "LISTING", timestamp: "2026-12-30T07:45:00.000Z" },
+          { name: "domainscope.eth", type: "TRANSFER", timestamp: "2026-12-30T07:30:00.000Z" }
+        ],
+        insights: {
+          topSuffix: { suffix: "doma", eventCount: 2 },
+          topActivityType: { type: "SALE", eventCount: 1 },
+          dailyActivity: [{ date: "2026-12-30", count: 3 }]
+        },
+        methodology: "Mocked seven-day activity ranking based on indexed events, not demand."
+      })
+      });
+    });
+    await marketPage.route("**/api/rdap-lookup?*", route => {
+      const domain = new URL(route.request().url()).searchParams.get("domain");
+      const found = domain === "registered.example";
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify(found ? {
+          ok: true, found: true, domain, source: "Mock IANA RDAP",
+          registrySuffix: "example", checkedAt: "2026-12-30T08:01:00.000Z",
+          record: {
+            registrar: [{ name: "Example Registrar" }],
+            events: [{ action: "registration", date: "2020-01-01T00:00:00.000Z" }],
+            status: ["active"], nameservers: ["ns1.example.test"],
+            secureDNS: { delegationSigned: true }
+          }
+        } : {
+          ok: true, found: false, domain, source: "Mock IANA RDAP",
+          registrySuffix: "com", checkedAt: "2026-12-30T08:01:00.000Z",
+          note: "No matching RDAP object was returned. This does not guarantee registration availability."
+        })
+      });
+    });
+    await marketPage.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
+    await marketPage.getByText(".com", { exact: true }).waitFor();
+    await marketPage.getByRole("heading", { name: "domainscope.doma", exact: true }).waitFor();
+    await marketPage.getByText("Most active extension", { exact: true }).waitFor();
+    await marketPage.getByText("Network eip155:97477", { exact: true }).waitFor();
+    assert.equal(marketRegistryRequests, 0, "IANA registry reference must not overwrite live Doma activity metrics.");
+    assert.equal(await marketPage.getByText("ENS / Base indexer", { exact: true }).count(), 0, "Market must not advertise an unconnected indexer.");
+    if (viewport.width > 760) {
+      await marketPage.getByText("DOMA + PORKBUN LIVE", { exact: true }).waitFor();
+      await marketPage.locator("#market-radar-refresh").click();
+      await marketPage.waitForFunction(() => document.querySelector("#market-radar-state")?.textContent === "DOMA + PORKBUN LIVE");
+      assert.ok(marketInsightsRequests >= 2, "Market Radar orb must refresh Doma activity.");
+    } else {
+      const radarRefresh = marketPage.locator("#market-radar-refresh");
+      await radarRefresh.waitFor({ state: "visible" });
+      await radarRefresh.click();
+      await marketPage.waitForFunction(() => document.querySelector("#market-radar-state")?.textContent === "DOMA + PORKBUN LIVE");
+      assert.ok(marketInsightsRequests >= 2, "Mobile Market Radar orb must refresh Doma activity.");
+    }
+    await checkPage(marketPage, "Domain Market at " + viewport.width + "px");
+    const marketMenu = marketPage.locator(".ds-mobile-menu-button");
+    if (viewport.width <= 760) {
+      await marketMenu.waitFor({ state: "visible" });
+      await marketMenu.click();
+      await marketPage.locator(".main-nav").waitFor({ state: "visible" });
+    } else {
+      await marketMenu.waitFor({ state: "hidden" });
+    }
+    await marketPage.locator("#market-name").fill("domainscope");
+    await marketPage.locator("#market-purpose").selectOption("business");
+    await marketPage.getByRole("button", { name: "Explore domains" }).click();
+    await marketPage.getByText("domainscope.com", { exact: true }).waitFor();
+    await marketPage.locator("#market-search-results .market-result-card").filter({ hasText: "domainscope.com" }).getByRole("button", { name: "Check RDAP" }).click();
+    await marketPage.getByText("No matching RDAP record returned", { exact: true }).waitFor();
+    const rdapDetail = await marketPage.locator(".market-rdap-result > p").textContent();
+    assert.equal((rdapDetail.match(/not proof of availability/gi) || []).length, 1, "RDAP warning must appear once, not repeat.");
+    assert.ok(await marketPage.locator(".market-offer-panel").getByText("Standard .com price reference").count() === 1, "TLD catalog prices must be labeled as standard extension references.");
+    const buyHref = await marketPage.locator(".market-registrar-directory .market-registrar-links a").first().getAttribute("href");
+    assert.equal(buyHref, "https://porkbun.com/products/domains?search=domainscope.com");
+    await marketPage.locator("#market-name").fill("registered.example");
+    await marketPage.getByRole("button", { name: "Explore domains" }).click();
+    await marketPage.getByText("This domain is already registered", { exact: true }).waitFor();
+    await marketPage.getByText("Example Registrar", { exact: true }).waitFor();
+    await marketPage.locator(".market-alternative-panel").waitFor();
+    await marketPage.close();
+
+    const toolsPage = await browser.newPage({ viewport });
+    await toolsPage.goto("http://127.0.0.1:4173/domain-tools.html", { waitUntil: "load" });
+    await checkPage(toolsPage, "Domain Tools hub at " + viewport.width + "px");
+    assert.ok(await toolsPage.locator('a[href="/domain-report.html"]').count() >= 1);
+    await toolsPage.close();
+  }
+
+  const offlineMarket = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  let unexpectedRegistryFallback = 0;
+  await offlineMarket.route("**/api/market-pricing", route => route.fulfill({
+    status: 503, contentType: "application/json",
+    body: JSON.stringify({ ok: false, errorCode: "PORKBUN_TIMEOUT", error: "Catalog temporarily unavailable." })
+  }));
+  await offlineMarket.route("**/api/market-insights*", route => route.fulfill({
+    status: 503, contentType: "application/json",
+    body: JSON.stringify({ ok: false, errorCode: "DOMA_TIMEOUT", error: "Doma temporarily unavailable." })
+  }));
+  await offlineMarket.route("**/api/tld-registry*", route => {
+    unexpectedRegistryFallback += 1;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, domains: [{ name: "com", status: "active" }] }) });
+  });
+  await offlineMarket.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
+  await offlineMarket.waitForFunction(() =>
+    document.querySelector("#market-stat-events")?.textContent === "Offline" &&
+    document.querySelector("#market-stat-price-count")?.textContent === "Offline"
+  );
+  assert.equal(await offlineMarket.locator("#market-stat-names").textContent(), "—", "IANA TLD counts must not be substituted for Doma active-name counts.");
+  assert.equal(unexpectedRegistryFallback, 0, "Market must not call IANA as a fallback for Doma metrics.");
+  assert.equal(await offlineMarket.getByText(/Doma temporarily unavailable/).count(), 1, "Doma outage must be visible without synthetic market data.");
+  await offlineMarket.close();
 
   const reportPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await reportPage.route("**/api/dns-lookup?*", route => {

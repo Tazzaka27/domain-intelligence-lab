@@ -31,3 +31,4 @@ Allow: /api/tld-registry
 Allow: /api/doma-names
 
 Sitemap: https://www.domainscopelab.xyz/sitemap.xml
+Sitemap: https://www.domainscopelab.xyz/market-sitemap.xml

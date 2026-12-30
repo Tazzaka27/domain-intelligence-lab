@@ -50,6 +50,26 @@ jobs:
           node --check /tmp/domainscope-mcp-check.mjs
 
 
+      - name: Diagnose JavaScript syntax
+        run: npm run check:syntax
+        continue-on-error: true
+
+      - name: Diagnose design and navigation tests
+        run: npm run test:design
+        continue-on-error: true
+
+      - name: Diagnose sitemap tests
+        run: npm run test:indexnow
+        continue-on-error: true
+
+      - name: Diagnose IANA TLD page tests
+        run: npm run test:tld-pages
+        continue-on-error: true
+
+      - name: Diagnose Domain Market tests
+        run: npm run test:market
+        continue-on-error: true
+
       - name: Run repository checks
         run: npm run check
 
