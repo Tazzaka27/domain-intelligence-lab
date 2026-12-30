@@ -38,7 +38,12 @@ assert.match(app, /^\/\* Shared page bootstrap[\s\S]*?\(\(\) => \{/, "Shared app
 assert.doesNotMatch(app, /__domainScopePersistentNavigation|__domainScopeMiniRadio|history\.pushState|popstate|ds-mini-radio|ds-radio-/, "Fragile client navigation and the retired radio player must stay removed");
 assert.doesNotMatch(css, /ds-mini-radio|ds-radio-/, "Retired radio styles must stay removed");
 assert.match(siteShell, /ds-mobile-menu-button/, "Shared site shell must provide the responsive menu");
-assert.doesNotMatch(siteShell, /replaceChildren|footerNav|footerLinks/, "Shared shell must not rebuild static HTML navigation or footer");
+assert.match(siteShell, /const links = \[/, "Shared shell must define the four primary navigation destinations");
+assert.match(siteShell, /const footerLinks = \[/, "Secondary destinations must be collected in the footer");
+assert.match(siteShell, /nav\.innerHTML = footerLinks\.map/, "Shared shell must render the secondary destinations in the footer");
+for (const href of ["/market.html", "/domain-tools.html", "/doma.html", "/agent-hub.html"]) {
+  assert.ok(siteShell.includes('"' + href + '"'), "Primary navigation missing " + href);
+}
 assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must use the same-origin API");
 assert.match(app, /readApiJson\(response, .DNS lookup is temporarily unavailable/, "Homepage DNS errors must use a readable fallback and retry action");
 assert.match(networkPulseSourceForErrorHandling, /Network Pulse is temporarily unavailable/, "Network Pulse must avoid raw HTML parsing errors");
