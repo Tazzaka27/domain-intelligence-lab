@@ -37,6 +37,8 @@ const initialized = await rpc("initialize", 1, {
   capabilities: {},
   clientInfo: { name: "domainscope-contract-test", version: "1.0.0" }
 });
+assert.equal(initialized.result?.serverInfo?.name, "DomainScope", "MCP initialize must identify DomainScope");
+assert.equal(initialized.result?.serverInfo?.version, "1.3.1", "MCP initialize must report the released DomainScope version");
 const sessionId = initialized.response.headers.get("mcp-session-id");
 await rpc("notifications/initialized", null, {}, sessionId);
 const listed = await rpc("tools/list", 2, {}, sessionId);
