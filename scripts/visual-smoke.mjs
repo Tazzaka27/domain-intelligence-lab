@@ -192,9 +192,19 @@ try {
     });
     await marketPage.route("**/api/rdap-lookup?*", route => {
       const domain = new URL(route.request().url()).searchParams.get("domain");
+      const found = domain === "registered.example";
       return route.fulfill({
         status: 200, contentType: "application/json",
-        body: JSON.stringify({
+        body: JSON.stringify(found ? {
+          ok: true, found: true, domain, source: "Mock IANA RDAP",
+          registrySuffix: "example", checkedAt: "2026-12-30T08:01:00.000Z",
+          record: {
+            registrar: [{ name: "Example Registrar" }],
+            events: [{ action: "registration", date: "2020-01-01T00:00:00.000Z" }],
+            status: ["active"], nameservers: ["ns1.example.test"],
+            secureDNS: { delegationSigned: true }
+          }
+        } : {
           ok: true, found: false, domain, source: "Mock IANA RDAP",
           registrySuffix: "com", checkedAt: "2026-12-30T08:01:00.000Z",
           note: "No matching RDAP object was returned. This does not guarantee registration availability."
@@ -236,6 +246,11 @@ try {
     assert.ok(await marketPage.locator(".market-offer-panel").getByText("Standard .com price reference").count() === 1, "TLD catalog prices must be labeled as standard extension references.");
     const buyHref = await marketPage.locator(".market-registrar-directory .market-registrar-links a").first().getAttribute("href");
     assert.equal(buyHref, "https://porkbun.com/products/domains?search=domainscope.com");
+    await marketPage.locator("#market-name").fill("registered.example");
+    await marketPage.getByRole("button", { name: "Explore domains" }).click();
+    await marketPage.getByText("This domain is already registered", { exact: true }).waitFor();
+    await marketPage.getByText("Example Registrar", { exact: true }).waitFor();
+    await marketPage.locator(".market-alternative-panel").waitFor();
     await marketPage.close();
 
     const toolsPage = await browser.newPage({ viewport });
