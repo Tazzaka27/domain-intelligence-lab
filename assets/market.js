@@ -123,14 +123,73 @@
     return wrap;
   }
 
-  function showRdapResult(domain, message, detail, found) {
+  function showRdapResult(domain, message, detail, found, record) {
     const card = make("section", "market-rdap-result");
     const header = make("div", "market-rdap-heading");
     const copy = make("div", "market-rdap-copy");
     copy.append(make("h2", "", domain), make("strong", "", message));
-    header.append(copy, make("span", found ? "market-rdap-status is-record" : "market-rdap-status", found ? "RDAP RECORD FOUND" : "NO RDAP RECORD"));
+    header.append(copy, make("span", found ? "market-rdap-status is-record" : "market-rdap-status", found ? "REGISTERED RECORD" : "NO RECORD RETURNED"));
     card.append(header, make("p", "", detail));
+    if (record) {
+      const facts = make("section", "market-rdap-facts");
+      facts.append(make("h3", "", "Public registration details"));
+      const factGrid = make("div", "market-rdap-fact-grid");
+      const registration = record.events?.find(item => /registration/i.test(item.action))?.date;
+      const expiration = record.events?.find(item => /expiration/i.test(item.action))?.date;
+      const factsList = [
+        ["Registrar", record.registrar?.[0]?.name || "Not supplied"],
+        ["Registered", registration ? new Date(registration).toLocaleDateString() : "Not supplied"],
+        ["Registry expiry", expiration ? new Date(expiration).toLocaleDateString() : "Not supplied"],
+        ["Status", record.status?.join(", ") || "Not supplied"],
+        ["Nameservers", record.nameservers?.join(" · ") || "Not supplied"],
+        ["DNSSEC", record.secureDNS?.delegationSigned === true ? "Signed" : record.secureDNS?.delegationSigned === false ? "Not signed" : "Not supplied"]
+      ];
+      factsList.forEach(([label, value]) => {
+        const item = make("div", "market-rdap-fact");
+        item.append(make("small", "", label), make("strong", "", value));
+        factGrid.append(item);
+      });
+      facts.append(factGrid);
+      card.append(facts);
+    }
     card.append(renderRegistrarOffers(domain, domain.split(".").slice(1).join(".")));
+    const directory = make("section", "market-registrar-directory");
+    directory.append(make("h3", "", "Check registrar marketplaces"));
+    directory.append(make("p", "", "Live price feeds are unavailable right now. Open the registrar directly to verify current availability and checkout price."));
+    const links = make("div", "market-registrar-links");
+    const encoded = encodeURIComponent(domain);
+    [
+      ["Porkbun", "https://porkbun.com/products/domains?search=" + encoded],
+      ["Namecheap", "https://www.namecheap.com/domains/registration/results/?domain=" + encoded],
+      ["Dynadot", "https://www.dynadot.com/domain/search?domain=" + encoded]
+    ].forEach(([name, url]) => {
+      const link = make("a", "", name + " ↗");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      links.append(link);
+    });
+    directory.append(links);
+    card.append(directory);
+    if (found) {
+      const alternatives = make("section", "market-alternative-panel");
+      alternatives.append(make("h3", "", "Explore the same name on other extensions"));
+      const alternativeGrid = make("div", "market-alternative-grid");
+      recommendations.filter(item => item.ext !== domain.split(".").slice(1).join(".")).slice(0, 6).forEach(item => {
+        const candidate = domain.split(".")[0] + "." + item.ext;
+        const tile = make("article", "market-alternative-card");
+        tile.append(make("strong", "", candidate), make("small", "", item.label));
+        const price = getPrice(item.ext);
+        tile.append(make("span", "", price ? "From " + formatUsd(price.registration) : "Price unavailable"));
+        const check = make("button", "", "Check RDAP");
+        check.type = "button";
+        check.addEventListener("click", () => checkRdap(candidate));
+        tile.append(check);
+        alternativeGrid.append(tile);
+      });
+      alternatives.append(alternativeGrid);
+      card.append(alternatives);
+    }
     results.replaceChildren(card);
   }
 
@@ -142,9 +201,9 @@
       if (!response.ok || !payload.ok) throw new Error(payload.error || "RDAP lookup is temporarily unavailable.");
       const checked = payload.checkedAt ? " Checked at " + new Date(payload.checkedAt).toLocaleString() + "." : "";
       if (payload.found) {
-        showRdapResult(domain, "RDAP record found", "A registry returned a domain object. Check the registrar for current purchase options." + checked, true);
+        showRdapResult(domain, "This domain is already registered", "A registry returned a registration record. Check aftermarket options or explore alternatives below." + checked, true, payload.record);
       } else {
-        showRdapResult(domain, "No matching RDAP record returned", (payload.note || "No record was returned.") + " This does not guarantee availability." + checked, false);
+        showRdapResult(domain, "No matching RDAP record returned", (payload.note || "No record was returned.") + " This does not guarantee availability. Verify directly with a registrar." + checked, false, payload.record);
       }
     } catch (error) {
       results.replaceChildren(make("p", "market-empty", error.message || "RDAP lookup failed. Try again later."));
