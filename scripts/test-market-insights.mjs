@@ -22,6 +22,12 @@ const payload = {
   }
 };
 
+const graphqlNormalized = normalizeDomaMarketActivities({
+  data: { tokenActivities: { items: payload.data.items, totalCount: 12 } }
+}, { now, windowDays: 7 });
+assert.equal(graphqlNormalized.sampleSize, 4);
+assert.equal(graphqlNormalized.totalItems, 12);
+
 const normalized = normalizeDomaMarketActivities(payload, { now, windowDays: 7 });
 assert.equal(normalized.sampleSize, 4);
 assert.equal(normalized.distinctNames, 3);
