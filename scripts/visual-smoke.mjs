@@ -67,10 +67,14 @@ try {
       await page.locator(".main-nav").waitFor({ state: "visible" });
     }
 
-    await page.getByRole("link", { name: "Domain Intelligence", exact: true }).click();
+    await page.getByRole("link", { name: "Domain Tools", exact: true }).click();
+    await page.waitForURL("**/domain-tools.html");
+    await page.waitForTimeout(100);
+    await checkPage(page, "Domain Tools at " + viewport.width + "px");
+    await page.locator('a[href="/domain-report.html"]').click();
     await page.waitForURL("**/domain-report.html");
     await page.waitForTimeout(100);
-    await checkPage(page, "Domain Intelligence at " + viewport.width + "px");
+    await checkPage(page, "Domain Report at " + viewport.width + "px");
 
     const report = await page.evaluate(() => {
       const submit = document.querySelector("#report-submit");
@@ -124,6 +128,68 @@ try {
       await checkPage(mobile, path + " at " + width + "px");
     }
     await mobile.close();
+  }
+
+  for (const viewport of [{ width: 320, height: 780 }, { width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    const marketPage = await browser.newPage({ viewport });
+    await marketPage.route("**/api/market-pricing", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        checkedAt: "2026-12-30T08:00:00.000Z",
+        cacheTtlSeconds: 86400,
+        unavailableProviders: 0,
+        extensions: ["com", "dev", "org", "me"],
+        providers: [{
+          id: "porkbun", name: "Porkbun", sourceUrl: "https://api.porkbun.com/api/json/v3/pricing/get",
+          currency: "USD", checkedAt: "2026-12-30T08:00:00.000Z",
+          prices: {
+            com: { registration: "11.08", renewal: "11.08", transfer: "11.08" },
+            dev: { registration: "12.00", renewal: "16.00", transfer: "12.00" },
+            org: { registration: "8.00", renewal: "10.00", transfer: "8.00" },
+            me: { registration: "9.00", renewal: "18.00", transfer: "9.00" }
+          }
+        }]
+      })
+    }));
+    await marketPage.route("**/api/rdap-lookup?*", route => {
+      const domain = new URL(route.request().url()).searchParams.get("domain");
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({
+          ok: true, found: false, domain, source: "Mock IANA RDAP",
+          registrySuffix: "com", checkedAt: "2026-12-30T08:01:00.000Z",
+          note: "No matching RDAP object was returned. This does not guarantee registration availability."
+        })
+      });
+    });
+    await marketPage.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
+    await marketPage.getByText(".com", { exact: true }).waitFor();
+    await checkPage(marketPage, "Domain Market at " + viewport.width + "px");
+    const marketMenu = marketPage.locator(".ds-mobile-menu-button");
+    if (viewport.width <= 760) {
+      await marketMenu.waitFor({ state: "visible" });
+      await marketMenu.click();
+      await marketPage.locator(".main-nav").waitFor({ state: "visible" });
+    } else {
+      await marketMenu.waitFor({ state: "hidden" });
+    }
+    await marketPage.locator("#market-name").fill("domainscope");
+    await marketPage.locator("#market-purpose").selectOption("business");
+    await marketPage.getByRole("button", { name: "Find options" }).click();
+    await marketPage.getByText("domainscope.com", { exact: true }).waitFor();
+    await marketPage.getByRole("button", { name: "Check RDAP" }).click();
+    await marketPage.getByText("No matching RDAP record returned", { exact: true }).waitFor();
+    const buyHref = await marketPage.locator(".market-primary-action").getAttribute("href");
+    assert.equal(buyHref, "https://porkbun.com/products/domains?search=domainscope.com");
+    await marketPage.close();
+
+    const toolsPage = await browser.newPage({ viewport });
+    await toolsPage.goto("http://127.0.0.1:4173/domain-tools.html", { waitUntil: "load" });
+    await checkPage(toolsPage, "Domain Tools hub at " + viewport.width + "px");
+    assert.equal(await toolsPage.locator('a[href="/domain-report.html"]').count(), 1);
+    await toolsPage.close();
   }
 
   const reportPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
