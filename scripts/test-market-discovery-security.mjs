@@ -14,7 +14,7 @@ const [robots, vercel, marketUi, pricingApi, insightsApi, validation, codeql] = 
 const groups = [];
 let currentAgents = [];
 let currentRules = [];
-for (const line of robots.split(/\\r?\\n/)) {
+for (const line of robots.split(/\r?\n/)) {
   if (line.startsWith("User-agent:")) {
     if (currentRules.length) groups.push({ agents: currentAgents, rules: currentRules });
     currentAgents.push(line.slice("User-agent:".length).trim());
