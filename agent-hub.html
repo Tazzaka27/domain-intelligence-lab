@@ -24,16 +24,16 @@
     .agent-panel{margin:28px 0}
     .agent-endpoint{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
     .agent-endpoint code,.workflow code{overflow-wrap:anywhere;color:#b8e4df;background:#07111b;border:1px solid #203647;border-radius:7px;padding:9px 11px}
-    .agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:15px;margin:20px 0 32px}
-    .workflow{min-height:190px}
+    .agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin:20px 0 32px;align-items:stretch}
+    .workflow{min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
     .workflow .tag{display:inline-block;color:#5bd6c5;font:11px monospace;letter-spacing:1px;margin-bottom:12px}
     .workflow p{margin:8px 0}
-    .workflow .tools{font-size:13px;color:#8da2b2}
+    .workflow .tools{font-size:12px;color:#8da2b2;line-height:1.7;overflow-wrap:anywhere}.workflow .tools code{display:inline-block;margin:3px 2px 0 0;max-width:100%;font-size:11px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
     .agent-steps{counter-reset:step;list-style:none;padding:0}
     .agent-steps li{counter-increment:step;margin:12px 0;padding-left:38px;position:relative}
     .agent-steps li:before{content:counter(step,decimal-leading-zero);position:absolute;left:0;color:#5bd6c5;font:12px monospace;top:4px}
     .agent-note{border-left:3px solid #5bd6c5;padding:8px 0 8px 15px}
-    .agent-prompt{background:#07111b;border:1px solid #203647;border-radius:10px;padding:15px;margin:12px 0}
+    .agent-prompt{min-width:0;background:#07111b;border:1px solid #203647;border-radius:10px;padding:16px;margin:12px 0;flex:1}.agent-prompt p{margin:0;font-size:14px;line-height:1.75;overflow-wrap:break-word;word-break:normal}.agent-prompt code{display:inline;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.55;padding:2px 5px;font-size:.88em;vertical-align:baseline}
     .agent-prompt p{margin:7px 0}
     .agent-snapshot{border:1px solid #203647;border-radius:10px;padding:16px;margin:12px 0;background:#07111b}
     .agent-snapshot h3{margin:0 0 8px}
@@ -43,7 +43,7 @@
     .agent-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
     .agent-actions a{display:inline-block;padding:10px 15px;border:1px solid #5bd6c5;border-radius:8px;text-decoration:none;font-weight:700}
     .agent-actions a.primary{background:#5bd6c5;color:#07111b}
-    @media(max-width:600px){.agent-panel,.workflow{padding:17px}.agent-page{margin-top:30px}}
+    @media(max-width:760px){.agent-grid{grid-template-columns:minmax(0,1fr)}.workflow{padding:18px}.agent-prompt{padding:14px}.agent-prompt p{font-size:13px;line-height:1.7}}\n    @media(min-width:761px) and (max-width:1050px){.agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n    @media(max-width:600px){.agent-panel,.workflow{padding:17px}.agent-page{margin-top:30px}}
   </style>
   <script defer src="/assets/site-shell.js"></script>
 </head>
