@@ -17,7 +17,7 @@
     "test:doma-activity": "node scripts/test-doma-activity.mjs",
     "test:doma-wallet": "node scripts/test-doma-wallet.mjs",
     "test:doma-leaderboard": "node scripts/test-doma-leaderboard.mjs",
-    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-names && npm run test:doma-activity && npm run test:doma-wallet && npm run test:doma-leaderboard && npm run test:doma-wallet-summary && npm run test:doma-schema-cache && npm run test:mcp-contract && npm run test:smoke && npm run test:agent-pages && npm run test:guard && npm run test:doma-timeout && npm run test:rdap && npm run test:tls && npm run test:dns-name && npm run test:dns-response && npm run test:dns-evidence && npm run test:dns-lookup && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout && npm run test:wallet-balance && npm run test:wallet-names && npm run test:wallet-basename && npm run test:wallet-basenames && npm run test:wallet-ui-stale-response && npm run test:indexnow && npm run test:tld-pages && npm run test:market && npm run test:market-insights && npm run test:csp-report",
+    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-names && npm run test:doma-activity && npm run test:doma-wallet && npm run test:doma-leaderboard && npm run test:doma-wallet-summary && npm run test:doma-schema-cache && npm run test:mcp-contract && npm run test:smoke && npm run test:agent-pages && npm run test:guard && npm run test:doma-timeout && npm run test:rdap && npm run test:tls && npm run test:dns-name && npm run test:dns-response && npm run test:dns-evidence && npm run test:dns-lookup && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout && npm run test:wallet-balance && npm run test:wallet-names && npm run test:wallet-basename && npm run test:wallet-basenames && npm run test:wallet-ui-stale-response && npm run test:indexnow && npm run test:tld-pages && npm run test:market && npm run test:market-insights && npm run test:market-discovery-security && npm run test:csp-report",
     "build": "npm run check",
     "test:doma-timeout": "node scripts/test-doma-graphql-timeout.mjs",
     "test:rdap": "node scripts/test-rdap.mjs",
@@ -45,7 +45,8 @@
     "test:tld-pages": "node scripts/test-tld-pages.mjs",
     "test:market": "node scripts/test-market.mjs",
     "test:market-insights": "node scripts/test-market-insights.mjs",
-    "test:csp-report": "node scripts/test-csp-report.mjs"
+    "test:csp-report": "node scripts/test-csp-report.mjs",
+    "test:market-discovery-security": "node scripts/test-market-discovery-security.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.19.0"
