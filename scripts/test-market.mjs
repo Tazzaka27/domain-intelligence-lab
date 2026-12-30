@@ -25,7 +25,9 @@ assert.equal(provider.prices["eu.com"].registration, "5.00");
 let calls = 0;
 const fetchImpl = async (url, options) => {
   calls += 1;
-  assert.equal(url, PORKBUN_PRICING_URL);
+  const parsedUrl = new URL(url);
+  assert.equal(parsedUrl.origin + parsedUrl.pathname, PORKBUN_PRICING_URL);
+  assert.equal(parsedUrl.searchParams.get("tlds"), "com,net,org,xyz,io,ai,dev,app,me,co,online,site,shop,tech,info,biz,us,uk,ca,eu");
   assert.equal(options.method, "GET");
   return { ok: true, json: async () => payload };
 };
