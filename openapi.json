@@ -838,6 +838,60 @@
           }
         }
       }
+    },
+    "/market.html": {
+      "get": {
+        "summary": "Open the Domain Market Review discovery page",
+        "description": "Static HTML entry point for domain discovery, source methodology, registrar TLD price references and links to the live read-only Market APIs.",
+        "responses": {
+          "200": {
+            "description": "Domain Market Review HTML page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/{tld}": {
+      "get": {
+        "summary": "Open a server-rendered Domain Market Review TLD price reference",
+        "description": "Returns a server-rendered standard registration, renewal and transfer price reference for one catalog TLD. Prices are catalog-level references, not exact-name quotes; missing values are shown as not provided.",
+        "parameters": [
+          {
+            "name": "tld",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9.-]{2,63}$",
+              "example": "com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server-rendered TLD price reference",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No catalog record for the requested TLD"
+          },
+          "503": {
+            "description": "Registrar catalog unavailable"
+          }
+        }
+      }
     }
   },
   "x-mcp-server": {
