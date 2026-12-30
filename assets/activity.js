@@ -8,7 +8,19 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
   const safePageLocation = new URL(window.location.href);
   safePageLocation.search = '';
   safePageLocation.hash = '';
-  window.gtag('config', 'G-VR7TWXEDL4', { page_location: safePageLocation.toString() });
+  let safePageReferrer = '';
+  try {
+    if (document.referrer) {
+      const referrer = new URL(document.referrer);
+      referrer.search = '';
+      referrer.hash = '';
+      safePageReferrer = referrer.toString();
+    }
+  } catch (_) {}
+  window.gtag('config', 'G-VR7TWXEDL4', {
+    page_location: safePageLocation.toString(),
+    page_referrer: safePageReferrer
+  });
   const gaScript = document.createElement('script');
   gaScript.async = true;
   gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-VR7TWXEDL4';
