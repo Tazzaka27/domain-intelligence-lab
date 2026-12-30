@@ -370,7 +370,7 @@
   function renderSourceStatus() {
     const count = pricePayload?.extensions?.length || 0;
     const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
-    set("market-stat-price-count", count ? String(count) : "—");
+    set("market-stat-price-count", count ? String(count) : "Offline");
     set("market-source-pricing", provider ? "Available" : "Unavailable");
     if (sourceStatus) sourceStatus.textContent = provider
       ? "PORKBUN · " + count + " EXTENSIONS · CHECKED " + safeDate(provider.checkedAt)
