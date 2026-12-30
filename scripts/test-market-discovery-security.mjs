@@ -11,13 +11,26 @@ const [robots, vercel, marketUi, pricingApi, insightsApi, validation, codeql] = 
   readFile(".github/workflows/codeql.yml", "utf8")
 ]);
 
-const groups = robots.split(/(?=^User-agent:)/m);
-const wildcard = groups.find(group => group.startsWith("User-agent: *"));
-const agents = groups.find(group => group.includes("User-agent: GPTBot"));
-for (const group of [wildcard, agents]) {
+const groups = [];
+let currentAgents = [];
+let currentRules = [];
+for (const line of robots.split(/\\r?\\n/)) {
+  if (line.startsWith("User-agent:")) {
+    if (currentRules.length) groups.push({ agents: currentAgents, rules: currentRules });
+    currentAgents.push(line.slice("User-agent:".length).trim());
+    continue;
+  }
+  if (line.trim() && !line.trim().startsWith("#")) currentRules.push(line.trim());
+}
+if (currentRules.length) groups.push({ agents: currentAgents, rules: currentRules });
+const crawlerGroups = [
+  groups.find(group => group.agents.includes("*")),
+  groups.find(group => group.agents.includes("GPTBot") && group.agents.includes("Perplexity-User"))
+];
+for (const group of crawlerGroups) {
   assert.ok(group, "Expected crawler policy group");
-  assert.match(group, /^Allow: \/api\/market-pricing$/m);
-  assert.match(group, /^Allow: \/api\/market-insights$/m);
+  assert.ok(group.rules.includes("Allow: /api/market-pricing"));
+  assert.ok(group.rules.includes("Allow: /api/market-insights"));
 }
 assert.match(vercel, /"source": "\/market",[\s\S]*?"destination": "\/market\.html",[\s\S]*?"permanent": true/);
 assert.match(vercel, /"key": "Strict-Transport-Security",[\s\S]*?"value": "max-age=31536000"/);
