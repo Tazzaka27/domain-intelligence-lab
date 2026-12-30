@@ -400,6 +400,7 @@ const handler = createMcpHandler((server) => {
   );
 
 }, {
+  serverInfo: { name: "DomainScope", version: "1.3.1" },
   // The tool registry is static. Do not advertise change subscriptions or
   // allow long-lived subscriptions/listen streams on serverless functions.
   capabilities: { tools: { listChanged: false } },
