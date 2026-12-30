@@ -102,14 +102,14 @@
     offers.forEach(item => {
       const row = make("article", "market-offer-row");
       const brand = make("div", "market-offer-brand");
-      brand.append(make("strong", "", item.name || item.id), make("small", "", "Porkbun standard catalog · USD"));
+      brand.append(make("strong", "", item.name || item.id), make("small", "", "Standard TLD catalog · USD"));
       const prices = make("div", "market-offer-prices");
       [["Register", item.price.registration], ["Renew", item.price.renewal], ["Transfer", item.price.transfer]].forEach(pair => {
         const cell = make("span", "market-offer-price");
         cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1])));
         prices.append(cell);
       });
-      const action = make("a", "market-offer-link", "Check exact name ↗");
+      const action = make("a", "market-offer-link", "Check domain ↗");
       action.href = porkbunUrl(domain);
       action.target = "_blank";
       action.rel = "noopener noreferrer";
