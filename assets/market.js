@@ -102,7 +102,7 @@
     offers.forEach(item => {
       const row = make("article", "market-offer-row");
       const brand = make("div", "market-offer-brand");
-      brand.append(make("strong", "", item.name || item.id), make("small", "", "Public TLD catalog · USD"));
+      brand.append(make("strong", "", item.name || item.id), make("small", "", "Porkbun standard catalog · USD"));
       const prices = make("div", "market-offer-prices");
       [["Register", item.price.registration], ["Renew", item.price.renewal], ["Transfer", item.price.transfer]].forEach(pair => {
         const cell = make("span", "market-offer-price");
