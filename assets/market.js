@@ -239,7 +239,7 @@
       if (offers.length) {
         offers.forEach(offer => {
           const chip = make("div", "market-domain-offer");
-          chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration)), make("span", "", "registration"));
+          chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration)), make("span", "", "standard TLD rate"));
           if (offer.price.renewal !== null && offer.price.renewal !== undefined) chip.append(make("span", "", "Renew " + formatUsd(offer.price.renewal)));
           offerStrip.append(chip);
         });
