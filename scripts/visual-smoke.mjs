@@ -205,13 +205,17 @@ try {
     await marketPage.getByText(".com", { exact: true }).waitFor();
     await marketPage.getByRole("heading", { name: "domainscope.doma", exact: true }).waitFor();
     await marketPage.getByText("Most active extension", { exact: true }).waitFor();
-    await marketPage.getByText("DOMA + PORKBUN LIVE", { exact: true }).waitFor();
     await marketPage.getByText("Network eip155:97477", { exact: true }).waitFor();
     assert.equal(marketRegistryRequests, 0, "IANA registry reference must not overwrite live Doma activity metrics.");
     assert.equal(await marketPage.getByText("ENS / Base indexer", { exact: true }).count(), 0, "Market must not advertise an unconnected indexer.");
-    await marketPage.locator("#market-radar-refresh").click();
-    await marketPage.waitForFunction(() => document.querySelector("#market-radar-state")?.textContent === "DOMA + PORKBUN LIVE");
-    assert.ok(marketInsightsRequests >= 2, "Market Radar orb must refresh Doma activity.");
+    if (viewport.width > 760) {
+      await marketPage.getByText("DOMA + PORKBUN LIVE", { exact: true }).waitFor();
+      await marketPage.locator("#market-radar-refresh").click();
+      await marketPage.waitForFunction(() => document.querySelector("#market-radar-state")?.textContent === "DOMA + PORKBUN LIVE");
+      assert.ok(marketInsightsRequests >= 2, "Market Radar orb must refresh Doma activity.");
+    } else {
+      await marketPage.locator("#market-radar-refresh").waitFor({ state: "hidden" });
+    }
     await checkPage(marketPage, "Domain Market at " + viewport.width + "px");
     const marketMenu = marketPage.locator(".ds-mobile-menu-button");
     if (viewport.width <= 760) {
