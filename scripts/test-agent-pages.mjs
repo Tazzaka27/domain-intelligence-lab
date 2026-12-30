@@ -26,6 +26,32 @@ async function requestPage(page, method = "GET") {
 const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
 const llms = await readFile(new URL("../llms.txt", import.meta.url), "utf8");
 const agentSource = await readFile(new URL("../api/agent-pages.js", import.meta.url), "utf8");
+const shellSource = await readFile(new URL("../assets/site-shell.js", import.meta.url), "utf8");
+const activitySource = await readFile(new URL("../assets/activity.js", import.meta.url), "utf8");
+const analyticsSource = await readFile(new URL("../assets/analytics.js", import.meta.url), "utf8");
+const privacySource = await readFile(new URL("../privacy.html", import.meta.url), "utf8");
+
+for (const [path, label] of [
+  ["index.html", "homepage"], ["doma.html", "Wallet Explorer"], ["rdap.html", "RDAP"],
+  ["docs.html", "Docs"], ["about.html", "About"], ["agent-hub.html", "Agent Hub"],
+  ["domain-report.html", "Domain Intelligence"], ["knowledge.html", "Knowledge"],
+  ["network-pulse.html", "Network Pulse"], ["privacy.html", "Privacy"],
+  ["security.html", "Security"], ["streak.html", "Streak"], ["tlds.html", "TLD Explorer"]
+]) {
+  const html = await readFile(new URL("../" + path, import.meta.url), "utf8");
+  assert.ok(html.includes('/assets/site-shell.js'), label + " must load shared navigation.");
+}
+for (const href of ["/doma.html", "/domain-report.html", "/rdap.html", "/tlds.html",
+  "/network-pulse.html", "/agent-hub.html", "/knowledge.html", "/docs.html"]) {
+  assert.ok(shellSource.includes('"' + href + '"'), "Shared navigation missing " + href);
+}
+assert.match(analyticsSource, /safePageLocation\.search = ''/);
+assert.match(analyticsSource, /page_location: safePageLocation\.toString\(\)/);
+assert.match(activitySource, /value\.timeZone \|\| getTimeZone\(\)/);
+assert.match(activitySource, /dateKeyInZone\(new Date\(\), current\.timeZone\)/);
+assert.match(activitySource, /shiftDayKey\(today, -1\)/);
+assert.match(privacySource, /without URL query parameters or fragments/);
+assert.match(await readFile(new URL("../assets/styles.css", import.meta.url), "utf8"), /\.streak-day\.is-today/);
 for (const path of ["domain-research-guide.html", "doma-domain-index.html", "iana-tld-faq.html"]) {
   assert.ok(sitemap.includes(path), "Missing sitemap URL: " + path);
   assert.ok(llms.includes(path), "Missing llms.txt URL: " + path);
