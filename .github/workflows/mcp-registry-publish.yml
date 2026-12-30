@@ -44,7 +44,7 @@ jobs:
           echo "MCP_PUBLISHER_ARCHIVE=${ARCHIVE}" >> "$GITHUB_ENV"
 
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v3.10.0
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Verify MCP Publisher release
         run: |
@@ -85,7 +85,7 @@ jobs:
           echo "MCP_PUBLISHER_ARCHIVE=${ARCHIVE}" >> "$GITHUB_ENV"
 
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v3.10.0
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Verify MCP Publisher release
         run: |
