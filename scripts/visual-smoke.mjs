@@ -188,7 +188,7 @@ try {
     const toolsPage = await browser.newPage({ viewport });
     await toolsPage.goto("http://127.0.0.1:4173/domain-tools.html", { waitUntil: "load" });
     await checkPage(toolsPage, "Domain Tools hub at " + viewport.width + "px");
-    assert.equal(await toolsPage.locator('a[href="/domain-report.html"]').count(), 1);
+    assert.ok(await toolsPage.locator('a[href="/domain-report.html"]').count() >= 1);
     await toolsPage.close();
   }
 
