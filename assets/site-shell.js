@@ -1,7 +1,7 @@
 /* Shared navigation and responsive menu behavior for every DomainScope page. */
 (() => {
   const links = [
-    ["/market.html", "Market"],
+    ["/market.html", "Market Review"],
     ["/domain-tools.html", "Domain Tools"],
     ["/doma.html", "Wallet Explorer"],
     ["/agent-hub.html", "Agents"]
