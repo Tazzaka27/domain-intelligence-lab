@@ -1,43 +1,49 @@
-# Domain Market data providers
+# Domain Market source policy
 
-Domain Market separates public catalog data, exact-name registrar checks, and protocol activity. A provider that is not configured must be shown as **not connected**, never as unavailable or as a negative availability result.
+Domain Market separates three kinds of evidence. Do not present one as another.
 
-## Current sources
+## Live sources currently enabled
 
-| Source | Role | Credential |
+| Source | What it actually provides | Access |
 |---|---|---|
-| Porkbun | Public TLD price catalog; exact-name availability and price check | Public catalog needs no key. Exact-name check needs read-only API key pair |
-| GoDaddy | Exact-name availability and indicative term pricing | Personal Access Token with `domains.domain:read` |
-| Dynadot | Exact-name availability and registration / renewal / transfer pricing | Restricted API key with Read permission for SEARCH |
-| Namecheap | Direct registrar search handoff only | API integration not enabled |
-| Doma Multi-Chain Subgraph | On-chain token activity, names and market activity signals | Existing `DOMA_API_KEY`, Subgraph read access |
-| IANA | Root-zone TLD registry facts | No key |
+| Porkbun public TLD catalog | Standard registration, renewal and transfer reference prices by extension | Public read-only API; no key |
+| Doma Multi-Chain Subgraph | Indexed token activity used for the seven-day activity sample and activity stream | Server-side `DOMA_API_KEY` |
+| RDAP | Public registration records for a full domain name | Registry RDAP lookup; queried on demand |
+| IANA Root Zone Database | Reference information about delegated TLDs | Public registry reference |
 
-## Vercel environment variables
+Porkbun prices are **extension-level catalog references**, not exact-name quotes. A domain can be premium, excluded from the public standard price, discounted, or subject to taxes and checkout changes. Never label a TLD catalog price as the verified price of a particular domain.
 
-Add these to the Vercel project for **Preview** first. Keep credentials server-side; never add them to browser JavaScript, HTML, Git, or client-visible API responses.
+Doma counts represent the records returned and normalized in the requested sample. They are not search demand, total market volume, completed sales, or a complete ranking of all domain activity.
 
-- `PORKBUN_API_KEY`
-- `PORKBUN_SECRET_API_KEY`
-- `GODADDY_PAT`
-- `DYNADOT_API_KEY`
+An RDAP response with no matching object is not proof that a name is available. Only the registrar's own current search and checkout flow can confirm that.
 
-Use read-only scopes only:
-- Porkbun: `read` permission, no `purchase`, `funding`, DNS write, or account-management scopes.
-- GoDaddy: `domains.domain:read`.
-- Dynadot: Restricted API key set to **Read** / SEARCH only.
+## Registrar hand-offs
 
-After setting credentials, redeploy Preview and test a domain that is not in your account. Confirm each source reports its own availability and prices. Never use an actual registration or purchase endpoint for a check.
+DomainScope currently offers direct search hand-offs to:
+- Porkbun
+- Namecheap
+- Dynadot
+- GoDaddy
 
-## Namecheap limitation
+These are external search links, not live API integrations, endorsements, reseller relationships, or price quotes. The user must verify availability, premium status, currency, renewal and final checkout price at the registrar.
 
-Namecheap's `namecheap.domains.check` requires account credentials and a `ClientIp` value, and the account API configuration has IP allowlist requirements. Vercel's ordinary serverless egress is not guaranteed to be a stable fixed IP. Until static egress is available and whitelisted, DomainScope uses a direct Namecheap search link rather than pretending to have a verified API quote.
+## Why only one live price feed?
 
-## Price comparison rules
+Porkbun's public TLD catalog is the only registrar price feed currently enabled and tested end-to-end. GoDaddy and Dynadot API adapters were removed from the Market page until their credentials, response handling and live behavior can be verified in Preview. Namecheap's API is not enabled.
 
-- Compare registration, renewal, and transfer separately.
-- Preserve each provider's currency and price unit; normalize to USD only when the source provides a known conversion.
-- Mark premium names and indicative prices.
-- A registrar's "available" result is not a guaranteed checkout result; re-check at the registrar.
-- An API timeout, authentication failure, or unconfigured key is not evidence that a domain is available or taken.
-- DomainScope does not process payment or claim a registrar partnership.
+Do not add a registrar to the live comparison UI merely because an API endpoint exists. Require:
+1. documented read-only access;
+2. live Preview request success;
+3. validated availability, premium status, currency and price fields;
+4. explicit handling of missing renewal or transfer values;
+5. an independently tested failure state;
+6. clear source and checked-at labels.
+
+## Safe provider rules
+
+- Keep all API credentials server-side. Never expose keys in browser JavaScript, HTML, Git or API responses.
+- A timeout, authentication failure, rate limit or missing credential is not evidence that a domain is available or taken.
+- Do not infer missing prices as zero.
+- Do not compare prices in different currencies or registration terms without explicit normalization.
+- Do not use a registration endpoint to check availability.
+- DomainScope does not process payments or claim registrar partnerships.
