@@ -444,7 +444,12 @@
     try {
       const response = await fetch("/api/market-insights" + (force ? "?refresh=1" : ""), { headers: { Accept: "application/json" } });
       const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || "Doma market signals are unavailable.");
+      if (!response.ok || !payload.ok) {
+        const error = new Error(payload.error || "Doma market signals are unavailable.");
+        error.code = payload.errorCode || "DOMA_SOURCE_ERROR";
+        error.upstreamStatus = payload.upstreamStatus;
+        throw error;
+      }
       insightPayload = payload;
       renderTrending(payload);
       renderInsights(payload, provider?.prices);
@@ -461,7 +466,7 @@
       renderActivity(null);
       updateSnapshot(null);
       const target = document.getElementById("market-trending-grid");
-      if (target) target.replaceChildren(make("p", "market-empty", error.message || "Doma market signals are temporarily unavailable. No trend data is estimated."));
+      if (target) target.replaceChildren(make("p", "market-empty", (error.message || "Doma market signals are temporarily unavailable. No trend data is estimated.") + (error.code ? " [" + error.code + (error.upstreamStatus ? " · HTTP " + error.upstreamStatus : "") + "]" : "")));
       const stream = document.getElementById("market-stream-state");
       if (stream) stream.textContent = "SOURCE UNAVAILABLE";
     }
