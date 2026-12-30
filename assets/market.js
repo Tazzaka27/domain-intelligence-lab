@@ -25,6 +25,7 @@
   ];
 
   let provider = null;
+  let providers = [];
   let activeFilter = "all";
   let insightPayload = null;
   let pricePayload = null;
@@ -44,6 +45,9 @@
   };
   const porkbunUrl = domain => "https://porkbun.com/products/domains?search=" + encodeURIComponent(domain);
   const getPrice = ext => provider?.prices?.[ext] || null;
+  const getOffers = ext => providers.filter(item => item?.prices?.[ext]).map(item => ({ ...item, price: item.prices[ext] }));
+  const registrarUrl = (item, domain) => item.id === "porkbun" ? porkbunUrl(domain) : (typeof item.searchUrl === "string" ? item.searchUrl.replace("{domain}", encodeURIComponent(domain)) : "");
+  const priceValue = value => value === null || value === undefined ? "Not listed" : formatUsd(value);
   const safeDate = value => {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "Time unavailable" : date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -81,22 +85,52 @@
     }
   }
 
+  function renderRegistrarOffers(domain, extension) {
+    const offers = getOffers(extension);
+    const wrap = make("section", "market-offer-panel");
+    const heading = make("div", "market-offer-heading");
+    heading.append(make("h3", "", "Registrar price comparison"), make("span", "", offers.length + " source" + (offers.length === 1 ? "" : "s")));
+    wrap.append(heading);
+    if (!offers.length) {
+      wrap.append(make("p", "market-empty", "No verified registrar price is available for this extension yet. Check the registrar directly."));
+      return wrap;
+    }
+    const table = make("div", "market-offer-list");
+    offers.forEach(item => {
+      const row = make("article", "market-offer-row");
+      const brand = make("div", "market-offer-brand");
+      brand.append(make("strong", "", item.name || item.id), make("small", "", "Source: " + (item.sourceUrl || "Registrar pricing feed")));
+      const prices = make("div", "market-offer-prices");
+      [["Register", item.price.registration], ["Renew", item.price.renewal], ["Transfer", item.price.transfer]].forEach(pair => {
+        const cell = make("span", "market-offer-price");
+        cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1])));
+        prices.append(cell);
+      });
+      row.append(brand, prices);
+      const url = registrarUrl(item, domain);
+      if (url) {
+        const action = make("a", "market-offer-link", "View at " + (item.name || item.id) + " ↗");
+        action.href = url;
+        action.target = "_blank";
+        action.rel = "noopener noreferrer";
+        row.append(action);
+      }
+      table.append(row);
+    });
+    wrap.append(table);
+    const checked = offers.map(item => item.checkedAt).filter(Boolean).sort().at(-1);
+    if (checked) wrap.append(make("p", "market-offer-footnote", "Source data checked " + safeDate(checked) + ". Standard prices only; premium names and checkout totals may differ."));
+    return wrap;
+  }
+
   function showRdapResult(domain, message, detail, found) {
     const card = make("section", "market-rdap-result");
-    card.append(make("strong", "", message), make("p", "", detail));
-    const actions = make("div", "market-result-actions");
-    const buy = make("a", "market-primary-action", "Check & buy on Porkbun ↗");
-    buy.href = porkbunUrl(domain);
-    buy.target = "_blank";
-    buy.rel = "noopener noreferrer";
-    actions.append(buy);
-    const extension = domain.split(".").slice(1).join(".");
-    if (getPrice(extension)) {
-      const pricingLink = make("a", "", "View ." + extension + " prices");
-      pricingLink.href = "/market/" + encodeURIComponent(extension);
-      actions.append(pricingLink);
-    }
-    card.append(actions);
+    const header = make("div", "market-rdap-heading");
+    const copy = make("div", "market-rdap-copy");
+    copy.append(make("h2", "", domain), make("strong", "", message));
+    header.append(copy, make("span", found ? "market-rdap-status is-record" : "market-rdap-status", found ? "RDAP RECORD FOUND" : "NO RDAP RECORD"));
+    card.append(header, make("p", "", detail));
+    card.append(renderRegistrarOffers(domain, domain.split(".").slice(1).join(".")));
     results.replaceChildren(card);
   }
 
@@ -119,28 +153,42 @@
 
   function renderNameIdeas(name) {
     const group = purpose.value;
-    const available = recommendations.filter(item => (group === "all" || item.group === group) && getPrice(item.ext));
+    const available = recommendations.filter(item => group === "all" || item.group === group);
     if (!available.length) {
-      results.replaceChildren(make("p", "market-empty", "No registrar prices are available for this category right now."));
+      results.replaceChildren(make("p", "market-empty", "No extensions match this category."));
       return;
     }
-    const heading = make("h2", "", "Name ideas for " + name);
-    const intro = make("p", "market-hint", "Compare registration and renewal prices. Check each full name with RDAP; no record does not prove availability.");
+    const heading = make("div", "market-results-heading");
+    heading.append(make("h2", "", "Domain matches for " + name), make("span", "", available.length + " extension options"));
+    const intro = make("p", "market-hint", "Compare source-backed registrar prices below. Availability is checked separately for each full domain.");
     const list = make("div", "market-search-results");
     for (const item of available) {
       const domain = name + "." + item.ext;
-      const price = getPrice(item.ext);
-      const card = make("article", "market-result-card");
-      const copy = make("div");
-      copy.append(make("h3", "", domain), make("p", "", item.text + " Registration " + formatUsd(price.registration) + " · Renewal " + formatUsd(price.renewal) + "."));
+      const offers = getOffers(item.ext);
+      const card = make("article", "market-result-card market-domain-match");
+      const main = make("div", "market-domain-main");
+      const top = make("div", "market-domain-title");
+      top.append(make("h3", "", domain), make("span", "market-category", item.label));
+      main.append(top, make("p", "", item.text));
+      const offerStrip = make("div", "market-domain-offers");
+      if (offers.length) {
+        offers.forEach(offer => {
+          const chip = make("div", "market-domain-offer");
+          chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration)), make("span", "", "registration"));
+          if (offer.price.renewal !== null && offer.price.renewal !== undefined) chip.append(make("span", "", "Renew " + formatUsd(offer.price.renewal)));
+          offerStrip.append(chip);
+        });
+      } else {
+        offerStrip.append(make("span", "market-no-price", "No verified registrar price available"));
+      }
       const actions = make("div", "market-result-actions");
-      const check = make("button", "", "Check RDAP");
+      const check = make("button", "market-check-button", "Check RDAP");
       check.type = "button";
       check.addEventListener("click", () => checkRdap(domain));
       const details = make("a", "", "Price details");
       details.href = "/market/" + encodeURIComponent(item.ext);
       actions.append(check, details);
-      card.append(copy, actions);
+      card.append(main, offerStrip, actions);
       list.append(card);
     }
     results.replaceChildren(heading, intro, list);
@@ -299,8 +347,9 @@
       const payload = await response.json();
       if (!response.ok || !payload.ok || !Array.isArray(payload.providers)) throw new Error(payload.error || "Pricing source unavailable.");
       pricePayload = payload;
-      provider = payload.providers.find(item => item.id === "porkbun") || null;
-      if (!provider) throw new Error("No supported registrar pricing provider returned data.");
+      providers = payload.providers.filter(item => item && item.prices && typeof item.prices === "object");
+      provider = providers.find(item => item.id === "porkbun") || providers[0] || null;
+      if (!providers.length) throw new Error("No supported registrar pricing provider returned data.");
       renderExtensions();
       renderSourceStatus();
       if (insightPayload) renderInsights(insightPayload, provider.prices);
