@@ -153,7 +153,15 @@ try {
         }]
       })
     }));
-    await marketPage.route("**/api/market-insights*", route => route.fulfill({
+    let marketInsightsRequests = 0;
+    let marketRegistryRequests = 0;
+    await marketPage.route("**/api/tld-registry*", route => {
+      marketRegistryRequests += 1;
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, domains: [{ name: "com", status: "active" }] }) });
+    });
+    await marketPage.route("**/api/market-insights*", route => {
+      marketInsightsRequests += 1;
+      return route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
@@ -169,7 +177,7 @@ try {
           { name: "domainscope.eth", eventCount: 1, lastActivity: "2026-12-30T07:30:00.000Z", activityTypes: { TRANSFER: 1 } }
         ],
         recent: [
-          { name: "domainscope.doma", type: "SALE", timestamp: "2026-12-30T07:50:00.000Z", priceUsd: 120 },
+          { name: "domainscope.doma", type: "SALE", timestamp: "2026-12-30T07:50:00.000Z", priceUsd: 120, networkId: "eip155:97477" },
           { name: "domainscope.doma", type: "LISTING", timestamp: "2026-12-30T07:45:00.000Z" },
           { name: "domainscope.eth", type: "TRANSFER", timestamp: "2026-12-30T07:30:00.000Z" }
         ],
@@ -180,7 +188,8 @@ try {
         },
         methodology: "Mocked seven-day activity ranking based on indexed events, not demand."
       })
-    }));
+      });
+    });
     await marketPage.route("**/api/rdap-lookup?*", route => {
       const domain = new URL(route.request().url()).searchParams.get("domain");
       return route.fulfill({
@@ -196,6 +205,13 @@ try {
     await marketPage.getByText(".com", { exact: true }).waitFor();
     await marketPage.getByRole("heading", { name: "domainscope.doma", exact: true }).waitFor();
     await marketPage.getByText("Most active extension", { exact: true }).waitFor();
+    await marketPage.getByText("DOMA + PORKBUN LIVE", { exact: true }).waitFor();
+    await marketPage.getByText("Network eip155:97477", { exact: true }).waitFor();
+    assert.equal(marketRegistryRequests, 0, "IANA registry reference must not overwrite live Doma activity metrics.");
+    assert.equal(await marketPage.getByText("ENS / Base indexer", { exact: true }).count(), 0, "Market must not advertise an unconnected indexer.");
+    await marketPage.locator("#market-radar-refresh").click();
+    await marketPage.waitForFunction(() => document.querySelector("#market-radar-state")?.textContent === "DOMA + PORKBUN LIVE");
+    assert.ok(marketInsightsRequests >= 2, "Market Radar orb must refresh Doma activity.");
     await checkPage(marketPage, "Domain Market at " + viewport.width + "px");
     const marketMenu = marketPage.locator(".ds-mobile-menu-button");
     if (viewport.width <= 760) {
@@ -211,6 +227,9 @@ try {
     await marketPage.getByText("domainscope.com", { exact: true }).waitFor();
     await marketPage.locator("#market-search-results .market-result-card").filter({ hasText: "domainscope.com" }).getByRole("button", { name: "Check RDAP" }).click();
     await marketPage.getByText("No matching RDAP record returned", { exact: true }).waitFor();
+    const rdapDetail = await marketPage.locator(".market-rdap-result > p").textContent();
+    assert.equal((rdapDetail.match(/not proof of availability/gi) || []).length, 1, "RDAP warning must appear once, not repeat.");
+    assert.ok(await marketPage.locator(".market-offer-panel").getByText("Standard .com price reference").count() === 1, "TLD catalog prices must be labeled as standard extension references.");
     const buyHref = await marketPage.locator(".market-registrar-directory .market-registrar-links a").first().getAttribute("href");
     assert.equal(buyHref, "https://porkbun.com/products/domains?search=domainscope.com");
     await marketPage.close();
