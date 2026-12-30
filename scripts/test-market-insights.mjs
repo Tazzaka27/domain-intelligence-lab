@@ -11,7 +11,7 @@ const payload = {
   data: {
     totalItems: 12,
     items: [
-      { id: "1", name: "alpha.doma", type: "SALE", timestamp: "2026-12-30T11:50:00.000Z", priceUsd: 120 },
+      { id: "1", name: "alpha.doma", type: "SALE", timestamp: "2026-12-30T11:50:00.000Z", priceUsd: 120, networkId: "eip155:97477" },
       { id: "2", name: "alpha.doma", type: "LISTING", timestamp: "2026-12-30T11:40:00.000Z" },
       { id: "3", tokenId: "beta.xyz", type: "TRANSFER", timestamp: "2026-12-29T10:00:00.000Z" },
       { id: "4", domainName: "gamma.eth", type: "MINT", timestamp: "2026-12-28T10:00:00.000Z" },
@@ -37,6 +37,7 @@ assert.equal(normalized.trending[0].latestPriceUsd, 120);
 assert.equal(normalized.trending[0].lastActivity, "2026-12-30T11:50:00.000Z");
 assert.equal(normalized.recent[0].name, "alpha.doma");
 assert.equal(normalized.recent[0].priceUsd, 120);
+assert.equal(normalized.recent[0].networkId, "eip155:97477");
 assert.deepEqual(normalized.insights.topSuffix, { suffix: "doma", eventCount: 2 });
 assert.equal(normalized.insights.dailyActivity.length, 7);
 assert.equal(normalized.totalItems, 12);
