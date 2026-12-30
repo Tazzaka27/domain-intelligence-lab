@@ -31,6 +31,8 @@ Allow: /api/tls-inspect
 Allow: /api/domain-https
 Allow: /api/tld-registry
 Allow: /api/doma-names
+Allow: /api/market-pricing
+Allow: /api/market-insights
 
 Sitemap: https://www.domainscopelab.xyz/sitemap.xml
 Sitemap: https://www.domainscopelab.xyz/market-sitemap.xml
