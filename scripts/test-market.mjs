@@ -9,7 +9,8 @@ const payload = {
     com: { registration: "11.08", renewal: "11.08", transfer: "11.08" },
     dev: { registration: "12.00", renewal: "16.00", transfer: "12.00" },
     "eu.com": { registration: "5.00", renewal: "8.00", transfer: "5.00" },
-    unsupported: { registration: "not-a-price", renewal: null, transfer: null }
+    unsupported: { registration: "not-a-price", renewal: null, transfer: null },
+    "77": { registration: "1.00", renewal: "1.00", transfer: "1.00" }
   }
 };
 const provider = normalizePorkbunPricing(payload, { now: 1000 });
@@ -18,14 +19,14 @@ assert.equal(provider.prices.com.registration, "11.08");
 assert.equal(provider.prices.com.renewal, "11.08");
 assert.equal(provider.prices.com.transfer, "11.08");
 assert.equal(provider.prices.unsupported, undefined);
+assert.equal(provider.prices["77"], undefined);
 assert.equal(provider.prices["eu.com"].registration, "5.00");
 
 let calls = 0;
 const fetchImpl = async (url, options) => {
   calls += 1;
   assert.equal(url, PORKBUN_PRICING_URL);
-  assert.equal(options.method, "POST");
-  assert.equal(options.body, "{}");
+  assert.equal(options.method, "GET");
   return { ok: true, json: async () => payload };
 };
 const catalog = await loadMarketPricing({ fetchImpl, now: 10_000 });
@@ -42,7 +43,7 @@ let captured = false;
 const fetched = await fetchPorkbunPricing({
   now: 50,
   fetchImpl: async (_url, options) => {
-    captured = options.method === "POST" && options.body === "{}";
+    captured = options.method === "GET" && options.body === undefined;
     return { ok: true, json: async () => payload };
   }
 });
