@@ -20,6 +20,8 @@ assert.equal(openapi.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
 assert.equal(openapi.info.version, "1.3.1", "OpenAPI version must match the published API contract");
 assert.ok(openapi.paths["/api/market-pricing"], "Domain Market Review pricing endpoint must be documented");
 assert.ok(openapi.paths["/api/market-insights"], "Domain Market Review insights endpoint must be documented");
+assert.ok(openapi.paths["/market.html"], "Domain Market Review static page must be documented");
+assert.ok(openapi.paths["/market/{tld}"], "Domain Market Review TLD detail route must be documented");
 assert.ok(openapi.paths["/api/doma-names"].get.parameters.some(parameter => parameter.name === "q"), "Doma names q alias must be documented");
 assert.ok(llms.includes("/market.html — Domain Market Review"), "llms.txt must describe Domain Market Review");
 assert.ok(llms.includes("/api/market-pricing"), "llms.txt must advertise Market pricing API");
@@ -58,6 +60,7 @@ assert.match(siteShell, /const footerLinks = \[/, "Secondary destinations must b
 assert.match(siteShell, /nav\.innerHTML = footerLinks\.map/, "Shared shell must render the secondary destinations in the footer");
 for (const href of ["/market.html", "/domain-tools.html", "/doma.html", "/agent-hub.html"]) {
   assert.ok(siteShell.includes('"' + href + '"'), "Primary navigation missing " + href);
+assert.ok(siteShell.includes('"/market.html", "Market Review"'), "Primary navigation must use the Domain Market Review label");
 }
 assert.match(app, /fetch\('\/api\/dns-lookup\?domain=/, "Browser DNS tool must use the same-origin API");
 assert.match(app, /readApiJson\(response, .DNS lookup is temporarily unavailable/, "Homepage DNS errors must use a readable fallback and retry action");
