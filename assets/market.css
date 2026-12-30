@@ -435,3 +435,46 @@
   .market-offer-prices{max-width:100%}
   .market-offer-link{width:auto}
 }
+
+
+/* Final typography and spacing for standard TLD price reference */
+.market-offer-row{
+  grid-template-columns:minmax(0,19%) minmax(0,1fr) minmax(132px,140px);
+  gap:16px;
+  padding:16px 14px;
+}
+.market-offer-brand{padding-right:4px}
+.market-offer-brand strong{font-size:13px;line-height:1.35}
+.market-offer-brand small{
+  max-width:17ch;
+  margin-top:6px;
+  font-size:10px;
+  line-height:1.5;
+  letter-spacing:.01em;
+  color:var(--ds-muted);
+  overflow-wrap:normal;
+}
+.market-offer-prices{gap:clamp(10px,1.5vw,20px);align-items:center}
+.market-offer-price small{font-size:10px;line-height:1.4;margin-bottom:3px}
+.market-offer-price strong{font-size:clamp(14px,1.25vw,17px);line-height:1.25}
+.market-offer-link{
+  min-height:44px;
+  padding:9px 10px;
+  font-size:10px;
+  letter-spacing:0;
+  border-radius:9px;
+}
+.market-offer-footnote{margin:13px 14px 2px;max-width:76ch;font-size:11px;line-height:1.65}
+.market-offer-heading{margin-bottom:12px}
+@media(max-width:980px){
+  .market-offer-row{grid-template-columns:minmax(0,1fr);gap:14px;padding:15px}
+  .market-offer-brand small{max-width:none}
+  .market-offer-prices{max-width:100%}
+  .market-offer-link{justify-self:start;min-width:140px}
+  .market-offer-footnote{margin:12px 2px 0}
+}
+@media(max-width:440px){
+  .market-offer-prices{gap:7px}
+  .market-offer-price small{font-size:9px}
+  .market-offer-price strong{font-size:13px}
+}
