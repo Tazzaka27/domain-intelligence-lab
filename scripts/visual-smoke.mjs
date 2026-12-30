@@ -260,6 +260,28 @@ try {
     await toolsPage.close();
   }
 
+  const offlineMarket = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  let unexpectedRegistryFallback = 0;
+  await offlineMarket.route("**/api/market-pricing", route => route.fulfill({
+    status: 503, contentType: "application/json",
+    body: JSON.stringify({ ok: false, errorCode: "PORKBUN_TIMEOUT", error: "Catalog temporarily unavailable." })
+  }));
+  await offlineMarket.route("**/api/market-insights*", route => route.fulfill({
+    status: 503, contentType: "application/json",
+    body: JSON.stringify({ ok: false, errorCode: "DOMA_TIMEOUT", error: "Doma temporarily unavailable." })
+  }));
+  await offlineMarket.route("**/api/tld-registry*", route => {
+    unexpectedRegistryFallback += 1;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, domains: [{ name: "com", status: "active" }] }) });
+  });
+  await offlineMarket.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
+  await offlineMarket.locator("#market-stat-events").getByText("Offline", { exact: true }).waitFor();
+  await offlineMarket.locator("#market-stat-price-count").getByText("Offline", { exact: true }).waitFor();
+  assert.equal(await offlineMarket.locator("#market-stat-names").textContent(), "—", "IANA TLD counts must not be substituted for Doma active-name counts.");
+  assert.equal(unexpectedRegistryFallback, 0, "Market must not call IANA as a fallback for Doma metrics.");
+  assert.equal(await offlineMarket.getByText(/Doma temporarily unavailable/).count(), 1, "Doma outage must be visible without synthetic market data.");
+  await offlineMarket.close();
+
   const reportPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await reportPage.route("**/api/dns-lookup?*", route => {
     const query = new URL(route.request().url()).searchParams;
