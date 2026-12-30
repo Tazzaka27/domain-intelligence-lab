@@ -16,6 +16,14 @@
     if (!response.ok || !data?.ok) throw new Error(data?.error || "Source temporarily unavailable.");
     return data;
   }
+  function dnsEvidenceStatus(records) {
+    if (!Array.isArray(records) || records.length === 0) return null;
+    const conclusiveStates = new Set(["answer", "nodata", "nxdomain"]);
+    const inconclusive = records.filter(record => !conclusiveStates.has(record?.resolution?.state)).length;
+    if (inconclusive === 0) return "observed";
+    if (inconclusive === records.length) return "inconclusive";
+    return "partial";
+  }
   function statusLine(source, state, checkedAt, error) {
     return { source, state, checkedAt: checkedAt || null, ...(error ? { error } : {}) };
   }
@@ -67,8 +75,8 @@
         base: ecosystem ? { status: ecosystem.base?.status || "unavailable", chainId: 8453, source: ecosystem.source, asOf: ecosystem.base?.asOf || null, exact: ecosystem.exact?.data?.namespace === "basenames" ? ecosystem.exact.data : null, relatedNames: ecosystem.base?.items || [] } : { status: "unavailable" }
       },
       observations: {
-        dns: dns ? { status: "observed", source: dns.source, checkedAt: dns.checkedAt, records: dns.records, methodology: dns.methodology } : { status: "unavailable", error: results.errors.dns || null },
-        emailAuthentication: dmarc ? { status: "observed", checkedAt: dmarc.checkedAt, mxAnswers: (dns?.records || []).find(r => r.type === "MX")?.answers || [], spfAnswers: (dns?.records || []).find(r => r.type === "TXT")?.answers?.filter(a => /^v=spf1\b/i.test(a.data || "")) || [], dmarcDnsStatus: (dmarc.records || []).find(r => r.type === "TXT")?.status ?? null, dmarcAnswers: (dmarc.records || []).find(r => r.type === "TXT")?.answers || [], note: "Presence check only. The DNS status and answer set distinguish a returned record, an empty answer, and resolver errors; this does not validate DMARC policy or DKIM selectors." } : { status: "partial", error: results.errors.dmarc || null },
+        dns: dns ? { status: dnsEvidenceStatus(dns.records) || "observed", source: dns.source, checkedAt: dns.checkedAt, records: dns.records, methodology: dns.methodology } : { status: "unavailable", error: results.errors.dns || null },
+        emailAuthentication: dmarc ? { status: dnsEvidenceStatus([...(dns?.records || []).filter(r => r.type === "MX" || r.type === "TXT"), ...(dmarc.records || [])]) || "observed", checkedAt: dmarc.checkedAt, mxAnswers: (dns?.records || []).find(r => r.type === "MX")?.answers || [], spfAnswers: (dns?.records || []).find(r => r.type === "TXT")?.answers?.filter(a => /^v=spf1\b/i.test(a.data || "")) || [], dmarcDnsStatus: (dmarc.records || []).find(r => r.type === "TXT")?.status ?? null, dmarcAnswers: (dmarc.records || []).find(r => r.type === "TXT")?.answers || [], note: "Presence check only. The DNS status and answer set distinguish a returned record, an empty answer, and resolver errors; this does not validate DMARC policy or DKIM selectors." } : { status: "partial", error: results.errors.dmarc || null },
         https: https ? { status: "observed", checkedAt: https.checkedAt, reachable: https.httpsReachable, httpStatus: https.httpStatus, note: https.note } : { status: "unavailable", error: results.errors.https || null },
         tls: tls?.tlsAvailable ? { status: "observed", source: "DomainScope pinned TLS certificate inspector", checkedAt: tls.checkedAt, address: tls.address, protocol: tls.protocol, cipher: tls.cipher, certificate: tls.certificate, note: tls.note } : { status: "unavailable", checkedAt: tls?.checkedAt || null, error: tls?.note || results.errors.tls || "TLS certificate unavailable" },
         tld: tld ? { status: "observed", source: tld.sourceUrl, sourceGeneratedAt: tld.sourceGeneratedAt, retrievedAt: tld.retrievedAt, record: tld.record || null } : { status: "unavailable", error: results.errors.tld || null }
@@ -119,7 +127,7 @@
       const data = results[key];
       results.sources[key] = statusLine(
         key === "dns" || key === "dmarc" ? "Google Public DNS-over-HTTPS" : key === "https" ? "DomainScope guarded HTTPS checker" : key === "tls" ? "DomainScope pinned TLS certificate inspector" : key === "doma" ? "Doma Mainnet Subgraph" : key === "ecosystem" ? "Goldsky ENS Indexer API" : "IANA Root Zone Database",
-        data && (key !== "tls" || data.tlsAvailable) ? "success" : "unavailable",
+        data && (key !== "tls" || data.tlsAvailable) ? (key === "dns" || key === "dmarc" ? dnsEvidenceStatus(data.records) || "success" : "success") : "unavailable",
         data?.checkedAt || data?.retrievedAt || null,
         results.errors[key] || null
       );

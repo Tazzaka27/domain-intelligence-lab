@@ -3,6 +3,7 @@ import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { DNS_QUERY_NAME } from "../lib/dns-name.js";
 import { consumeRateLimit } from "../lib/guard.js";
+import { combineDnsEvidenceStatus, dnsEvidenceStatus } from "../lib/dns-evidence.js";
 
 import domaStatusHandler from "./doma-schema.js";
 import domaNamesHandler from "./doma-names.js";
@@ -343,9 +344,12 @@ const handler = createMcpHandler((server) => {
           base: successful(ecosystem) ? { status: ecosystem.data.base?.status || "unavailable", chainId: 8453, network: "base", namespace: "basenames", source: ecosystem.data.source, asOf: ecosystem.data.base?.asOf || null, exact: ecosystem.data.exact?.data?.namespace === "basenames" ? ecosystem.data.exact.data : null, relatedNames: ecosystem.data.base?.items || [] } : { status: "unavailable", error: ecosystem.data?.error || "Source unavailable" }
         },
         observations: {
-          dns: successful(dns) ? { status: "observed", source: dns.data.source, checkedAt: dns.data.checkedAt, records: dns.data.records, methodology: dns.data.methodology } : { status: "unavailable", error: dns.data?.error || "Source unavailable" },
+          dns: successful(dns) ? { status: dnsEvidenceStatus(dns.data.records) || "observed", source: dns.data.source, checkedAt: dns.data.checkedAt, records: dns.data.records, methodology: dns.data.methodology } : { status: "unavailable", error: dns.data?.error || "Source unavailable" },
           emailAuthentication: successful(dmarc) && successful(dns) ? {
-            status: "observed",
+            status: combineDnsEvidenceStatus([
+              (dns.data.records || []).filter(item => item.type === "MX" || item.type === "TXT"),
+              dmarc.data.records || []
+            ]) || "observed",
             checkedAt: dmarc.data.checkedAt,
             mxAnswers: (dns.data.records || []).find(item => item.type === "MX")?.answers || [],
             spfAnswers: (dns.data.records || []).find(item => item.type === "TXT")?.answers?.filter(item => /^v=spf1\b/i.test(item.data || "")) || [],
@@ -365,7 +369,7 @@ const handler = createMcpHandler((server) => {
         },
         relationships: { domaNameSearch: successful(doma) ? doma.data.items || [] : [], note: "Search-result similarity does not establish common ownership or a legal relationship." },
         provenance: [
-          { source: "Google Public DNS-over-HTTPS", status: successful(dns) ? "success" : "unavailable", checkedAt: dns.data?.checkedAt || null },
+          { source: "Google Public DNS-over-HTTPS", status: successful(dns) ? ((dnsEvidenceStatus(dns.data.records) === "observed") ? "success" : dnsEvidenceStatus(dns.data.records) || "success") : "unavailable", checkedAt: dns.data?.checkedAt || null },
           { source: "Doma Mainnet Subgraph", status: successful(doma) ? "success" : "unavailable", checkedAt: doma.data?.checkedAt || null },
           { source: "DomainScope guarded HTTPS checker", status: successful(https) ? "success" : "unavailable", checkedAt: https.data?.checkedAt || null },
           { source: "DomainScope pinned TLS certificate inspector", status: successful(tls) && tls.data?.tlsAvailable ? "success" : "unavailable", checkedAt: tls.data?.checkedAt || null },

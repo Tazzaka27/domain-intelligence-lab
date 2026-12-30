@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { dnsEvidenceStatus, combineDnsEvidenceStatus } from "../lib/dns-evidence.js";
+const record = state => ({ resolution: { state } });
+assert.equal(dnsEvidenceStatus([record("inconclusive"), record("inconclusive")]), "inconclusive");
+assert.equal(dnsEvidenceStatus([record("answer"), record("inconclusive")]), "partial");
+assert.equal(dnsEvidenceStatus([record("answer"), record("nodata"), record("nxdomain")]), "observed");
+assert.equal(dnsEvidenceStatus([record("servfail"), record("refused")]), "inconclusive");
+assert.equal(dnsEvidenceStatus([record("nxdomain"), record("servfail")]), "partial");
+assert.equal(combineDnsEvidenceStatus([[record("nodata")], [record("nxdomain")]]), "observed");
+assert.equal(dnsEvidenceStatus([]), null);
+console.log("DNS evidence aggregation tests passed (all, partial, none; NODATA/NXDOMAIN remain conclusive).");

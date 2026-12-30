@@ -171,14 +171,119 @@
       ],
       "properties": {
         "dns": {
-          "type": "object"
+          "type": "object",
+          "description": "Point-in-time DNS observations. observed means no queried record is inconclusive; partial means some are inconclusive; inconclusive means all returned record queries are inconclusive. NODATA and NXDOMAIN are valid conclusive DNS responses, not resolver failures.",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "partial",
+                "inconclusive",
+                "unavailable"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "checkedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "records": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "resolution": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "answer",
+                          "nodata",
+                          "nxdomain",
+                          "servfail",
+                          "formerr",
+                          "notimp",
+                          "refused",
+                          "other_rcode",
+                          "inconclusive"
+                        ]
+                      },
+                      "rcode": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "rcodeName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "hasAnswers": {
+                        "type": "boolean"
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "resolution"
+                ],
+                "additionalProperties": true
+              }
+            },
+            "methodology": {
+              "type": "string"
+            },
+            "error": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
         },
         "emailAuthentication": {
           "type": "object",
           "description": "Point-in-time email-authentication DNS presence checks. Empty answers and DNS response status are preserved so absence is not confused with resolver failure.",
           "properties": {
             "status": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "observed",
+                "partial",
+                "inconclusive",
+                "unavailable"
+              ],
+              "description": "Aggregated across MX, SPF TXT and DMARC TXT queries. NODATA and NXDOMAIN are conclusive DNS responses; only records with resolver-inconclusive states affect this status."
             },
             "checkedAt": {
               "type": "string",
@@ -252,8 +357,11 @@
             "type": "string",
             "enum": [
               "success",
+              "partial",
+              "inconclusive",
               "unavailable"
-            ]
+            ],
+            "description": "For DNS provenance, success means no queried DNS record was inconclusive; partial means some were inconclusive; inconclusive means all queried records were inconclusive. Other sources retain success/unavailable."
           },
           "checkedAt": {
             "type": [
