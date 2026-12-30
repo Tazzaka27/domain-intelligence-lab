@@ -32,7 +32,7 @@
       ? "/market.html"
       : path === "/doma.html" ? "/doma.html"
         : path === "/agent-hub.html" ? "/agent-hub.html"
-          : domainToolPaths.has(path) || path.startsWith("/tld/") ? "/domain-report.html" : "";
+          : domainToolPaths.has(path) || path.startsWith("/tld/") ? "/domain-tools.html" : "";
     nav.innerHTML = links.map(([href, label]) =>
       '<a href="' + href + '"' + (href === current ? ' aria-current="page"' : '') + '>' + label + '</a>'
     ).join("");

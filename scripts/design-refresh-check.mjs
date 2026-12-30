@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 const pages = [
   "index.html", "about.html", "agent-hub.html", "docs.html",
-  "domain-report.html", "knowledge.html", "network-pulse.html",
+  "domain-report.html", "domain-tools.html", "knowledge.html", "market.html", "network-pulse.html",
   "privacy.html", "rdap.html", "research.html", "security.html",
   "streak.html", "tlds.html", "doma.html"
 ];
@@ -26,7 +26,7 @@ for (let i = 0; i < pages.length; i += 1) {
     pages[i] + " must retain the original site stylesheet");
   if (pages[i] !== "research.html") {
     assert.ok(htmlPages[i].includes('<nav class="main-nav" aria-label="Main navigation">'), pages[i] + " must contain static main navigation");
-    for (const label of ["Wallet Explorer","Domain Intelligence","TLD Explorer","Network Pulse","Agent Hub","Knowledge","Docs"]) {
+    for (const label of ["Market","Domain Tools","Wallet Explorer","Agents"]) {
       assert.ok(htmlPages[i].includes(">" + label + "</a>"), pages[i] + " is missing navigation link " + label);
     }
     assert.ok(htmlPages[i].includes('<nav class="ds-footer-links" aria-label="Footer">'), pages[i] + " must contain static footer navigation");
