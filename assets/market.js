@@ -476,7 +476,12 @@
     try {
       const response = await fetch("/api/market-pricing", { headers: { Accept: "application/json" } });
       const payload = await response.json();
-      if (!response.ok || !payload.ok || !Array.isArray(payload.providers)) throw new Error(payload.error || "Pricing source unavailable.");
+      if (!response.ok || !payload.ok || !Array.isArray(payload.providers)) {
+        const error = new Error(payload.error || "Pricing source unavailable.");
+        error.code = payload.errorCode || "REGISTRAR_PRICING_UNAVAILABLE";
+        error.upstreamStatus = payload.upstreamStatus;
+        throw error;
+      }
       pricePayload = payload;
       providers = payload.providers.filter(item => item && item.prices && typeof item.prices === "object");
       provider = providers.find(item => item.id === "porkbun") || providers[0] || null;
@@ -485,8 +490,8 @@
       renderSourceStatus();
       if (insightPayload) renderInsights(insightPayload, provider.prices);
     } catch (error) {
-      if (sourceStatus) sourceStatus.textContent = "PORKBUN PRICE SOURCE UNAVAILABLE";
-      grid.replaceChildren(make("p", "market-empty", error.message || "Registrar prices are temporarily unavailable. No estimated prices are shown."));
+      if (sourceStatus) sourceStatus.textContent = "REGISTRAR PRICE FEED OFFLINE";
+      grid.replaceChildren(make("p", "market-empty", (error.message || "Registrar prices are temporarily unavailable. No estimated prices are shown.") + (error.code ? " [" + error.code + (error.upstreamStatus ? " · HTTP " + error.upstreamStatus : "") + "]" : "")));
       renderSourceStatus();
       loadRegistrySnapshot();
     }
