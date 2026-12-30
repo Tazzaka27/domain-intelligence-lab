@@ -72,7 +72,7 @@ const detail = renderMarketDetail({
   }
 });
 assert.match(detail, /Domain Market Review: \.com Registration/);
-assert.match(detail, /Market Market Review/, "Server-rendered TLD page must not retain the legacy Market navigation label");
+assert.doesNotMatch(detail, />Market<\\/a>/, "Server-rendered TLD page must not retain the legacy Market navigation label");
 assert.match(detail, /href=\\\"\\/market\.html\\\" aria-current=\\\"page\\\">Market Review<\\/a>/,
   "Server-rendered TLD navigation must use the exact Domain Market Review label");
 assert.match(detail, /\.com domain prices/);
