@@ -43,8 +43,15 @@ const sessionId = initialized.response.headers.get("mcp-session-id");
 await rpc("notifications/initialized", null, {}, sessionId);
 const listed = await rpc("tools/list", 2, {}, sessionId);
 const current = (listed.result?.tools || [])
-  .map(({ name, title, annotations, inputSchema }) => ({ name, title, annotations, inputSchema }))
+  .map(({ name, title, annotations, inputSchema, outputSchema }) => ({ name, title, annotations, inputSchema, outputSchema }))
   .sort((a, b) => a.name.localeCompare(b.name));
+
+const health = await rpc("tools/call", 3, { name: "domainscope_health", arguments: {} }, sessionId);
+const healthResult = health.result;
+assert.ok(healthResult?.structuredContent?.data && typeof healthResult.structuredContent.data === "object",
+  "MCP tool calls must include machine-readable structuredContent.data");
+assert.deepEqual(JSON.parse(healthResult.content[0].text), healthResult.structuredContent.data,
+  "Structured output must preserve the existing JSON text result for legacy clients");
 
 const fixturePath = new URL("./fixtures/mcp-tools.json", import.meta.url);
 if (process.argv.includes("--write-fixture")) {
