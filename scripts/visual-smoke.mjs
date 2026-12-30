@@ -51,7 +51,7 @@ async function checkPage(page, label) {
 }
 
 try {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+  for (const viewport of [{ width: 320, height: 780 }, { width: 390, height: 844 }, { width: 1280, height: 900 }]) {
     const page = await browser.newPage({ viewport });
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "load" });
     await page.waitForTimeout(150);
@@ -114,15 +114,17 @@ try {
     await page.close();
   }
 
-  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  for (const path of ["/agent-hub.html", "/privacy.html", "/rdap.html", "/security.html", "/streak.html"]) {
-    await mobile.goto("http://127.0.0.1:4173" + path, { waitUntil: "load" });
-    await mobile.locator(".ds-mobile-menu-button").waitFor({ state: "visible" });
-    await mobile.locator(".ds-mobile-menu-button").click();
-    await mobile.locator(".main-nav").waitFor({ state: "visible" });
-    await checkPage(mobile, path);
+  for (const width of [320, 390]) {
+    const mobile = await browser.newPage({ viewport: { width, height: 844 } });
+    for (const path of ["/agent-hub.html", "/privacy.html", "/rdap.html", "/security.html", "/streak.html"]) {
+      await mobile.goto("http://127.0.0.1:4173" + path, { waitUntil: "load" });
+      await mobile.locator(".ds-mobile-menu-button").waitFor({ state: "visible" });
+      await mobile.locator(".ds-mobile-menu-button").click();
+      await mobile.locator(".main-nav").waitFor({ state: "visible" });
+      await checkPage(mobile, path + " at " + width + "px");
+    }
+    await mobile.close();
   }
-  await mobile.close();
 
   const reportPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await reportPage.route("**/api/dns-lookup?*", route => {
@@ -285,7 +287,7 @@ try {
   assert.ok(walletMetrics.scrollWidth <= walletMetrics.width, "Wallet Explorer must not overflow horizontally at 390px.");
   await walletPage.close();
 
-  process.stdout.write("Responsive browser and wallet data-quality checks passed at 390px and 1280px.\n");
+  process.stdout.write("Responsive browser and wallet data-quality checks passed at 320px, 390px and 1280px.\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));

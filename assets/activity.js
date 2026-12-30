@@ -5,7 +5,22 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
   window.dataLayer = window.dataLayer || [];
   window.gtag = function(){ window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
-  window.gtag('config', 'G-VR7TWXEDL4');
+  const safePageLocation = new URL(window.location.href);
+  safePageLocation.search = '';
+  safePageLocation.hash = '';
+  let safePageReferrer = '';
+  try {
+    if (document.referrer) {
+      const referrer = new URL(document.referrer);
+      referrer.search = '';
+      referrer.hash = '';
+      safePageReferrer = referrer.toString();
+    }
+  } catch (_) {}
+  window.gtag('config', 'G-VR7TWXEDL4', {
+    page_location: safePageLocation.toString(),
+    page_referrer: safePageReferrer
+  });
   const gaScript = document.createElement('script');
   gaScript.async = true;
   gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-VR7TWXEDL4';
@@ -14,43 +29,57 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
 
 (() => {
   const KEY = 'domainscope.activity.v1';
+  const getTimeZone = () => {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }
+    catch (_) { return 'UTC'; }
+  };
+  const dateKeyInZone = (date, timeZone) => {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(date);
+    const part = type => parts.find(item => item.type === type)?.value || '';
+    return part('year') + '-' + part('month') + '-' + part('day');
+  };
+  const shiftDayKey = (key, amount) => {
+    const date = new Date(key + 'T12:00:00Z');
+    date.setUTCDate(date.getUTCDate() + amount);
+    return date.toISOString().slice(0, 10);
+  };
   const read = () => {
     try {
       const value = JSON.parse(localStorage.getItem(KEY) || '{}');
       const lastCheckIn = value.lastCheckIn || null;
-      const today = new Date();
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() - 1);
-      const key = date => {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return year + '-' + month + '-' + day;
-      };
-      const isCurrentStreak = lastCheckIn === key(today) || lastCheckIn === key(yesterday);
+      const logs = Array.isArray(value.logs) ? value.logs : [];
+      const checkIns = Array.isArray(value.checkIns)
+        ? value.checkIns
+        : logs.filter(item => item.label === 'Daily check-in' && item.day).map(item => item.day);
+      if (lastCheckIn && !checkIns.includes(lastCheckIn)) checkIns.push(lastCheckIn);
+      // Lock the calendar to the first recorded IANA timezone so travel/DST changes
+      // cannot move an existing check-in across a day boundary.
+      const timeZone = value.timeZone || getTimeZone();
+      const todayKey = dateKeyInZone(new Date(), timeZone);
+      const yesterdayKey = shiftDayKey(todayKey, -1);
+      const isCurrentStreak = lastCheckIn === todayKey || lastCheckIn === yesterdayKey;
       return {
+        timeZone,
         lastCheckIn,
         streak: isCurrentStreak ? Number(value.streak) || 0 : 0,
         longest: Number(value.longest) || 0,
-        logs: Array.isArray(value.logs) ? value.logs : []
+        logs,
+        checkIns: [...new Set(checkIns)].slice(-365)
       };
     } catch (_) {
-      return { lastCheckIn: null, streak: 0, longest: 0, logs: [] };
+      return { timeZone: getTimeZone(), lastCheckIn: null, streak: 0, longest: 0, logs: [], checkIns: [] };
     }
   };
   const save = data => {
     try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
     catch (_) { return false; }
   };
-  const dayKey = date => {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return y + '-' + m + '-' + d;
-  };
+  const dayKey = (date, timeZone) => dateKeyInZone(date, timeZone || state.timeZone);
   const addLog = (label, data) => {
     const now = new Date();
-    data.logs.unshift({ label, at: now.toISOString(), day: dayKey(now) });
+    data.logs.unshift({ label, at: now.toISOString(), day: dayKey(now, data.timeZone) });
     data.logs = data.logs.slice(0, 50);
     save(data);
   };
@@ -59,7 +88,7 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
     (location.pathname.split('/').pop() || 'Home').replace('.html', '').replace(/[-_]/g, ' ');
   if (!document.body.dataset.activityVisited) {
     document.body.dataset.activityVisited = 'true';
-    const today = dayKey(new Date());
+    const today = dayKey(new Date(), state.timeZone);
     if (!state.logs.some(item => item.day === today && item.label === 'Visited ' + pageName)) {
       addLog('Visited ' + pageName, state);
     }
@@ -79,11 +108,21 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
       const weekTrack = document.querySelector('[data-week-track]');
       const weekLabel = document.querySelector('[data-week-label]');
       const rewardCard = document.querySelector('[data-streak-reward]');
-      const progress = current.streak >= 7 ? 7 : current.streak;
-      if (weekLabel) weekLabel.textContent = progress + ' of 7 check-in days';
-      if (weekTrack) weekTrack.innerHTML = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day, index) =>
-        '<div class="streak-day ' + (index < progress ? 'is-done' : '') + (index === progress - 1 && progress ? ' is-latest' : '') + '"><span>' + day + '</span><b>' + (index < progress ? '✓' : (index + 1)) + '</b></div>'
-      ).join('');
+      const todayKey = dayKey(new Date(), current.timeZone);
+      const weekStartKey = shiftDayKey(todayKey, -((new Date(todayKey + 'T12:00:00Z').getUTCDay() + 6) % 7));
+      const checkedDays = new Set(current.checkIns || []);
+      const weekDays = Array.from({ length: 7 }, (_, index) => {
+        const key = shiftDayKey(weekStartKey, index);
+        const date = new Date(key + 'T12:00:00Z');
+        return { date, key, checked: checkedDays.has(key), isToday: key === todayKey };
+      });
+      const weeklyCheckins = weekDays.filter(day => day.checked).length;
+      if (weekLabel) weekLabel.textContent = weeklyCheckins + ' of 7 check-in days';
+      if (weekTrack) weekTrack.innerHTML = weekDays.map(day => {
+        const weekday = day.date.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' });
+        const classes = ['streak-day', day.checked ? 'is-done' : '', day.isToday ? 'is-today' : ''].filter(Boolean).join(' ');
+        return '<div class="' + classes + '" aria-label="' + weekday + ' ' + day.date.getUTCDate() + (day.checked ? ', checked in' : ', not checked in') + '"><span>' + weekday + '</span><b>' + (day.checked ? '✓' : day.date.getUTCDate()) + '</b></div>';
+      }).join('');
       if (rewardCard) {
         const unlocked = current.streak >= 7;
         rewardCard.classList.toggle('is-unlocked', unlocked);
@@ -96,20 +135,20 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
             new Date(item.at).toLocaleString() + '</time></li>').join('')
         : '<li class="activity-empty">Your activity will appear here.</li>';
       if (checkButton) {
-        const done = current.lastCheckIn === dayKey(new Date());
+        const done = current.lastCheckIn === dayKey(new Date(), current.timeZone);
         checkButton.disabled = done;
         checkButton.textContent = done ? 'Checked in today' : 'Check in for today';
       }
     };
     if (checkButton) checkButton.addEventListener('click', () => {
       const current = read();
-      const today = dayKey(new Date());
+      const today = dayKey(new Date(), current.timeZone);
       if (current.lastCheckIn === today) return;
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      current.streak = current.lastCheckIn === dayKey(yesterday) ? current.streak + 1 : 1;
+      const yesterday = shiftDayKey(today, -1);
+      current.streak = current.lastCheckIn === yesterday ? current.streak + 1 : 1;
       current.longest = Math.max(current.longest, current.streak);
       current.lastCheckIn = today;
+      current.checkIns = [...new Set([...(current.checkIns || []), today])].slice(-365);
       addLog('Daily check-in', current);
       if (current.streak === 7) addLog('Unlocked Week One streak reward', current);
       render();

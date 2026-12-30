@@ -25,6 +25,34 @@ async function requestPage(page, method = "GET") {
 
 const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
 const llms = await readFile(new URL("../llms.txt", import.meta.url), "utf8");
+const agentSource = await readFile(new URL("../api/agent-pages.js", import.meta.url), "utf8");
+const shellSource = await readFile(new URL("../assets/site-shell.js", import.meta.url), "utf8");
+const activitySource = await readFile(new URL("../assets/activity.js", import.meta.url), "utf8");
+const analyticsSource = await readFile(new URL("../assets/analytics.js", import.meta.url), "utf8");
+const privacySource = await readFile(new URL("../privacy.html", import.meta.url), "utf8");
+
+for (const [path, label] of [
+  ["index.html", "homepage"], ["doma.html", "Wallet Explorer"], ["rdap.html", "RDAP"],
+  ["docs.html", "Docs"], ["about.html", "About"], ["agent-hub.html", "Agent Hub"],
+  ["domain-report.html", "Domain Intelligence"], ["knowledge.html", "Knowledge"],
+  ["network-pulse.html", "Network Pulse"], ["privacy.html", "Privacy"],
+  ["security.html", "Security"], ["streak.html", "Streak"], ["tlds.html", "TLD Explorer"]
+]) {
+  const html = await readFile(new URL("../" + path, import.meta.url), "utf8");
+  assert.ok(html.includes('/assets/site-shell.js'), label + " must load shared navigation.");
+}
+for (const href of ["/doma.html", "/domain-report.html", "/rdap.html", "/tlds.html",
+  "/network-pulse.html", "/agent-hub.html", "/knowledge.html", "/docs.html"]) {
+  assert.ok(shellSource.includes('"' + href + '"'), "Shared navigation missing " + href);
+}
+assert.match(analyticsSource, /safePageLocation\.search = ''/);
+assert.match(analyticsSource, /page_location: safePageLocation\.toString\(\)/);
+assert.match(analyticsSource, /page_referrer: safePageReferrer/);
+assert.match(activitySource, /value\.timeZone \|\| getTimeZone\(\)/);
+assert.match(activitySource, /dayKey\(new Date\(\), current\.timeZone\)/);
+assert.match(activitySource, /shiftDayKey\(today, -1\)/);
+assert.match(privacySource, /without URL query parameters or fragments/);
+assert.match(await readFile(new URL("../assets/styles.css", import.meta.url), "utf8"), /\.streak-day\.is-today/);
 for (const path of ["domain-research-guide.html", "doma-domain-index.html", "iana-tld-faq.html"]) {
   assert.ok(sitemap.includes(path), "Missing sitemap URL: " + path);
   assert.ok(llms.includes(path), "Missing llms.txt URL: " + path);
@@ -37,7 +65,9 @@ assert.equal(guide.headers["Cache-Control"], "public, max-age=0, s-maxage=86400,
 assert.match(guide.body, /example\.com/);
 assert.match(guide.body, /14 August 1995/);
 assert.match(guide.body, /TLS 1\.3/);
-assert.doesNotMatch(guide.body, /<script\b/i, "Agent guide must not require JavaScript.");
+assert.ok(guide.body.includes('src="/assets/analytics.js"'), "Agent guide must load GA4 measurement.");
+assert.ok(guide.body.includes('src="/assets/site-shell.js"'), "Agent guide must load the shared responsive menu.");
+assert.doesNotMatch(guide.body, /<script(?![^>]*\bsrc=)[^>]*>/i, "Agent guide must not add inline JavaScript.");
 
 const originalDomaKey = process.env.DOMA_API_KEY;
 delete process.env.DOMA_API_KEY;
@@ -47,7 +77,10 @@ assert.equal(doma.statusCode, 503);
 assert.equal(doma.headers["Cache-Control"], "no-store");
 assert.match(doma.body, /Doma domain index/);
 assert.match(doma.body, /Live Doma data unavailable/);
-assert.doesNotMatch(doma.body, /<script\b/i);
+assert.ok(doma.body.includes('src="/assets/analytics.js"'));
+assert.ok(doma.body.includes('src="/assets/site-shell.js"'));
+assert.doesNotMatch(doma.body, /<script(?![^>]*\bsrc=)[^>]*>/i);
+assert.ok(agentSource.includes('class="table-scroll" role="region" aria-label="Doma domain index table"'));
 
 // An IANA upstream failure must produce a non-cacheable 503, never a cached success page.
 globalThis.fetch = async () => new Response("upstream unavailable", { status: 503 });
@@ -95,7 +128,10 @@ try {
   assert.match(faq.body, /Top-level domain FAQ/);
   assert.match(faq.body, /XYZ\.COM LLC/);
   assert.match(faq.body, /\.xyz/);
-  assert.doesNotMatch(faq.body, /<script\b/i);
+  assert.ok(faq.body.includes('class="table-scroll" role="region" aria-label="IANA TLD FAQ data table"'));
+  assert.ok(faq.body.includes('src="/assets/analytics.js"'));
+  assert.ok(faq.body.includes('src="/assets/site-shell.js"'));
+  assert.doesNotMatch(faq.body, /<script(?![^>]*\bsrc=)[^>]*>/i);
 } finally {
   globalThis.fetch = originalFetch;
 }

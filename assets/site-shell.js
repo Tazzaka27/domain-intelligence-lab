@@ -1,8 +1,24 @@
-/* Shared responsive menu behavior only. Header and footer markup live in each HTML page. */
+/* Shared navigation and responsive menu behavior for every DomainScope page. */
 (() => {
+  const links = [
+    ["/doma.html", "Wallet Explorer"],
+    ["/domain-report.html", "Domain Intelligence"],
+    ["/rdap.html", "RDAP Lookup"],
+    ["/tlds.html", "TLD Explorer"],
+    ["/network-pulse.html", "Network Pulse"],
+    ["/agent-hub.html", "Agent Hub"],
+    ["/knowledge.html", "Knowledge"],
+    ["/docs.html", "Docs"]
+  ];
   document.querySelectorAll(".site-header").forEach(header => {
     const nav = header.querySelector(".main-nav");
-    if (!nav || header.querySelector(".ds-mobile-menu-button")) return;
+    if (!nav) return;
+    const current = nav.querySelector('[aria-current="page"]')?.getAttribute("href") ||
+      (links.find(([href]) => href === location.pathname)?.[0] || "");
+    nav.innerHTML = links.map(([href, label]) =>
+      '<a href="' + href + '"' + (href === current ? ' aria-current="page"' : '') + '>' + label + '</a>'
+    ).join("");
+    if (header.querySelector(".ds-mobile-menu-button")) return;
     const button = document.createElement("button");
     button.className = "ds-mobile-menu-button";
     button.type = "button";
