@@ -71,6 +71,8 @@ const detail = renderMarketDetail({
     last_updated: "2026-01-01"
   }
 });
+assert.match(detail, /Domain Market Review: \.com Registration/);
+assert.match(detail, /Market Review/);
 assert.match(detail, /\.com domain prices/);
 assert.match(detail, /\$11\.08/);
 assert.match(detail, /Registry &amp; Co/);
