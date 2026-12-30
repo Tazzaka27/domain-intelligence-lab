@@ -211,7 +211,7 @@ try {
     await marketPage.getByText("domainscope.com", { exact: true }).waitFor();
     await marketPage.locator("#market-search-results .market-result-card").filter({ hasText: "domainscope.com" }).getByRole("button", { name: "Check RDAP" }).click();
     await marketPage.getByText("No matching RDAP record returned", { exact: true }).waitFor();
-    const buyHref = await marketPage.locator(".market-primary-action").getAttribute("href");
+    const buyHref = await marketPage.locator(".market-registrar-directory .market-registrar-links a").first().getAttribute("href");
     assert.equal(buyHref, "https://porkbun.com/products/domains?search=domainscope.com");
     await marketPage.close();
 
