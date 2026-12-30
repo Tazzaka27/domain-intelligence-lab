@@ -26,9 +26,7 @@ for (let i = 0; i < pages.length; i += 1) {
     pages[i] + " must retain the original site stylesheet");
   if (pages[i] !== "research.html") {
     assert.ok(htmlPages[i].includes('<nav class="main-nav" aria-label="Main navigation">'), pages[i] + " must contain static main navigation");
-    const primaryLabels = pages[i] === "market.html"
-      ? ["Market Review", "Domain Tools", "Wallet Explorer", "Agents"]
-      : ["Market", "Domain Tools", "Wallet Explorer", "Agents"];
+    const primaryLabels = ["Market Review", "Domain Tools", "Wallet Explorer", "Agents"];
     for (const label of primaryLabels) {
       assert.ok(htmlPages[i].includes(">" + label + "</a>"), pages[i] + " is missing navigation link " + label);
     }
