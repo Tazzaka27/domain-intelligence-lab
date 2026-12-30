@@ -438,7 +438,41 @@
       set("market-stat-suffix-meta", "Verified registry dataset");
       set("market-updated-at", "IANA checked " + safeDate(payload.retrievedAt));
       set("market-stat-price-count", "Offline");
+      const insightTarget = document.getElementById("market-insight-list");
+      if (insightTarget && !insightPayload) {
+        insightTarget.replaceChildren();
+        const samples = [".com", ".xyz", ".org"].map(ext => payload.domains.find(item => item.name === ext.slice(1))).filter(Boolean);
+        samples.forEach(item => {
+          const row = make("div", "market-insight-row");
+          row.append(make("span", "", "IANA registry · " + item.status), make("strong", "", "." + item.name), make("p", "", (item.manager || "Registry manager not listed") + " · " + (item.nameserverCount ?? "—") + " nameservers · " + (item.dsRecordCount ?? "—") + " DS records"));
+          insightTarget.append(row);
+        });
+        if (!samples.length) insightTarget.append(make("p", "market-empty", "IANA registry is available, but the featured TLD records were not present."));
+      }
+      const activityTarget = document.getElementById("market-activity-list");
+      if (activityTarget && !insightPayload) {
+        activityTarget.replaceChildren();
+        activityTarget.append(make("p", "market-empty", "Doma event stream is offline. IANA registry metadata is available above; this is not a substitute for live on-chain activity."));
+      }
     } catch {}
+  }
+
+  function renderExtensionDirectoryFallback() {
+    grid.replaceChildren();
+    const note = make("p", "market-hint", "Live price quotes are offline. These extension choices remain searchable at registrar websites; no prices or availability are estimated.");
+    grid.append(note);
+    recommendations.filter(item => activeFilter === "all" || item.group === activeFilter).forEach(item => {
+      const card = make("article", "market-extension-card market-extension-unpriced");
+      const top = make("div", "market-extension-top");
+      top.append(make("strong", "", "." + item.ext), make("span", "market-category", item.label));
+      card.append(top, make("p", "", item.text), make("small", "", "Live quote unavailable"));
+      const link = make("a", "", "Search this extension ↗");
+      link.href = "https://porkbun.com/products/domains?search=yourname." + item.ext;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.append(link);
+      grid.append(card);
+    });
   }
 
   form.addEventListener("submit", event => {
