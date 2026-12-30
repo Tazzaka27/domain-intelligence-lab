@@ -12,8 +12,13 @@ export default async function handler(req, res) {
     const catalog = await loadMarketPricing();
     if (req.method === "HEAD") return res.status(200).end();
     return res.status(200).json(catalog);
-  } catch {
+  } catch (error) {
     res.setHeader("Cache-Control", "no-store");
-    return res.status(503).json({ ok: false, error: "Registrar pricing is temporarily unavailable. No prices have been estimated." });
+    return res.status(503).json({
+      ok: false,
+      errorCode: error?.code || "REGISTRAR_PRICING_UNAVAILABLE",
+      upstreamStatus: Number.isInteger(error?.upstreamStatus) ? error.upstreamStatus : undefined,
+      error: "Registrar pricing is temporarily unavailable. No prices have been estimated."
+    });
   }
 }
