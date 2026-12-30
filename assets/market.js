@@ -193,6 +193,65 @@
     results.replaceChildren(card);
   }
 
+  async function loadRegistrarComparison(domain) {
+    const existing = results.querySelector(".market-live-comparison");
+    if (existing) existing.remove();
+    const panel = make("section", "market-live-comparison");
+    panel.append(make("h3", "", "Live registrar checks"));
+    panel.append(make("p", "", "Checking the exact domain against connected registrar APIs. This is separate from RDAP and the public TLD price catalogue."));
+    const list = make("div", "market-live-provider-grid");
+    panel.append(list);
+    results.querySelector(".market-rdap-result")?.append(panel);
+    try {
+      const response = await fetch("/api/market-compare?domain=" + encodeURIComponent(domain), { headers: { Accept: "application/json" } });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "Registrar comparison unavailable.");
+      list.replaceChildren();
+      (payload.providers || []).forEach(item => {
+        const card = make("article", "market-live-provider");
+        const top = make("div", "market-live-provider-head");
+        top.append(make("strong", "", item.name));
+        const statusLabel = item.status === "available" ? (item.availability === "available" ? "Available · verify" : item.availability === "taken" ? "Taken" : "Checked · unclear") :
+          item.status === "not_configured" ? "API not connected" : item.status.replaceAll("_", " ");
+        top.append(make("span", "market-live-provider-status", statusLabel));
+        card.append(top);
+        if (item.pricing) {
+          const priceLine = make("div", "market-live-provider-prices");
+          [["Register", item.pricing.registration], ["Renew", item.pricing.renewal], ["Transfer", item.pricing.transfer]].forEach(([label, value]) => {
+            const cell = make("span", "");
+            cell.append(make("small", "", label), make("strong", "", value === null || value === undefined ? "—" : formatUsd(value)));
+            priceLine.append(cell);
+          });
+          card.append(priceLine);
+        } else if (item.status === "not_configured") {
+          card.append(make("small", "market-live-provider-note", "Connect the read-only API credentials to enable live checks."));
+        } else if (item.errorCode) {
+          card.append(make("small", "market-live-provider-note", "Source diagnostic: " + item.errorCode));
+        }
+        if (item.searchUrl) {
+          const link = make("a", "", "Open registrar ↗");
+          link.href = item.searchUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          card.append(link);
+        }
+        list.append(card);
+      });
+      const manual = make("article", "market-live-provider");
+      manual.append(make("div", "market-live-provider-head", ""), make("strong", "", "Namecheap"));
+      const link = make("a", "", "Check directly ↗");
+      link.href = "https://www.namecheap.com/domains/registration/results/?domain=" + encodeURIComponent(domain);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      manual.append(make("small", "market-live-provider-note", "Direct registrar search · no API quote connected"), link);
+      list.append(manual);
+      const configured = payload.configuredProviders || 0;
+      panel.append(make("p", "market-live-comparison-note", configured + " API provider(s) configured. A provider marked unavailable is not proof the domain is available; only its own successful response is meaningful."));
+    } catch (error) {
+      list.replaceChildren(make("p", "market-empty", error.message || "Registrar comparison failed."));
+    }
+  }
+
   async function checkRdap(domain) {
     results.replaceChildren(make("p", "market-empty", "Checking the authoritative RDAP service…"));
     try {
@@ -202,8 +261,10 @@
       const checked = payload.checkedAt ? " Checked at " + new Date(payload.checkedAt).toLocaleString() + "." : "";
       if (payload.found) {
         showRdapResult(domain, "This domain is already registered", "A registry returned a registration record. Check aftermarket options or explore alternatives below." + checked, true, payload.record);
+        loadRegistrarComparison(domain);
       } else {
         showRdapResult(domain, "No matching RDAP record returned", (payload.note || "No record was returned.") + " This does not guarantee availability. Verify directly with a registrar." + checked, false, payload.record);
+        loadRegistrarComparison(domain);
       }
     } catch (error) {
       results.replaceChildren(make("p", "market-empty", error.message || "RDAP lookup failed. Try again later."));
