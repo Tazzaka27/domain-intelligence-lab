@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import pricingHandler from "../api/market-pricing.js";
+import insightsHandler from "../api/market-insights.js";
 
 const [robots, vercel, marketUi, pricingApi, insightsApi, validation, codeql] = await Promise.all([
   readFile("robots.txt", "utf8"),
@@ -55,5 +57,29 @@ for (const [, ref] of actionRefs) {
 }
 assert.match(codeql, /github\/codeql-action\/init@819595899d1cfe1cc8699600736abce75d59edb3/);
 assert.match(codeql, /github\/codeql-action\/analyze@819595899d1cfe1cc8699600736abce75d59edb3/);
+
+
+function createResponseRecorder() {
+  return {
+    headers: {},
+    statusCode: 200,
+    ended: false,
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    status(code) { this.statusCode = code; return this; },
+    end() { this.ended = true; return this; },
+    json(body) { this.body = body; return this; }
+  };
+}
+
+for (const handler of [pricingHandler, insightsHandler]) {
+  const response = createResponseRecorder();
+  await handler({ method: "OPTIONS", headers: {}, query: {} }, response);
+  assert.equal(response.statusCode, 204, "CORS preflight must return 204");
+  assert.equal(response.ended, true, "CORS preflight must end the response");
+  assert.equal(response.headers["access-control-allow-origin"], "*");
+  assert.equal(response.headers["access-control-allow-methods"], "GET, HEAD, OPTIONS");
+  assert.equal(response.headers["access-control-allow-headers"], "Accept, Content-Type");
+  assert.equal(response.headers["access-control-allow-credentials"], undefined);
+}
 
 console.log("Market discovery, CORS, HSTS, CSP staging and GitHub Actions pinning checks passed.");
