@@ -121,7 +121,7 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
       if (weekTrack) weekTrack.innerHTML = weekDays.map(day => {
         const weekday = day.date.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' });
         const classes = ['streak-day', day.checked ? 'is-done' : '', day.isToday ? 'is-today' : ''].filter(Boolean).join(' ');
-        return '<div class="' + classes + '" aria-label="' + weekday + ' ' + day.date.getUTCDate() + (day.checked ? ', checked in' : ', not checked in') + '"><span>' + weekday + '</span><b>' + (day.checked ? '✓' : day.date.getDate()) + '</b></div>';
+        return '<div class="' + classes + '" aria-label="' + weekday + ' ' + day.date.getUTCDate() + (day.checked ? ', checked in' : ', not checked in') + '"><span>' + weekday + '</span><b>' + (day.checked ? '✓' : day.date.getUTCDate()) + '</b></div>';
       }).join('');
       if (rewardCard) {
         const unlocked = current.streak >= 7;
