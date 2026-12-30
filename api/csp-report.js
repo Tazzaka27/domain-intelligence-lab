@@ -9,6 +9,18 @@ function originOnly(value) {
   catch { return value.slice(0, 120); }
 }
 
+async function readRawBody(req) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    const value = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    total += value.length;
+    if (total > MAX_BODY_BYTES) throw new Error("CSP report payload too large.");
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 function normalizeReport(input) {
   const report = input?.["csp-report"] || input?.body || input;
   if (!report || typeof report !== "object" || Array.isArray(report)) return null;
@@ -32,6 +44,10 @@ export default async function handler(req, res) {
   if (!await enforceRateLimit(req, res, { limit: 30, windowMs: 60_000, scope: "csp-report" })) return;
 
   let payload = req.body;
+  if (payload === undefined || payload === null) {
+    try { payload = await readRawBody(req); }
+    catch { return res.status(413).json({ ok: false, error: "Report payload too large." }); }
+  }
   if (typeof payload === "string") {
     if (Buffer.byteLength(payload, "utf8") > MAX_BODY_BYTES) return res.status(413).json({ ok: false, error: "Report payload too large." });
     try { payload = JSON.parse(payload); } catch { return res.status(400).json({ ok: false, error: "Invalid report JSON." }); }
