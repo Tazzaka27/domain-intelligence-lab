@@ -44,24 +44,24 @@
           </select>
           <button type="submit">Explore domains <span>↗</span></button>
         </div>
-        <p class="market-hint">Search a full domain for its public RDAP record, or a name to compare extensions and registrar prices.</p>
+        <p class="market-hint">Search a full domain for its RDAP record, or a name to explore extensions and standard registrar price references.</p>
       </form>
       <div id="market-search-results" class="market-search-output" aria-live="polite">
         <p class="market-hint">Your discovery starts here. Search a name or choose a domain from the activity radar below.</p>
       </div>
       <div class="market-source-chips" aria-label="Market data sources">
-        <span><i class="source-dot source-doma"></i>Doma activity</span>
-        <span><i class="source-dot source-registrar"></i>Registrar pricing</span>
-        <span><i class="source-dot source-iana"></i>IANA registry</span>
-        <span><i class="source-dot source-indexer"></i>ENS / Base indexer</span>
+        <span><i class="source-dot source-doma"></i>Doma indexed activity</span>
+        <span><i class="source-dot source-registrar"></i>Porkbun public TLD catalog</span>
+        <span><i class="source-dot source-iana"></i>IANA root-zone reference</span>
+        <span><i class="source-dot source-indexer"></i>RDAP registry lookup</span>
       </div>
     </div>
     <aside class="market-radar-panel" aria-label="DomainScope market radar">
-      <div class="market-radar-orbit"><div class="radar-ring radar-ring-one"></div><div class="radar-ring radar-ring-two"></div><div class="radar-ring radar-ring-three"></div><span>DS</span><i class="radar-node radar-node-a"></i><i class="radar-node radar-node-b"></i><i class="radar-node radar-node-c"></i></div>
-      <div class="market-radar-caption"><span>MARKET RADAR</span><span id="market-radar-state">CONNECTING SOURCES</span></div>
+      <button class="market-radar-orbit" id="market-radar-refresh" type="button" aria-label="Refresh Doma and registrar sources" title="Refresh market sources"><div class="radar-ring radar-ring-one"></div><div class="radar-ring radar-ring-two"></div><div class="radar-ring radar-ring-three"></div><span>DS</span><i class="radar-node radar-node-a"></i><i class="radar-node radar-node-b"></i><i class="radar-node radar-node-c"></i><small class="market-radar-action">CLICK TO REFRESH</small></button>
+      <div class="market-radar-caption"><span>MARKET RADAR</span><span id="market-radar-state" aria-live="polite">CONNECTING SOURCES</span></div>
       <div class="market-radar-source"><span class="radar-source-index">01</span><div><strong>Doma activity</strong><small>Tokenized domain events</small></div><b id="market-source-doma">Checking</b></div>
       <div class="market-radar-source"><span class="radar-source-index">02</span><div><strong>Registrar prices</strong><small>Registration · renewal · transfer</small></div><b id="market-source-pricing">Checking</b></div>
-      <div class="market-radar-source"><span class="radar-source-index">03</span><div><strong>IANA registry</strong><small>Root-zone extension reference</small></div><b>Reference</b></div>
+      <div class="market-radar-source"><span class="radar-source-index">03</span><div><strong>RDAP lookup</strong><small>Registry record check on search</small></div><b>On demand</b></div>
       <p class="market-radar-foot">SOURCE-FIRST · READ-ONLY · NO ESTIMATED DATA</p>
     </aside>
   </section>
@@ -97,7 +97,7 @@
   </section>
 
   <section class="market-section">
-    <div class="market-section-heading"><div><p class="eyebrow">REGISTRAR PRICE DISCOVERY</p><h2>Explore extensions</h2><p>Compare standard registration prices, then check renewal and transfer costs before choosing.</p></div><p class="market-source-status" id="market-source-status">Loading Porkbun public pricing…</p></div>
+    <div class="market-section-heading"><div><p class="eyebrow">REGISTRAR PRICE DISCOVERY</p><h2>Explore extensions</h2><p>Browse standard TLD catalog prices from Porkbun. Exact-name availability and premium pricing must be confirmed at checkout.</p></div><p class="market-source-status" id="market-source-status">Loading Porkbun public TLD catalog…</p></div>
     <div class="market-filter-row" role="group" aria-label="Filter extensions by purpose">
       <button type="button" class="market-filter is-active" data-filter="all">All extensions</button>
       <button type="button" class="market-filter" data-filter="business">Business</button>
