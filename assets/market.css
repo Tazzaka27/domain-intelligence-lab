@@ -321,3 +321,41 @@
   .market-radar-source{grid-template-columns:20px minmax(0,1fr) auto;gap:7px}
   .market-radar-source b{max-width:76px}
 }
+
+
+/* Stabilize the radar while search results expand */
+.market-hero-discovery{align-items:start}
+.market-hero-copy{align-self:start}
+.market-radar-panel{align-self:start;position:sticky;top:96px;height:fit-content}
+.market-radar-orbit{transform:none}
+.market-radar-orbit:hover:not(:disabled){transform:scale(1.02)}
+.market-search-output{min-width:0;width:100%}
+.market-search-results{min-width:0;width:100%}
+
+/* Standard TLD reference: readable source label and balanced price columns */
+.market-offer-row{
+  grid-template-columns:minmax(150px,.9fr) minmax(260px,1.6fr) minmax(126px,auto);
+  align-items:center;
+}
+.market-offer-brand small{
+  max-width:none;
+  font-size:10px;
+  line-height:1.5;
+  letter-spacing:0;
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.market-offer-prices{grid-template-columns:repeat(3,minmax(72px,1fr))}
+.market-offer-price small{font-size:10px;letter-spacing:.01em}
+.market-offer-price strong{font-size:14px;white-space:nowrap;overflow-wrap:normal}
+.market-offer-link{min-width:126px;padding:10px 12px}
+@media(max-width:980px){
+  .market-offer-row{grid-template-columns:minmax(0,1fr);align-items:start}
+  .market-offer-prices{grid-template-columns:repeat(3,minmax(0,1fr));max-width:480px}
+  .market-offer-link{justify-self:start}
+}
+@media(max-width:760px){
+  .market-radar-panel{position:static;top:auto}
+  .market-offer-prices{max-width:100%}
+}
