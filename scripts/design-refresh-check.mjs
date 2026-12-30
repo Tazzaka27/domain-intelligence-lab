@@ -26,7 +26,10 @@ for (let i = 0; i < pages.length; i += 1) {
     pages[i] + " must retain the original site stylesheet");
   if (pages[i] !== "research.html") {
     assert.ok(htmlPages[i].includes('<nav class="main-nav" aria-label="Main navigation">'), pages[i] + " must contain static main navigation");
-    for (const label of ["Market","Domain Tools","Wallet Explorer","Agents"]) {
+    const primaryLabels = pages[i] === "market.html"
+      ? ["Market Review", "Domain Tools", "Wallet Explorer", "Agents"]
+      : ["Market", "Domain Tools", "Wallet Explorer", "Agents"];
+    for (const label of primaryLabels) {
       assert.ok(htmlPages[i].includes(">" + label + "</a>"), pages[i] + " is missing navigation link " + label);
     }
     assert.ok(htmlPages[i].includes('<nav class="ds-footer-links" aria-label="Footer">'), pages[i] + " must contain static footer navigation");
