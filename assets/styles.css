@@ -1090,3 +1090,15 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
   #doma-wallet-result .wallet-rank-hero{flex-direction:column!important;align-items:center!important;text-align:center!important}
   #doma-wallet-result .wallet-rank-hero .rank-copy{width:100%!important;text-align:center!important}
 }
+
+
+/* Current day marker for the activity streak calendar. */
+.streak-day.is-today:not(.is-done){
+  border-color:rgba(121,184,255,.65);
+  color:var(--text);
+  background:rgba(121,184,255,.08);
+}
+.streak-day.is-today b{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(121,184,255,.10);
+}
