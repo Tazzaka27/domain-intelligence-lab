@@ -2,12 +2,12 @@
 (() => {
   const links = [
     ["/market.html", "Market"],
-    ["/domain-report.html", "Domain Tools"],
+    ["/domain-tools.html", "Domain Tools"],
     ["/doma.html", "Wallet Explorer"],
     ["/agent-hub.html", "Agents"]
   ];
   const domainToolPaths = new Set([
-    "/domain-report.html", "/rdap.html", "/tlds.html", "/network-pulse.html",
+    "/domain-tools.html", "/domain-report.html", "/rdap.html", "/tlds.html", "/network-pulse.html",
     "/knowledge.html", "/docs.html", "/domain-research-guide.html",
     "/doma-domain-index.html", "/iana-tld-faq.html"
   ]);
@@ -64,17 +64,12 @@
     if (!nav) {
       nav = document.createElement("nav");
       nav.className = "ds-footer-links";
-      nav.setAttribute("aria-label", "Footer");
       footer.appendChild(nav);
     }
-    const existing = new Set([...nav.querySelectorAll("a")].map(link => link.getAttribute("href")));
-    for (const [href, label] of footerLinks) {
-      if (existing.has(href)) continue;
-      const link = document.createElement("a");
-      link.href = href;
-      link.textContent = label;
-      nav.appendChild(link);
-    }
+    nav.setAttribute("aria-label", "Footer");
+    nav.innerHTML = footerLinks.map(([href, label]) =>
+      '<a href="' + href + '">' + label + '</a>'
+    ).join("");
   });
 
   document.querySelectorAll("#year").forEach(node => {

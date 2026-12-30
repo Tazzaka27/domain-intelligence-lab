@@ -25,10 +25,11 @@ assert.match(submitter, /exact changed URLs/i);
 const sitemapUrls = [...sitemap.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map((match) => match[1].trim());
 assert.ok(sitemapUrls.length > 0, "sitemap must contain URLs");
 assert.ok(sitemapUrls.every((url) => new URL(url).hostname === "www.domainscopelab.xyz"));
-assert.equal(sitemapUrls.length, 57, "sitemap should include the existing URLs, 40 TLD detail pages and Domain Market");
+assert.equal(sitemapUrls.length, 58, "sitemap should include the existing URLs, 40 TLD detail pages and Domain Market");
 assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/tld/"));
 assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/tld/id"));
 assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/tld/club"));
 assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/market.html"));
+assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/domain-tools.html"));
 
 console.log(`IndexNow key, ${sitemapUrls.length} sitemap URLs, safe URL validation, submission modes and homepage guide link passed.`);
