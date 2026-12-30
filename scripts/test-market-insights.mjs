@@ -50,7 +50,7 @@ const fetchImpl = async (url, options) => {
 const loaded = await loadDomaMarketInsights({ apiKey: "test-key", fetchImpl, now });
 assert.equal(loaded.sampleSize, 4);
 assert.equal(calls, 1);
-assert.equal(requestUrl.pathname, "/tokenActivities");
+assert.equal(requestUrl.pathname, "/v1/tokenActivities");
 assert.equal(requestUrl.searchParams.get("take"), "100");
 assert.equal(requestUrl.searchParams.get("sortOrder"), "DESC");
 assert.equal(requestHeaders["Api-Key"], "test-key");
