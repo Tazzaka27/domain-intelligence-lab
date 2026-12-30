@@ -134,3 +134,45 @@
 @media(max-width:760px){.market-main,.market-detail{width:min(100% - 28px,1180px);padding:30px 0 60px}.market-hero-discovery{grid-template-columns:1fr}.market-radar-panel{display:none}.market-search-row{grid-template-columns:1fr}.market-search-row button{width:100%}.market-section-heading{align-items:flex-start;flex-direction:column}.market-insight-layout{grid-template-columns:1fr}.market-insight-card,.market-activity-card{padding:17px}.market-source-status{text-align:left}.market-stat-card{padding:13px}.market-trend-card{min-height:180px}.market-result-card{grid-template-columns:1fr}.market-result-actions{justify-content:flex-start}.market-price-grid{grid-template-columns:1fr}.market-registry-grid{grid-template-columns:1fr}}
 @media(max-width:440px){.market-main,.market-detail{width:calc(100% - 24px)}.market-hero{padding:19px}.market-snapshot{padding:15px}.market-snapshot-head{align-items:flex-start;flex-direction:column}.market-stat-grid{gap:7px}.market-stat-card strong{font-size:22px}.market-trending-grid,.market-extension-grid{grid-template-columns:1fr}.market-trend-card{min-height:160px}.market-trend-footer{align-items:flex-start;flex-direction:column}.market-trend-footer button{padding:5px 0}.market-source-chips{gap:6px}.market-source-chips span{font-size:9px}.market-activity-row{grid-template-columns:7px minmax(0,1fr) auto;gap:7px}}
 @media(prefers-reduced-motion:reduce){.market-trend-card,.market-extension-card{transition:none}}
+
+
+/* Search results: comparison-first domain cards and registrar offers */
+.market-results-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px}
+.market-results-heading h2{margin:0!important;font-size:20px!important}
+.market-results-heading>span{color:var(--ds-muted);font:10px 'DM Mono',monospace;white-space:nowrap}
+.market-domain-match{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.8fr) auto;gap:16px;align-items:center;padding:16px 18px}
+.market-domain-main{min-width:0}
+.market-domain-title{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.market-domain-title h3{font-size:19px;letter-spacing:-.035em}
+.market-domain-main>p{margin:7px 0 0;color:var(--ds-muted);font-size:11px;line-height:1.55}
+.market-domain-offers{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.market-domain-offer{display:grid;grid-template-columns:auto auto;gap:2px 8px;align-items:center;min-width:0;padding:8px 10px;border:1px solid var(--ds-line);border-radius:9px;background:rgba(13,28,41,.72)}
+.market-domain-offer small{grid-column:1/-1;color:var(--ds-muted);font-size:9px}
+.market-domain-offer strong{color:var(--ds-accent);font-size:14px}
+.market-domain-offer>span{color:var(--ds-muted);font-size:9px}
+.market-no-price{color:var(--ds-muted);font-size:10px}
+.market-domain-match .market-result-actions{margin:0;justify-content:flex-end}
+.market-check-button{background:rgba(91,214,197,.1)!important;border-color:rgba(91,214,197,.35)!important;color:var(--ds-accent)!important}
+.market-rdap-result{padding:19px}
+.market-rdap-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.market-rdap-copy{min-width:0}
+.market-rdap-copy h2{margin:0 0 5px;font-size:clamp(20px,3vw,27px);overflow-wrap:anywhere}
+.market-rdap-copy strong{color:var(--ds-text);font-size:13px}
+.market-rdap-status{flex:0 0 auto;padding:6px 9px;border:1px solid var(--ds-line);border-radius:999px;color:var(--ds-muted);font:9px 'DM Mono',monospace}
+.market-rdap-status.is-record{border-color:rgba(121,184,255,.35);color:var(--ds-blue)}
+.market-offer-panel{margin-top:18px;padding:15px;border:1px solid var(--ds-line);border-radius:11px;background:rgba(5,15,24,.5)}
+.market-offer-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.market-offer-heading h3{margin:0;font-size:15px}
+.market-offer-heading>span{color:var(--ds-muted);font:9px 'DM Mono',monospace}
+.market-offer-row{display:grid;grid-template-columns:minmax(110px,.7fr) minmax(0,1.4fr) auto;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--ds-line)}
+.market-offer-brand strong,.market-offer-brand small{display:block;overflow-wrap:anywhere}
+.market-offer-brand strong{font-size:12px}
+.market-offer-brand small{margin-top:4px;color:var(--ds-muted);font-size:9px}
+.market-offer-prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.market-offer-price small,.market-offer-price strong{display:block}
+.market-offer-price small{color:var(--ds-muted);font-size:9px}
+.market-offer-price strong{margin-top:3px;font-size:12px}
+.market-offer-link{padding:8px 10px;border:1px solid rgba(91,214,197,.3);border-radius:7px;color:var(--ds-accent);font-size:10px;font-weight:700;text-decoration:none;white-space:nowrap}
+.market-offer-footnote{margin:10px 0 0;color:var(--ds-muted);font-size:9px;line-height:1.5}
+@media(max-width:900px){.market-domain-match{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.market-domain-match .market-result-actions{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:600px){.market-results-heading{align-items:flex-start;flex-direction:column}.market-domain-match{grid-template-columns:minmax(0,1fr)}.market-domain-match .market-result-actions{grid-column:auto}.market-rdap-heading{flex-direction:column}.market-offer-row{grid-template-columns:minmax(0,1fr);gap:9px}.market-offer-prices{max-width:100%}.market-offer-link{justify-self:start}.market-domain-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
