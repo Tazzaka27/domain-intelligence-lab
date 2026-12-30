@@ -49,7 +49,7 @@ assert.match(analyticsSource, /safePageLocation\.search = ''/);
 assert.match(analyticsSource, /page_location: safePageLocation\.toString\(\)/);
 assert.match(analyticsSource, /page_referrer: safePageReferrer/);
 assert.match(activitySource, /value\.timeZone \|\| getTimeZone\(\)/);
-assert.match(activitySource, /dateKeyInZone\(new Date\(\), current\.timeZone\)/);
+assert.match(activitySource, /dayKey\(new Date\(\), current\.timeZone\)/);
 assert.match(activitySource, /shiftDayKey\(today, -1\)/);
 assert.match(privacySource, /without URL query parameters or fragments/);
 assert.match(await readFile(new URL("../assets/styles.css", import.meta.url), "utf8"), /\.streak-day\.is-today/);
