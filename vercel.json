@@ -30,9 +30,26 @@
     }
   ],
   "rewrites": [
-    { "source": "/tld", "destination": "/api/tld-pages" },
-    { "source": "/tld/", "destination": "/api/tld-pages" },
-    { "source": "/tld/:ext", "destination": "/api/tld-pages?ext=:ext" },
+    {
+      "source": "/market-sitemap.xml",
+      "destination": "/api/market-sitemap"
+    },
+    {
+      "source": "/market/:ext",
+      "destination": "/api/market-pages?ext=:ext"
+    },
+    {
+      "source": "/tld",
+      "destination": "/api/tld-pages"
+    },
+    {
+      "source": "/tld/",
+      "destination": "/api/tld-pages"
+    },
+    {
+      "source": "/tld/:ext",
+      "destination": "/api/tld-pages?ext=:ext"
+    },
     {
       "source": "/domain-research-guide.html",
       "destination": "/api/agent-pages?page=domain-guide"

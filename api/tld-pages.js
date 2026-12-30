@@ -1,4 +1,4 @@
-import { loadTldPages, renderTldDetail, renderTldIndex } from "../lib/tld-pages.js";
+import { loadTldPages, loadIanaTldRecord, renderTldDetail, renderTldIndex } from "../lib/tld-pages.js";
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.setHeader("Allow", "GET, HEAD");
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     if (!ext) html = renderTldIndex(data);
     else {
       if (!/^[a-z0-9-]{1,63}$/.test(ext)) return res.status(404).send("TLD not found");
-      const item = data.domains.find(entry => entry.name === ext);
+      const item = await loadIanaTldRecord(ext);
       if (!item) return res.status(404).send("TLD not found");
       html = renderTldDetail(item, data);
     }

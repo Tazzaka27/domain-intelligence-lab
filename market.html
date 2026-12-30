@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore domain extensions, compare standard registration, renewal and transfer prices, and check registry records before buying directly from a registrar.">
+  <meta name="theme-color" content="#07111b">
+  <title>Domain Market — Compare Domain Extensions | DomainScope</title>
+  <link rel="canonical" href="https://www.domainscopelab.xyz/market.html">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/design-system.css">
+  <link rel="stylesheet" href="/assets/market.css">
+  <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
+  <script defer src="/assets/site-shell.js"></script>
+  <script defer src="/assets/market.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="/market.html" aria-current="page">Market</a>
+    <a href="/domain-report.html">Domain Tools</a>
+    <a href="/doma.html">Wallet Explorer</a>
+    <a href="/agent-hub.html">Agents</a>
+  </nav>
+</header>
+<main class="market-main">
+  <section class="market-hero">
+    <p class="eyebrow">DOMAIN MARKET / PRICE DISCOVERY</p>
+    <h1>Find a domain that fits.</h1>
+    <p class="market-lead">Start with a name or a full domain. If you are unsure about the extension, choose what you are building and compare a few clear options before checking the registry.</p>
+    <form id="market-search-form" class="market-search-form">
+      <label for="market-name">Your name or domain</label>
+      <div class="market-search-row">
+        <input id="market-name" name="domain" type="text" maxlength="253" placeholder="e.g. northstar or northstar.com" autocomplete="off">
+        <select id="market-purpose" name="purpose" aria-label="What is this domain for?">
+          <option value="all">All purposes</option>
+          <option value="business">Business / brand</option>
+          <option value="technology">Technology / app</option>
+          <option value="community">Organization / community</option>
+          <option value="personal">Personal / portfolio</option>
+        </select>
+        <button type="submit">Find options</button>
+      </div>
+      <p class="market-hint">A name without an extension shows suggestions. A full domain runs an RDAP record check.</p>
+    </form>
+    <div id="market-search-results" aria-live="polite">
+      <p class="market-hint">Enter a name to compare possible extensions, or enter a full domain to check its public registry record.</p>
+    </div>
+  </section>
+
+  <section class="market-section">
+    <div class="market-section-heading">
+      <div><p class="eyebrow">EXTENSION GUIDE</p><h2>Choose an extension</h2></div>
+      <p>There is no universally best extension. Pick one that matches your audience, use case and long-term renewal budget.</p>
+    </div>
+    <p class="market-hint" id="market-source-status">Loading public registrar prices…</p>
+    <div class="market-extension-grid" id="market-extension-grid" aria-live="polite">
+      <p class="market-empty">Loading current price data…</p>
+    </div>
+  </section>
+
+  <section class="market-source-note">
+    <strong>Availability and price are different checks.</strong>
+    <p>RDAP tells us whether an authoritative registry returned a domain record. “No record returned” does not prove a name is available. The registrar performs the final availability and premium-price check before checkout.</p>
+    <p>Prices are standard, non-premium USD references from the registrar's public pricing API. DomainScope caches the source response for up to 24 hours. Premium names, promotions, taxes and registry conditions can change the final checkout amount.</p>
+    <p>DomainScope is an independent information and referral interface, not a registrar or an authorized reseller. No payment or registration takes place on this website.</p>
+  </section>
+</main>
+<footer class="site-footer">
+  <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <p>© <span id="year"></span> DomainScope. Independent domain intelligence.</p>
+  <nav class="ds-footer-links" aria-label="Footer"><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/security.html">Security</a></nav>
+</footer>
+</body>
+</html>
