@@ -92,7 +92,9 @@ const ukDetail = renderMarketDetail({
   provider: catalog.providers[0],
   price: provider.prices.uk
 });
-assert.match(ukDetail, /Not provided/, "Unpublished .uk transfer must render as not provided, not zero");
+assert.match(ukDetail, /Not listed/, "Unpublished .uk transfer must use the documented not-listed label");
+assert.doesNotMatch(ukDetail, /Not listed<\\/strong><small>USD<\\/small>/,
+  "An unavailable price must not display a USD unit");
 assert.match(noIana, /No matching IANA root-zone record/);
 assert.doesNotMatch(noIana, /\/tld\/eu\.com/);
 
