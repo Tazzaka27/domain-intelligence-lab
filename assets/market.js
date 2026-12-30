@@ -78,8 +78,8 @@
       top.append(make("strong", "", "." + item.ext), make("span", "market-category", item.label));
       const desc = make("p", "", item.text);
       const priceRow = make("div", "market-extension-price");
-      priceRow.append(make("span", "", "Registration"), make("strong", "", formatUsd(price.registration)));
-      const renew = make("small", "market-renewal-price", "Renewal " + formatUsd(price.renewal));
+      priceRow.append(make("span", "", "Standard registration"), make("strong", "", formatUsd(price.registration)));
+      const renew = make("small", "market-renewal-price", "Standard renewal " + formatUsd(price.renewal));
       card.append(top, desc, priceRow, renew, make("span", "market-card-link", "View price details →"));
       grid.append(card);
     }
@@ -206,8 +206,8 @@
         showRdapResult(domain, "This domain is already registered", "A registry returned a registration record. Check aftermarket options or explore alternatives below." + checked, true, payload.record);
       } else {
         const note = String(payload.note || "No matching RDAP object was returned.")
-          .replace(/(?:\\s*This does not guarantee(?: registration)? availability\\.?)+/gi, "")
-          .replace(/\\s*Verify directly with a registrar\\.?/gi, "")
+          .replace(/(?:\s*This does not guarantee(?: registration)? availability\\.?)+/gi, "")
+          .replace(/\s*Verify directly with a registrar\\.?/gi, "")
           .trim();
         showRdapResult(domain, "No matching RDAP record returned", note + " No RDAP record is not proof of availability. Confirm the exact name with a registrar." + checked, false, payload.record);
       }
