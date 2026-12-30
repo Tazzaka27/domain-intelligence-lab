@@ -23,6 +23,8 @@ export default async function handler(req, res) {
       ok: false,
       source: "Doma Multi-Chain Subgraph",
       checkedAt: new Date().toISOString(),
+      errorCode: error?.name === "AbortError" ? "DOMA_TIMEOUT" : (error?.code || "DOMA_NETWORK_ERROR"),
+      upstreamStatus: Number.isInteger(error?.upstreamStatus) ? error.upstreamStatus : undefined,
       error: error?.name === "AbortError"
         ? "Doma market activity timed out. Try again later."
         : "Doma market activity is temporarily unavailable. No trend data is being estimated."
