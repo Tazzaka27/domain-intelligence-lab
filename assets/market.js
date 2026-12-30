@@ -318,7 +318,7 @@
       });
     }
     const priceItems = recommendations.map(item => ({ ...item, price: prices?.[item.ext] }))
-      .filter(item => item.price && Number.isFinite(Number(item.price.registration)) && Number.isFinite(Number(item.price.renewal)));
+      .filter(item => item.price && item.price.registration !== null && item.price.registration !== undefined && item.price.renewal !== null && item.price.renewal !== undefined && Number.isFinite(Number(item.price.registration)) && Number.isFinite(Number(item.price.renewal)));
     const renewalGap = priceItems
       .map(item => ({ ext: item.ext, gap: Number(item.price.renewal) - Number(item.price.registration) }))
       .sort((a, b) => b.gap - a.gap)[0];
@@ -326,7 +326,7 @@
       insights.push({
         label: "Largest renewal gap",
         value: "." + renewalGap.ext,
-        detail: "Renewal is " + formatUsd(renewalGap.gap) + " above its standard registration price in the current Porkbun catalog."
+        detail: "Standard renewal is " + formatUsd(renewalGap.gap) + " above registration in Porkbun's public TLD catalog; not an exact-name quote."
       });
     }
     if (!insights.length) {
@@ -351,10 +351,15 @@
     data.recent.slice(0, 8).forEach(item => {
       const row = make("article", "market-activity-row");
       const dot = make("i", "market-activity-dot");
-      const copy = make("div");
-      copy.append(make("strong", "", item.name), make("small", "", item.type));
+      const copy = make("div", "market-activity-copy");
+      const name = make("strong", "", item.name);
+      const meta = make("div", "market-activity-meta");
+      meta.append(make("span", "market-activity-type", item.type));
+      if (item.networkId) meta.append(make("span", "market-activity-network", "Network " + item.networkId));
+      copy.append(name, meta);
       const time = make("time", "", relativeDate(item.timestamp));
       time.dateTime = item.timestamp;
+      time.title = safeDate(item.timestamp);
       row.append(dot, copy, time);
       target.append(row);
     });
@@ -368,19 +373,26 @@
     set("market-stat-suffix-meta", data?.insights?.topSuffix ? data.insights.topSuffix.eventCount + " observed events" : "Doma feed unavailable");
     set("market-updated-at", data?.checkedAt ? "Doma checked " + safeDate(data.checkedAt) : "Doma source unavailable");
     const state = document.getElementById("market-source-doma");
-    if (state) state.textContent = data ? "Available" : "Unavailable";
+    if (state) state.textContent = data ? "Live" : "Offline";
+    updateRadarState();
+  }
+
+  function updateRadarState() {
     const radar = document.getElementById("market-radar-state");
-    if (radar) radar.textContent = data ? "SOURCE CONNECTED" : "SOURCE OFFLINE";
+    if (!radar) return;
+    const live = [insightPayload ? "DOMA" : null, provider ? "PORKBUN" : null].filter(Boolean);
+    radar.textContent = live.length ? live.join(" + ") + " LIVE" : "NO LIVE FEEDS";
   }
 
   function renderSourceStatus() {
     const count = pricePayload?.extensions?.length || 0;
     const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
     set("market-stat-price-count", count ? String(count) : "Offline");
-    set("market-source-pricing", provider ? "Available" : "Unavailable");
+    set("market-source-pricing", provider ? "Live catalog" : "Offline");
     if (sourceStatus) sourceStatus.textContent = provider
-      ? "PORKBUN · " + count + " EXTENSIONS · CHECKED " + safeDate(provider.checkedAt)
-      : "PORKBUN PRICE SOURCE UNAVAILABLE";
+      ? "PORKBUN PUBLIC CATALOG · " + count + " TLDS · CHECKED " + safeDate(provider.checkedAt)
+      : "PORKBUN CATALOG OFFLINE";
+    updateRadarState();
   }
 
   async function loadInsights(force = false) {
@@ -422,55 +434,26 @@
       const response = await fetch("/api/market-pricing", { headers: { Accept: "application/json" } });
       const payload = await response.json();
       if (!response.ok || !payload.ok || !Array.isArray(payload.providers)) {
-        const error = new Error(payload.error || "Pricing source unavailable.");
-        error.code = payload.errorCode || "REGISTRAR_PRICING_UNAVAILABLE";
+        const error = new Error(payload.error || "Porkbun public TLD catalog unavailable.");
+        error.code = payload.errorCode || "PORKBUN_CATALOG_UNAVAILABLE";
         error.upstreamStatus = payload.upstreamStatus;
         throw error;
       }
       pricePayload = payload;
-      providers = payload.providers.filter(item => item && item.prices && typeof item.prices === "object");
-      provider = providers.find(item => item.id === "porkbun") || providers[0] || null;
-      if (!providers.length) throw new Error("No supported registrar pricing provider returned data.");
+      providers = payload.providers.filter(item => item?.id === "porkbun" && item.prices && typeof item.prices === "object");
+      provider = providers[0] || null;
+      if (!provider) throw new Error("Porkbun returned no usable TLD price catalog.");
       renderExtensions();
       renderSourceStatus();
       if (insightPayload) renderInsights(insightPayload, provider.prices);
     } catch (error) {
-      if (sourceStatus) sourceStatus.textContent = "REGISTRAR PRICE FEED OFFLINE";
-      grid.replaceChildren(make("p", "market-empty", (error.message || "Registrar prices are temporarily unavailable. No estimated prices are shown.") + (error.code ? " [" + error.code + (error.upstreamStatus ? " · HTTP " + error.upstreamStatus : "") + "]" : "")));
+      pricePayload = null;
+      providers = [];
+      provider = null;
+      renderExtensionDirectoryFallback();
       renderSourceStatus();
-      loadRegistrySnapshot();
+      if (sourceStatus) sourceStatus.textContent = (error.message || "Porkbun public TLD catalog unavailable.") + (error.code ? " [" + error.code + (error.upstreamStatus ? " · HTTP " + error.upstreamStatus : "") + "]" : "");
     }
-  }
-
-  async function loadRegistrySnapshot() {
-    try {
-      const response = await fetch("/api/tld-registry", { headers: { Accept: "application/json" } });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok || !Array.isArray(payload.domains)) return;
-      const active = payload.domains.filter(item => item.status === "active");
-      const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
-      set("market-stat-names", active.length.toLocaleString() + " active TLDs");
-      set("market-stat-suffix", "IANA");
-      set("market-stat-suffix-meta", "Verified registry dataset");
-      set("market-updated-at", "IANA checked " + safeDate(payload.retrievedAt));
-      set("market-stat-price-count", "Offline");
-      const insightTarget = document.getElementById("market-insight-list");
-      if (insightTarget && !insightPayload) {
-        insightTarget.replaceChildren();
-        const samples = [".com", ".xyz", ".org"].map(ext => payload.domains.find(item => item.name === ext.slice(1))).filter(Boolean);
-        samples.forEach(item => {
-          const row = make("div", "market-insight-row");
-          row.append(make("span", "", "IANA registry · " + item.status), make("strong", "", "." + item.name), make("p", "", (item.manager || "Registry manager not listed") + " · " + (item.nameserverCount ?? "—") + " nameservers · " + (item.dsRecordCount ?? "—") + " DS records"));
-          insightTarget.append(row);
-        });
-        if (!samples.length) insightTarget.append(make("p", "market-empty", "IANA registry is available, but the featured TLD records were not present."));
-      }
-      const activityTarget = document.getElementById("market-activity-list");
-      if (activityTarget && !insightPayload) {
-        activityTarget.replaceChildren();
-        activityTarget.append(make("p", "market-empty", "Doma event stream is offline. IANA registry metadata is available above; this is not a substitute for live on-chain activity."));
-      }
-    } catch {}
   }
 
   function renderExtensionDirectoryFallback() {
@@ -545,8 +528,24 @@
     renderNameIdeas(input.value);
   });
 
+  document.getElementById("market-radar-refresh")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    const state = document.getElementById("market-radar-state");
+    if (state) state.textContent = "REFRESHING SOURCES";
+    try {
+      await Promise.allSettled([loadPricing(), loadInsights(true)]);
+    } finally {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      updateRadarState();
+    }
+  });
+
   async function init() {
-    await Promise.all([loadPricing(), loadInsights(), loadRegistrySnapshot()]);
+    await Promise.all([loadPricing(), loadInsights()]);
     window.setInterval(() => loadInsights(false), 120000);
   }
   init();
