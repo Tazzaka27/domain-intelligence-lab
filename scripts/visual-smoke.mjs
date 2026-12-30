@@ -71,7 +71,7 @@ try {
     await page.waitForURL("**/domain-tools.html");
     await page.waitForTimeout(100);
     await checkPage(page, "Domain Tools at " + viewport.width + "px");
-    await page.locator('a[href="/domain-report.html"]').click();
+    await page.locator('a.market-extension-card[href="/domain-report.html"]').click();
     await page.waitForURL("**/domain-report.html");
     await page.waitForTimeout(100);
     await checkPage(page, "Domain Report at " + viewport.width + "px");
