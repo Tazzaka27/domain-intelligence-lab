@@ -47,6 +47,7 @@ for (const href of ["/doma.html", "/domain-report.html", "/rdap.html", "/tlds.ht
 }
 assert.match(analyticsSource, /safePageLocation\.search = ''/);
 assert.match(analyticsSource, /page_location: safePageLocation\.toString\(\)/);
+assert.match(analyticsSource, /page_referrer: safePageReferrer/);
 assert.match(activitySource, /value\.timeZone \|\| getTimeZone\(\)/);
 assert.match(activitySource, /dateKeyInZone\(new Date\(\), current\.timeZone\)/);
 assert.match(activitySource, /shiftDayKey\(today, -1\)/);
