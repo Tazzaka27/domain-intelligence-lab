@@ -89,37 +89,36 @@
     const offers = getOffers(extension);
     const wrap = make("section", "market-offer-panel");
     const heading = make("div", "market-offer-heading");
-    heading.append(make("h3", "", "Registrar price comparison"), make("span", "", offers.length + " source" + (offers.length === 1 ? "" : "s")));
+    heading.append(
+      make("h3", "", "Standard ." + extension + " price reference"),
+      make("span", "", offers.length + " catalog source" + (offers.length === 1 ? "" : "s"))
+    );
     wrap.append(heading);
     if (!offers.length) {
-      wrap.append(make("p", "market-empty", "No verified registrar price is available for this extension yet. Check the registrar directly."));
+      wrap.append(make("p", "market-empty", "No verified standard price is available for this extension. Check the registrar directly."));
       return wrap;
     }
     const table = make("div", "market-offer-list");
     offers.forEach(item => {
       const row = make("article", "market-offer-row");
       const brand = make("div", "market-offer-brand");
-      brand.append(make("strong", "", item.name || item.id), make("small", "", "Source: " + (item.sourceUrl || "Registrar pricing feed")));
+      brand.append(make("strong", "", item.name || item.id), make("small", "", "Public TLD catalog · USD"));
       const prices = make("div", "market-offer-prices");
       [["Register", item.price.registration], ["Renew", item.price.renewal], ["Transfer", item.price.transfer]].forEach(pair => {
         const cell = make("span", "market-offer-price");
         cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1])));
         prices.append(cell);
       });
-      row.append(brand, prices);
-      const url = registrarUrl(item, domain);
-      if (url) {
-        const action = make("a", "market-offer-link", "View at " + (item.name || item.id) + " ↗");
-        action.href = url;
-        action.target = "_blank";
-        action.rel = "noopener noreferrer";
-        row.append(action);
-      }
+      const action = make("a", "market-offer-link", "Check exact name ↗");
+      action.href = porkbunUrl(domain);
+      action.target = "_blank";
+      action.rel = "noopener noreferrer";
+      row.append(brand, prices, action);
       table.append(row);
     });
     wrap.append(table);
     const checked = offers.map(item => item.checkedAt).filter(Boolean).sort().at(-1);
-    if (checked) wrap.append(make("p", "market-offer-footnote", "Source data checked " + safeDate(checked) + ". Standard prices only; premium names and checkout totals may differ."));
+    if (checked) wrap.append(make("p", "market-offer-footnote", "Catalog checked " + safeDate(checked) + ". This is the standard ." + extension + " rate, not an exact-name quote. Premium names, coupons, taxes and checkout totals may differ."));
     return wrap;
   }
 
@@ -154,14 +153,17 @@
     }
     card.append(renderRegistrarOffers(domain, domain.split(".").slice(1).join(".")));
     const directory = make("section", "market-registrar-directory");
-    directory.append(make("h3", "", "Check registrar marketplaces"));
-    directory.append(make("p", "", "Live price feeds are unavailable right now. Open the registrar directly to verify current availability and checkout price."));
+    directory.append(make("h3", "", found ? "Explore registrar options" : "Verify exact availability"));
+    directory.append(make("p", "", found
+      ? "RDAP returned a registration record. These links open registrar search pages; they do not imply the name is available for registration."
+      : "No RDAP record is not proof of availability. Check the exact name at a registrar; final availability and checkout pricing are confirmed there."));
     const links = make("div", "market-registrar-links");
     const encoded = encodeURIComponent(domain);
     [
       ["Porkbun", "https://porkbun.com/products/domains?search=" + encoded],
       ["Namecheap", "https://www.namecheap.com/domains/registration/results/?domain=" + encoded],
-      ["Dynadot", "https://www.dynadot.com/domain/search?domain=" + encoded]
+      ["Dynadot", "https://www.dynadot.com/domain/search?domain=" + encoded],
+      ["GoDaddy", "https://www.godaddy.com/domainsearch/find?domainToCheck=" + encoded]
     ].forEach(([name, url]) => {
       const link = make("a", "", name + " ↗");
       link.href = url;
@@ -180,7 +182,7 @@
         const tile = make("article", "market-alternative-card");
         tile.append(make("strong", "", candidate), make("small", "", item.label));
         const price = getPrice(item.ext);
-        tile.append(make("span", "", price ? "From " + formatUsd(price.registration) : "Price unavailable"));
+        tile.append(make("span", "", price ? "Standard TLD price " + formatUsd(price.registration) : "Standard price unavailable"));
         const check = make("button", "", "Check RDAP");
         check.type = "button";
         check.addEventListener("click", () => checkRdap(candidate));
@@ -191,84 +193,6 @@
       card.append(alternatives);
     }
     results.replaceChildren(card);
-  }
-
-  async function loadRegistrarComparison(domain) {
-    const existing = results.querySelector(".market-live-comparison");
-    if (existing) existing.remove();
-    const panel = make("section", "market-live-comparison");
-    panel.append(make("h3", "", "Live registrar checks"));
-    panel.append(make("p", "", "Checking the exact domain against connected registrar APIs. This is separate from RDAP and the public TLD price catalogue."));
-    const list = make("div", "market-live-provider-grid");
-    panel.append(list);
-    results.querySelector(".market-rdap-result")?.append(panel);
-    try {
-      const response = await fetch("/api/market-compare?domain=" + encodeURIComponent(domain), { headers: { Accept: "application/json" } });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || "Registrar comparison unavailable.");
-      list.replaceChildren();
-      (payload.providers || []).forEach(item => {
-        const card = make("article", "market-live-provider");
-        const top = make("div", "market-live-provider-head");
-        top.append(make("strong", "", item.name));
-        const statusLabel = item.status === "available" ? (item.availability === "available" ? "Available · verify" : item.availability === "taken" ? "Taken" : "Checked · unclear") :
-          item.status === "not_configured" ? "API not connected" : item.status.replaceAll("_", " ");
-        top.append(make("span", "market-live-provider-status", statusLabel));
-        card.append(top);
-        if (item.pricing) {
-          const priceLine = make("div", "market-live-provider-prices");
-          [["Register", item.pricing.registration], ["Renew", item.pricing.renewal], ["Transfer", item.pricing.transfer]].forEach(([label, value]) => {
-            const cell = make("span", "");
-            cell.append(make("small", "", label), make("strong", "", value === null || value === undefined ? "—" : formatUsd(value)));
-            priceLine.append(cell);
-          });
-          card.append(priceLine);
-        } else if (item.status === "not_configured") {
-          card.append(make("small", "market-live-provider-note", "Connect the read-only API credentials to enable live checks."));
-        } else if (item.errorCode) {
-          card.append(make("small", "market-live-provider-note", "Source diagnostic: " + item.errorCode));
-        }
-        if (item.searchUrl) {
-          const link = make("a", "", "Open registrar ↗");
-          link.href = item.searchUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          card.append(link);
-        }
-        list.append(card);
-      });
-      const manual = make("article", "market-live-provider");
-      manual.append(make("div", "market-live-provider-head", ""), make("strong", "", "Namecheap"));
-      const link = make("a", "", "Check directly ↗");
-      link.href = "https://www.namecheap.com/domains/registration/results/?domain=" + encodeURIComponent(domain);
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      manual.append(make("small", "market-live-provider-note", "Direct registrar search · no API quote connected"), link);
-      list.append(manual);
-      const configured = payload.configuredProviders || 0;
-      panel.append(make("p", "market-live-comparison-note", configured + " API provider(s) configured. A provider marked unavailable is not proof the domain is available; only its own successful response is meaningful."));
-    } catch (error) {
-      list.replaceChildren(make("p", "market-empty", error.message || "Registrar comparison failed."));
-    }
-  }
-
-  async function checkRdap(domain) {
-    results.replaceChildren(make("p", "market-empty", "Checking the authoritative RDAP service…"));
-    try {
-      const response = await fetch("/api/rdap-lookup?domain=" + encodeURIComponent(domain), { headers: { Accept: "application/json" } });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || "RDAP lookup is temporarily unavailable.");
-      const checked = payload.checkedAt ? " Checked at " + new Date(payload.checkedAt).toLocaleString() + "." : "";
-      if (payload.found) {
-        showRdapResult(domain, "This domain is already registered", "A registry returned a registration record. Check aftermarket options or explore alternatives below." + checked, true, payload.record);
-        loadRegistrarComparison(domain);
-      } else {
-        showRdapResult(domain, "No matching RDAP record returned", (payload.note || "No record was returned.") + " This does not guarantee availability. Verify directly with a registrar." + checked, false, payload.record);
-        loadRegistrarComparison(domain);
-      }
-    } catch (error) {
-      results.replaceChildren(make("p", "market-empty", error.message || "RDAP lookup failed. Try again later."));
-    }
   }
 
   function renderNameIdeas(name) {
