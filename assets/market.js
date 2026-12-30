@@ -258,7 +258,13 @@
     if (!target) return;
     target.replaceChildren();
     if (!data?.trending?.length) {
-      target.append(make("p", "market-empty", "Doma has not returned enough named activity records for a reliable trend ranking yet."));
+      const fallback = make("article", "market-source-fallback");
+      fallback.append(make("strong", "", "Live Doma trend feed is unavailable"));
+      fallback.append(make("p", "", "We are not going to invent trending names or activity counts. You can still explore verified registry records from IANA while the Doma feed is offline."));
+      const action = make("a", "", "Open TLD Registry Explorer ↗");
+      action.href = "/tlds.html";
+      fallback.append(action);
+      target.append(fallback);
       return;
     }
     data.trending.slice(0, 8).forEach((item, index) => {
@@ -350,10 +356,10 @@
 
   function updateSnapshot(data) {
     const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
-    set("market-stat-events", data ? String(data.sampleSize) : "—");
+    set("market-stat-events", data ? String(data.sampleSize) : "Offline");
     set("market-stat-names", data ? String(data.distinctNames) : "—");
     set("market-stat-suffix", data?.insights?.topSuffix ? "." + data.insights.topSuffix.suffix : "—");
-    set("market-stat-suffix-meta", data?.insights?.topSuffix ? data.insights.topSuffix.eventCount + " observed events" : "No suffix signal");
+    set("market-stat-suffix-meta", data?.insights?.topSuffix ? data.insights.topSuffix.eventCount + " observed events" : "Doma feed unavailable");
     set("market-updated-at", data?.checkedAt ? "Doma checked " + safeDate(data.checkedAt) : "Doma source unavailable");
     const state = document.getElementById("market-source-doma");
     if (state) state.textContent = data ? "Available" : "Unavailable";
@@ -416,7 +422,23 @@
       if (sourceStatus) sourceStatus.textContent = "PORKBUN PRICE SOURCE UNAVAILABLE";
       grid.replaceChildren(make("p", "market-empty", error.message || "Registrar prices are temporarily unavailable. No estimated prices are shown."));
       renderSourceStatus();
+      loadRegistrySnapshot();
     }
+  }
+
+  async function loadRegistrySnapshot() {
+    try {
+      const response = await fetch("/api/tld-registry", { headers: { Accept: "application/json" } });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok || !Array.isArray(payload.domains)) return;
+      const active = payload.domains.filter(item => item.status === "active");
+      const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
+      set("market-stat-names", active.length.toLocaleString() + " active TLDs");
+      set("market-stat-suffix", "IANA");
+      set("market-stat-suffix-meta", "Verified registry dataset");
+      set("market-updated-at", "IANA checked " + safeDate(payload.retrievedAt));
+      set("market-stat-price-count", "Offline");
+    } catch {}
   }
 
   form.addEventListener("submit", event => {
@@ -474,7 +496,7 @@
   });
 
   async function init() {
-    await Promise.all([loadPricing(), loadInsights()]);
+    await Promise.all([loadPricing(), loadInsights(), loadRegistrySnapshot()]);
     window.setInterval(() => loadInsights(false), 120000);
   }
   init();
