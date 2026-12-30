@@ -202,3 +202,10 @@
 .market-registry-highlight a{margin-top:auto;color:var(--ds-blue);font-size:10px;text-decoration:none}
 .market-insight-fallback{display:block!important;line-height:1.7;color:var(--ds-muted)}
 @media(max-width:650px){.market-rdap-fact-grid,.market-alternative-grid,.market-registry-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-rdap-facts,.market-registrar-directory,.market-alternative-panel{padding:12px}}
+
+.market-source-fallback strong{display:block;margin-bottom:6px;color:var(--ds-text);font-size:14px}
+.market-source-fallback p{margin:0 0 12px}
+.market-source-fallback a{display:inline-flex;padding:8px 11px;border:1px solid rgba(91,214,197,.32);border-radius:7px;color:var(--ds-accent);font-size:10px;font-weight:700;text-decoration:none}
+.market-extension-unpriced{display:flex;flex-direction:column;gap:9px;min-height:0}
+.market-extension-unpriced>small{color:var(--ds-muted);font-size:10px}
+.market-extension-unpriced>a{margin-top:auto;color:var(--ds-accent);font-size:10px;text-decoration:none}
