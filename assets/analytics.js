@@ -5,7 +5,10 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
   window.dataLayer = window.dataLayer || [];
   window.gtag = function(){ window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
-  window.gtag('config', 'G-VR7TWXEDL4');
+  const safePageLocation = new URL(window.location.href);
+  safePageLocation.search = '';
+  safePageLocation.hash = '';
+  window.gtag('config', 'G-VR7TWXEDL4', { page_location: safePageLocation.toString() });
   const gaScript = document.createElement('script');
   gaScript.async = true;
   gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-VR7TWXEDL4';
