@@ -3,7 +3,7 @@
   "info": {
     "title": "DomainScope Public Research API",
     "version": "1.3.1",
-    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route. Includes a point-in-time Ethereum and Base Network Pulse mode. The MCP endpoint and Doma Season 1 leaderboard route are documented in paths."
+    "description": "Read-only public endpoints for Doma domain and wallet research, public DNS lookups, guarded HTTPS reachability checks, and IANA TLD registry data. Preserve source and checkedAt. Rate limits are best-effort per server instance. DomainScope is independent and not affiliated with Doma or D3. A public read-only MCP server is available at /api/mcp over Streamable HTTP. TLS certificate inspection is available through a public IPv4-pinned diagnostic route. Includes a point-in-time Ethereum and Base Network Pulse mode. The MCP endpoint and Doma Season 1 leaderboard route are documented in paths. Domain Market Review includes a static discovery page, server-rendered TLD price reference pages, a standard registrar catalog endpoint and a bounded Doma activity insights endpoint."
   },
   "servers": [
     {
