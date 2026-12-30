@@ -12,10 +12,21 @@ const openapi = JSON.parse(openapiText);
 const packageJson = JSON.parse(packageText);
 const vercelConfig = JSON.parse(vercelText);
 const reportPage = await read("domain-report.html");
+const marketPage = await read("market.html");
 const networkPulseSourceForErrorHandling = await read("assets/network-pulse.js");
 const tldScript = await read("assets/tlds.js");
 
 assert.equal(openapi.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
+assert.equal(openapi.info.version, "1.3.1", "OpenAPI version must match the published API contract");
+assert.ok(openapi.paths["/api/market-pricing"], "Domain Market Review pricing endpoint must be documented");
+assert.ok(openapi.paths["/api/market-insights"], "Domain Market Review insights endpoint must be documented");
+assert.ok(openapi.paths["/api/doma-names"].get.parameters.some(parameter => parameter.name === "q"), "Doma names q alias must be documented");
+assert.ok(llms.includes("/market.html — Domain Market Review"), "llms.txt must describe Domain Market Review");
+assert.ok(llms.includes("/api/market-pricing"), "llms.txt must advertise Market pricing API");
+assert.ok(llms.includes("/api/market-insights"), "llms.txt must advertise Market insights API");
+assert.match(marketPage, /<title>Domain Market Review \| DomainScope<\/title>/, "Market page must use the Domain Market Review title");
+assert.match(marketPage, /<h1>Domain Market Review<\/h1>/, "Market page must expose a static Domain Market Review heading");
+assert.match(marketPage, /<noscript>[\s\S]*market-insights[\s\S]*market-pricing/, "Market page must provide source links without JavaScript");
 assert.ok(openapi.paths["/api/dns-lookup"], "DNS endpoint must be documented");
 assert.ok(openapi.paths["/api/domain-https"], "HTTPS endpoint must be documented");
 assert.ok(openapi.paths["/api/tls-inspect"], "TLS inspection endpoint must be documented");
@@ -29,6 +40,10 @@ assert.match(robots, /Allow:\s*\/api\/mcp/, "MCP endpoint must be explicitly dis
 assert.match(robots, /Sitemap:\s*https:\/\//, "robots.txt must publish the sitemap");
 assert.match(sitemap, /<urlset[\s\S]*<\/urlset>/, "sitemap must have a urlset");
 assert.ok(vercelConfig.redirects.some(rule => rule.source === "/research.html" && rule.destination === "/domain-report.html" && rule.permanent === true), "Legacy DNS Research URL must permanently redirect to Domain Intelligence");
+const globalHeaders = vercelConfig.headers.find(rule => rule.source === "/(.*)")?.headers || [];
+for (const [key, value] of [["X-Content-Type-Options", "nosniff"], ["Referrer-Policy", "strict-origin-when-cross-origin"], ["X-Frame-Options", "DENY"]]) {
+  assert.ok(globalHeaders.some(header => header.key === key && header.value === value), "Global security header missing or incorrect: " + key);
+}
 assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/privacy\.html/, "sitemap must include the privacy notice");
 assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/security\.html/, "sitemap must include the security policy");
 assert.match(sitemap, /https:\/\/www\.domainscopelab\.xyz\/rdap\.html/, "sitemap must include RDAP page");
