@@ -24,6 +24,21 @@ await handler({
 assert.equal(valid.statusCode, 204);
 assert.equal(valid.headers["cache-control"], "no-store");
 
+const rawBody = response();
+const raw = JSON.stringify({ "csp-report": {
+  "violated-directive": "style-src",
+  "blocked-uri": "https://fonts.example/path",
+  "document-uri": "https://www.domainscopelab.xyz/"
+} });
+const streamRequest = {
+  method: "POST",
+  headers: { "content-length": String(Buffer.byteLength(raw)) },
+  socket: { remoteAddress: "203.0.113.25" },
+  async *[Symbol.asyncIterator]() { yield Buffer.from(raw); }
+};
+await handler(streamRequest, rawBody);
+assert.equal(rawBody.statusCode, 204, "Browser application/csp-report stream bodies must be parsed");
+
 const method = response();
 await handler({ method: "GET", headers: {}, socket: { remoteAddress: "203.0.113.22" } }, method);
 assert.equal(method.statusCode, 405);
