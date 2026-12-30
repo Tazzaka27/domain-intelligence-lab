@@ -6,6 +6,8 @@
 - https://www.domainscopelab.xyz/
 
 ## Main pages
+- https://www.domainscopelab.xyz/market.html — Domain Market Review: domain discovery, Doma indexed activity, market observations and standard registrar TLD price references
+- https://www.domainscopelab.xyz/market/{tld} — server-rendered standard registration, renewal and transfer price reference for a TLD; values are catalog prices, not exact-name quotes
 - https://www.domainscopelab.xyz/doma.html — Doma tokenized-domain and wallet research
 - https://www.domainscopelab.xyz/domain-report.html — unified Domain Intelligence Report with DNS evidence
 - https://www.domainscopelab.xyz/research.html — legacy route redirecting to the DNS evidence section of Domain Intelligence
@@ -42,8 +44,15 @@
 - No token transfers, DNS edits, wallet transactions, or account-changing operations are exposed.
 - Registry listing enables discovery; clients still need to explicitly connect and use the server.
 
+## Domain Market Review
+- Page: https://www.domainscopelab.xyz/market.html
+- TLD price reference pages: https://www.domainscopelab.xyz/market/com (replace com with a catalog extension)
+- GET /api/market-pricing — standard TLD registrar catalog prices, source metadata and checkedAt; catalog prices are not exact-name quotes
+- GET /api/market-insights — bounded seven-day Doma indexed token activity sample, domain activity ranking, daily UTC buckets and source methodology; sample is not a market-wide ranking
+- Market pricing and insights are also described in https://www.domainscopelab.xyz/openapi.json
+
 ## Public read-only API
-- GET /api/doma-names — relevance-ranked indexed Doma name search; fully-qualified domain queries run a bounded exact-name scan across up to 5 pages and promote a confirmed exact record. A bounded miss is not proof of global absence. The scan runs only from skip=0, partial upstream page failures are reported, and the record budget scales with upstream page size. The promoted exact record may appear again on its natural upstream page during later pagination.
+- GET /api/doma-names — accepts either name or q as the search parameter; do not send conflicting values. Fully-qualified domain queries run a bounded exact-name scan across up to 5 pages and promote a confirmed exact record. A bounded miss is not proof of global absence. The scan runs only from skip=0, partial upstream page failures are reported, and the record budget scales with upstream page size. The promoted exact record may appear again on its natural upstream page during later pagination.
 - GET /api/doma-activities (not allowed to general web crawlers; available through the public MCP tool)
 - GET /api/doma-schema (not allowed to general web crawlers)
 - GET /api/doma-wallet (wallet endpoint; not exposed to general web crawlers; wallet profile is available through MCP)

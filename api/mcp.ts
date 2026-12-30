@@ -110,9 +110,12 @@ async function invokeApi(apiHandler, query = {}) {
   }
 }
 
+const MCP_OUTPUT_SCHEMA = z.object({ data: z.record(z.string(), z.unknown()) });
+
 function resultForMcp(result) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(result.data) }],
+    structuredContent: { data: result.data },
     ...(result.statusCode >= 400 ? { isError: true } : {})
   };
 }
@@ -141,6 +144,7 @@ const handler = createMcpHandler((server) => {
     const toolConfig = {
       ...config,
       inputSchema: strictInputSchema,
+      outputSchema: MCP_OUTPUT_SCHEMA,
       title: toolTitles[name] || name,
       annotations: {
         readOnlyHint: true,
@@ -400,6 +404,7 @@ const handler = createMcpHandler((server) => {
   );
 
 }, {
+  serverInfo: { name: "DomainScope", version: "1.3.1" },
   // The tool registry is static. Do not advertise change subscriptions or
   // allow long-lived subscriptions/listen streams on serverless functions.
   capabilities: { tools: { listChanged: false } },

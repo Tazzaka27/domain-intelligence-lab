@@ -37,6 +37,9 @@ jobs:
 
       - name: Install dependencies and reconcile lockfile
         run: npm install --no-audit --no-fund
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=low
+
 
       - name: Install temporary Playwright test dependency
         run: npm install --no-save --no-package-lock playwright@1.56.1

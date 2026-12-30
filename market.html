@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Discover active domain names, on-chain Doma activity, market insights and registrar prices with DomainScope.">
+  <meta name="description" content="Domain Market Review brings together Doma indexed activity, domain discovery signals and standard registrar TLD price references with clear source attribution and limitations.">
   <meta name="theme-color" content="#07111b">
-  <title>Domain Market & Discovery Radar | DomainScope</title>
+  <title>Domain Market Review | DomainScope</title>
   <link rel="canonical" href="https://www.domainscopelab.xyz/market.html">
   <link rel="stylesheet" href="/assets/styles.css">
   <link rel="stylesheet" href="/assets/design-system.css">
@@ -18,7 +18,7 @@
 <header class="site-header">
   <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
   <nav class="main-nav" aria-label="Main navigation">
-    <a href="/market.html" aria-current="page">Market</a>
+    <a href="/market.html" aria-current="page">Market Review</a>
     <a href="/domain-tools.html">Domain Tools</a>
     <a href="/doma.html">Wallet Explorer</a>
     <a href="/agent-hub.html">Agents</a>
@@ -28,9 +28,9 @@
 <main class="market-main market-discovery">
   <section class="market-hero market-hero-discovery">
     <div class="market-hero-copy">
-      <p class="eyebrow">DOMAINSCOPE / MARKET INTELLIGENCE</p>
-      <h1>Discover names.<br><span>Read the signals.</span></h1>
-      <p class="market-lead">Explore domain names gaining on-chain activity, follow market signals and compare registrar prices — with source data and limitations kept visible.</p>
+      <p class="eyebrow">DOMAINSCOPE / DOMAIN MARKET REVIEW</p>
+      <h1>Domain Market Review</h1><p class="market-hero-tagline">Discover names. Read the signals.</p>
+      <p class="market-lead">Review domain discovery signals, Doma indexed activity and standard registrar TLD prices — with source data, timestamps and limitations kept visible.</p>
       <form id="market-search-form" class="market-search-form">
         <label for="market-name">Search a domain or explore a name</label>
         <div class="market-search-row">
@@ -65,6 +65,8 @@
       <p class="market-radar-foot">SOURCE-FIRST · READ-ONLY · NO ESTIMATED DATA</p>
     </aside>
   </section>
+
+  <noscript><section class="market-section market-noscript-guide"><p class="eyebrow">DOMAIN MARKET REVIEW / STATIC GUIDE</p><h2>Domain discovery and source references</h2><p>This page combines a seven-day sample of indexed Doma token activity with standard TLD price references from the registrar catalog. Exact-name registration availability is not inferred from a missing RDAP record, and standard TLD prices are not exact-domain quotes.</p><ul><li><a href="/api/market-insights">Doma market activity API</a> — source-labelled indexed activity sample and methodology.</li><li><a href="/api/market-pricing">Registrar price catalog API</a> — standard TLD registration, renewal and transfer fields.</li><li><a href="/openapi.json">OpenAPI reference</a> — machine-readable API contract.</li></ul><p>Interactive search, refresh controls and live data panels require JavaScript. If unavailable, consult the linked source endpoints directly.</p></section></noscript>
 
   <section class="market-snapshot" aria-label="Market activity snapshot">
     <div class="market-snapshot-head"><div><p class="eyebrow">ROLLING MARKET SNAPSHOT</p><h2>What is moving now</h2></div><div class="market-updated"><span class="source-dot source-doma"></span><span id="market-updated-at">Waiting for source data</span></div></div>

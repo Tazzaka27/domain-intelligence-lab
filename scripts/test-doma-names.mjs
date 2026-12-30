@@ -63,6 +63,29 @@ try {
   assert.equal(requests, 3);
 
   requests = 0;
+  let aliasName = null;
+  globalThis.fetch = async (_url, options) => {
+    requests += 1;
+    const { variables } = JSON.parse(options.body);
+    aliasName = variables.name;
+    return responseFor(makePage([{ name: "doma.xyz" }], 0, 1));
+  };
+  const alias = await call({ q: "doma.xyz", take: "10", skip: "0" }, "198.51.100.36");
+  assert.equal(alias.statusCode, 200);
+  assert.equal(aliasName, "doma.xyz");
+  assert.equal(alias.body.items[0].name, "doma.xyz");
+  assert.equal(alias.body.exactMatchSearch.found, true);
+  assert.equal(requests, 1);
+
+  const conflict = await call({ name: "alpha.eth", q: "beta.eth" }, "198.51.100.37");
+  assert.equal(conflict.statusCode, 400);
+  assert.match(conflict.body.error, /either name or q/i);
+
+  const invalidAlias = await call({ q: ["alpha.eth", "beta.eth"] }, "198.51.100.38");
+  assert.equal(invalidAlias.statusCode, 400);
+  assert.match(invalidAlias.body.error, /single text value/i);
+
+  requests = 0;
   globalThis.fetch = async (_url, options) => {
     requests += 1;
     const { variables } = JSON.parse(options.body);

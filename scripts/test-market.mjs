@@ -10,7 +10,8 @@ const payload = {
     dev: { registration: "12.00", renewal: "16.00", transfer: "12.00" },
     "eu.com": { registration: "5.00", renewal: "8.00", transfer: "5.00" },
     unsupported: { registration: "not-a-price", renewal: null, transfer: null },
-    "77": { registration: "1.00", renewal: "1.00", transfer: "1.00" }
+    "77": { registration: "1.00", renewal: "1.00", transfer: "1.00" },
+    uk: { registration: "5.00", renewal: "5.00", transfer: "0.00" }
   }
 };
 const provider = normalizePorkbunPricing(payload, { now: 1000 });
@@ -20,6 +21,8 @@ assert.equal(provider.prices.com.renewal, "11.08");
 assert.equal(provider.prices.com.transfer, "11.08");
 assert.equal(provider.prices.unsupported, undefined);
 assert.equal(provider.prices["77"], undefined);
+assert.equal(provider.prices.uk.registration, "5.00");
+assert.equal(provider.prices.uk.transfer, null, "Unpublished .uk transfer sentinel must remain not listed");
 assert.equal(provider.prices["eu.com"].registration, "5.00");
 
 let calls = 0;
@@ -68,6 +71,10 @@ const detail = renderMarketDetail({
     last_updated: "2026-01-01"
   }
 });
+assert.match(detail, /Domain Market Review: \.com Registration/);
+assert.doesNotMatch(detail, />Market<\/a>/, "Server-rendered TLD page must not retain the legacy Market navigation label");
+assert.match(detail, /href="\/market\.html" aria-current="page">Market Review<\/a>/,
+  "Server-rendered TLD navigation must use the exact Domain Market Review label");
 assert.match(detail, /\.com domain prices/);
 assert.match(detail, /\$11\.08/);
 assert.match(detail, /Registry &amp; Co/);
@@ -80,6 +87,12 @@ const noIana = renderMarketDetail({
   provider: catalog.providers[0],
   price: catalog.providers[0].prices["eu.com"]
 });
+const ukDetail = renderMarketDetail({
+  extension: "uk",
+  provider: catalog.providers[0],
+  price: provider.prices.uk
+});
+assert.match(ukDetail, /Not provided/, "Unpublished .uk transfer must render as not provided, not zero");
 assert.match(noIana, /No matching IANA root-zone record/);
 assert.doesNotMatch(noIana, /\/tld\/eu\.com/);
 
