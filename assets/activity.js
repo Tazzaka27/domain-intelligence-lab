@@ -107,9 +107,9 @@ if (location.hostname === 'www.domainscopelab.xyz' && !window.__domainscopeGa4In
       const weeklyCheckins = weekDays.filter(day => day.checked).length;
       if (weekLabel) weekLabel.textContent = weeklyCheckins + ' of 7 check-in days';
       if (weekTrack) weekTrack.innerHTML = weekDays.map(day => {
-        const weekday = day.date.toLocaleDateString(undefined, { weekday: 'short' });
+        const weekday = day.date.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' });
         const classes = ['streak-day', day.checked ? 'is-done' : '', day.isToday ? 'is-today' : ''].filter(Boolean).join(' ');
-        return '<div class="' + classes + '" aria-label="' + weekday + ' ' + day.date.getDate() + (day.checked ? ', checked in' : ', not checked in') + '"><span>' + weekday + '</span><b>' + (day.checked ? '✓' : day.date.getDate()) + '</b></div>';
+        return '<div class="' + classes + '" aria-label="' + weekday + ' ' + day.date.getUTCDate() + (day.checked ? ', checked in' : ', not checked in') + '"><span>' + weekday + '</span><b>' + (day.checked ? '✓' : day.date.getDate()) + '</b></div>';
       }).join('');
       if (rewardCard) {
         const unlocked = current.streak >= 7;
