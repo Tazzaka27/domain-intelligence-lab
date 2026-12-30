@@ -46,7 +46,18 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
-  const rawQuery = typeof req.query.name === "string" ? req.query.name.trim() : "";
+  const query = req.query || {};
+  const hasName = Object.prototype.hasOwnProperty.call(query, "name");
+  const hasQ = Object.prototype.hasOwnProperty.call(query, "q");
+  const nameValue = hasName && typeof query.name === "string" ? query.name.trim() : null;
+  const qValue = hasQ && typeof query.q === "string" ? query.q.trim() : null;
+  if ((hasName && nameValue === null) || (hasQ && qValue === null)) {
+    return res.status(400).json({ ok: false, error: "Use a single text value for name or q." });
+  }
+  if (nameValue && qValue && nameValue.toLowerCase() !== qValue.toLowerCase()) {
+    return res.status(400).json({ ok: false, error: "Use either name or q, or provide the same value in both." });
+  }
+  const rawQuery = nameValue || qValue || "";
   const exactLookupRequest = EXACT_DOMAIN.test(rawQuery);
   if (!await enforceRateLimit(req, res, exactLookupRequest
     ? { limit: 10, scope: "doma-names-exact" }
