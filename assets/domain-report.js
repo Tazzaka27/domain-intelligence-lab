@@ -6,6 +6,14 @@
   let lastDomain = "";
   let generating = false;
   let activeController = null;
+  const passportCopyButton = $("passport-copy");
+  const passportCopyLabel = passportCopyButton?.textContent || "Copy JSON";
+  let passportCopyResetTimer = null;
+  function resetPassportCopyLabel() {
+    if (passportCopyResetTimer !== null) window.clearTimeout(passportCopyResetTimer);
+    passportCopyResetTimer = null;
+    if (passportCopyButton) passportCopyButton.textContent = passportCopyLabel;
+  }
   const hostnamePattern = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
   const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
   const setText = (id, value) => { $(id).textContent = value ?? "—"; };
@@ -96,6 +104,7 @@
   }
   async function generate(domain) {
     if (generating || !form.isConnected) return;
+    resetPassportCopyLabel();
     generating = true;
     activeController = new AbortController();
     const signal = activeController.signal;
@@ -244,9 +253,16 @@
     // A query parameter may prefill the field, but never starts a lookup.
     $("report-domain").value = initialDomain.trim().toLowerCase();
   }
-  $("passport-copy").addEventListener("click", async () => {
+  passportCopyButton.addEventListener("click", async () => {
     if (!latestPassport) return;
-    try { await navigator.clipboard.writeText(JSON.stringify(latestPassport, null, 2)); $("passport-copy").textContent = "Copied"; }
-    catch { $("report-status").textContent = "Clipboard permission is unavailable. Use Download Domain Passport JSON instead."; }
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(latestPassport, null, 2));
+      if (passportCopyResetTimer !== null) window.clearTimeout(passportCopyResetTimer);
+      passportCopyButton.textContent = "Copied";
+      passportCopyResetTimer = window.setTimeout(() => {
+        passportCopyButton.textContent = passportCopyLabel;
+        passportCopyResetTimer = null;
+      }, 2000);
+    } catch { $("report-status").textContent = "Clipboard permission is unavailable. Use Download Domain Passport JSON instead."; }
   });
 })();

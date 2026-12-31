@@ -17,6 +17,10 @@ for (const endpoint of [
 ]) assert.ok(client.includes(endpoint), "Missing independent source: " + endpoint);
 
 assert.ok(client.includes("Promise.allSettled"), "Source requests must fail independently");
+assert.ok(client.includes("passportCopyResetTimer = window.setTimeout"), "Copy confirmation must reset automatically");
+assert.ok(client.includes("textContent = \"Copied\""), "Copy confirmation label must remain explicit");
+assert.ok(client.includes("}, 2000);"), "Copy confirmation must reset after approximately two seconds");
+assert.ok(client.includes("resetPassportCopyLabel();"), "A new report must restore the original copy label");
 assert.ok(client.includes('getJson("/api/rdap-lookup", { domain }, signal)'), "RDAP must use the existing IANA-backed route");
 assert.ok(client.includes('getJson("/api/tls-inspect", { domain }, signal)'), "TLS must use the existing TLS route");
 assert.ok(client.includes("results.rdap.found === false") || client.includes("data.found === false"), "RDAP no-match must remain distinct");
@@ -24,7 +28,7 @@ assert.ok(client.includes("does not establish availability") || client.includes(
 assert.ok(client.includes('href="/market/'), "Market detail link must be rendered");
 assert.ok(client.includes('href="/tld/'), "IANA detail link must be rendered");
 
-const initial = client.slice(client.indexOf('const initialDomain ='), client.indexOf('$("passport-copy")'));
+const initial = client.slice(client.indexOf('const initialDomain ='), client.indexOf("passportCopyButton.addEventListener"));
 assert.ok(initial.includes('$("report-domain").value'), "Query parameter may prefill the input");
 assert.ok(!initial.includes("generate("), "Query parameter must never trigger an automatic lookup");
 assert.ok(home.includes('href="/domain-report.html">Open Cek Domain'), "Home page must link to Cek Domain");
