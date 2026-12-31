@@ -52,6 +52,6 @@
     "test:domain-report": "node scripts/test-domain-report.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.19.0"
+    "@types/node": "^26.6.12"
   }
 }
