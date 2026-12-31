@@ -41,6 +41,7 @@ assert.match(renderMarketError(404, "Not found", "No price"), /Return to Market 
 assert.match(renderTldError(503, "Unavailable", "IANA offline"), /Browse TLD directory/);
 
 const porkbun = await readFile("lib/market-providers/porkbun.js", "utf8");
+const pricingCache = await readFile("lib/market-pricing.js", "utf8");
 const ui = await readFile("assets/market.js", "utf8");
 const html = await readFile("market.html", "utf8");
 const marketApi = await readFile("api/market-pricing.js", "utf8");
@@ -50,6 +51,10 @@ const ecosystem = await readFile("api/domain-ecosystem.js", "utf8");
 const tldApi = await readFile("api/tld-pages.js", "utf8");
 assert.match(porkbun, /new URL\(PORKBUN_PRICING_URL\)/);
 assert.doesNotMatch(porkbun, /searchParams\.set\(["']tlds["']/);
+assert.match(porkbun, /timeoutMs = 45000/);
+assert.match(pricingCache, /KV_REST_API_URL/);
+assert.match(pricingCache, /domainscope:market:pricing:v1/);
+assert.match(pricingCache, /checkedAt \+ MARKET_CACHE_TTL_MS/);
 assert.match(ui, /Object\.keys\(provider\.prices\)/);
 assert.match(ui, /PAGE_SIZE = 60/);
 assert.match(ui, /extensionSearch\?\.addEventListener/);
