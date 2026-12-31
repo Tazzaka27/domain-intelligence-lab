@@ -60,7 +60,7 @@ assert.match(detail, /data-copy="https:\/\/rdap\.example\/id\//);
 assert.match(detail, /href="\/rdap\.html"/);
 assert.match(detail, /href="\/domain-report\.html"/);
 
-const noPriceNoRdap = renderTldDetail({ ...data.domains[3], rdap_base_urls: [] }, data);
+const noPriceNoRdap = renderTldDetail({ ...data.domains.find(item => item.name === "test"), rdap_base_urls: [] }, data);
 assert.match(noPriceNoRdap, /No matching registrar price listed/);
 assert.match(noPriceNoRdap, /Not published in this IANA record/);
 assert.match(noPriceNoRdap, /Special-use/);
