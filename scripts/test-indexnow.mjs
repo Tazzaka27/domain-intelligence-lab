@@ -31,7 +31,10 @@ const tldDetailUrls = sitemapUrls.filter((url) => {
   const pathname = new URL(url).pathname;
   return pathname.startsWith("/tld/") && pathname !== "/tld/";
 });
-const marketDetailUrls = sitemapUrls.filter((url) => new URL(url).pathname.startsWith("/market/"));
+const marketDetailUrls = sitemapUrls.filter((url) => {
+  const pathname = new URL(url).pathname;
+  return pathname.startsWith("/market/") && pathname !== "/market/";
+});
 assert.ok(tldDetailUrls.length >= 1000, `sitemap should include the complete active IANA TLD directory; found ${tldDetailUrls.length}`);
 assert.ok(marketDetailUrls.length >= 500, `sitemap should include the priced Domain Market pages; found ${marketDetailUrls.length}`);
 assert.ok(sitemapUrls.length >= 2000, `expanded sitemap should include core, TLD and Market URLs; found ${sitemapUrls.length}`);
@@ -41,6 +44,7 @@ assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/tld/"));
 assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/tld/id"));
 assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/tld/club"));
 assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/market.html"));
+assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/market/"), "sitemap must include the crawlable Market directory index");
 assert.ok(sitemapUrls.includes("https://www.domainscopelab.xyz/domain-tools.html"));
 
 console.log(`IndexNow key, ${sitemapUrls.length} sitemap URLs, safe URL validation, submission modes and homepage guide link passed.`);
