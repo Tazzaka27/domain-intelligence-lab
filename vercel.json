@@ -36,6 +36,10 @@
   ],
   "rewrites": [
     {
+      "source": "/market/",
+      "destination": "/api/market-pages"
+    },
+    {
       "source": "/market-sitemap.xml",
       "destination": "/api/market-sitemap"
     },

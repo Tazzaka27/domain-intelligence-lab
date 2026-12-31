@@ -141,11 +141,14 @@ export default async function handler(req, res) {
       search("basenames"),
       exactNamespace ? readJson(SOURCE + "/v2/names/" + encodeURIComponent(name), controller.signal) : Promise.resolve(null)
     ];
-    const [ensResult, baseResult, exactResult] = await Promise.all(tasks);
+    const settled = await Promise.allSettled(tasks);
+    const ensResult = settled[0].status === "fulfilled" ? settled[0].value : null;
+    const baseResult = settled[1].status === "fulfilled" ? settled[1].value : null;
+    const exactResult = settled[2].status === "fulfilled" ? settled[2].value : null;
     const normalize = result => {
       const payload = result?.data;
       return {
-        status: result?.notFound ? "not_found" : "indexed",
+        status: !result ? "unavailable" : result.notFound ? "not_found" : "indexed",
         items: rankIndexedNames(Array.isArray(payload?.data) ? payload.data : [], name),
         page: payload?.page || null,
         asOf: payload?.meta?.as_of || null,
@@ -154,10 +157,10 @@ export default async function handler(req, res) {
     };
     const ens = normalize(ensResult);
     const base = normalize(baseResult);
-    const exact = exactResult ? {
-      status: exactResult.notFound ? "not_found" : "indexed",
-      data: exactResult.data?.data || null,
-      asOf: exactResult.data?.meta?.as_of || null
+    const exact = exactNamespace ? {
+      status: !exactResult ? "unavailable" : exactResult.notFound ? "not_found" : "indexed",
+      data: exactResult?.data?.data || null,
+      asOf: exactResult?.data?.meta?.as_of || null
     } : null;
 
     return res.status(200).json({
@@ -171,6 +174,7 @@ export default async function handler(req, res) {
       ethereum: { chainId: 1, network: "ethereum", namespace: "ens", ...ens },
       base: { chainId: 8453, network: "base", namespace: "basenames", ...base },
       exact,
+      partial: settled.some(result => result.status === "rejected"),
       methodology: "Indexed ENS v1/v2 and Base Basenames observations from Goldsky ENS Indexer API. Results are indexed data, not live RPC verification. The index may not include arbitrary custom resolvers or offchain CCIP-Read names. Search matches are related names, not proof of common ownership."
     });
   } catch (error) {
