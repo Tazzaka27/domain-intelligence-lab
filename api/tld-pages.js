@@ -1,4 +1,4 @@
-import { loadTldPages, loadIanaTldRecord, renderTldDetail, renderTldIndex } from "../lib/tld-pages.js";
+import { loadTldPages, loadIanaTldRecord, renderTldDetail, renderTldIndex, renderTldError } from "../lib/tld-pages.js";
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.setHeader("Allow", "GET, HEAD");
@@ -13,14 +13,16 @@ export default async function handler(req, res) {
     let html;
     if (!ext) html = renderTldIndex(data);
     else {
-      if (!/^[a-z0-9-]{1,63}$/.test(ext)) return res.status(404).send("TLD not found");
+      if (!/^[a-z0-9-]{1,63}$/.test(ext)) { res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=60"); return res.status(404).send(renderTldError(404, "TLD not found", "This extension is not available in the IANA root-zone directory.")); }
       const item = await loadIanaTldRecord(ext);
-      if (!item) return res.status(404).send("TLD not found");
+      if (!item) { res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=60"); return res.status(404).send(renderTldError(404, "TLD not found", "No matching IANA registry record is available.")); }
       html = renderTldDetail(item, data);
     }
+    res.setHeader("Cache-Control", "s-maxage=86400, stale-while-revalidate=604800");
     if (req.method === "HEAD") return res.status(200).end();
     return res.status(200).send(html);
   } catch {
-    return res.status(503).send("IANA registry data is temporarily unavailable. Please try again later.");
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(503).send(renderTldError(503, "Registry data temporarily unavailable", "IANA could not be reached. Please try again later."));
   }
 }

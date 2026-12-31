@@ -30,7 +30,7 @@ const fetchImpl = async (url, options) => {
   calls += 1;
   const parsedUrl = new URL(url);
   assert.equal(parsedUrl.origin + parsedUrl.pathname, PORKBUN_PRICING_URL);
-  assert.equal(parsedUrl.searchParams.get("tlds"), "com,net,org,xyz,io,ai,dev,app,me,co,online,site,shop,tech,info,biz,us,uk,ca,eu");
+  assert.equal(parsedUrl.searchParams.has("tlds"), false, "Porkbun full catalog must not be truncated by a hard-coded TLD list");
   assert.equal(options.method, "GET");
   return { ok: true, json: async () => payload };
 };

@@ -11,6 +11,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
   if (!await enforceRateLimit(req, res, { limit: 20, scope: "market-insights" })) return;
+  if (req.query?.refresh === "1" && !await enforceRateLimit(req, res, { limit: 1, windowMs: 60_000, scope: "market-insights-refresh" })) return;
 
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("X-Content-Type-Options", "nosniff");

@@ -100,14 +100,17 @@
 
   <section class="market-section">
     <div class="market-section-heading"><div><p class="eyebrow">REGISTRAR PRICE DISCOVERY</p><h2>Explore extensions</h2><p>Browse standard TLD catalog prices from Porkbun. Exact-name availability and premium pricing must be confirmed at checkout.</p></div><p class="market-source-status" id="market-source-status">Loading Porkbun public TLD catalog…</p></div>
+    <p class="market-directory-link"><a href="/market/">Browse the complete server-rendered extension directory →</a></p>
+    <label class="market-catalog-search" for="market-extension-search">Find a priced extension</label><input id="market-extension-search" type="search" placeholder="Search extensions, e.g. com, co.uk, xn--…" autocomplete="off">
     <div class="market-filter-row" role="group" aria-label="Filter extensions by purpose">
       <button type="button" class="market-filter is-active" data-filter="all">All extensions</button>
       <button type="button" class="market-filter" data-filter="business">Business</button>
       <button type="button" class="market-filter" data-filter="technology">Technology</button>
       <button type="button" class="market-filter" data-filter="community">Community</button>
-      <button type="button" class="market-filter" data-filter="personal">Personal</button>
+      <button type="button" class="market-filter" data-filter="personal">Personal</button><button type="button" class="market-filter" data-filter="other">Other</button>
     </div>
     <div class="market-extension-grid" id="market-extension-grid" aria-live="polite"><p class="market-empty">Loading current price data…</p></div>
+    <nav id="market-extension-pagination" class="market-extension-pagination" aria-label="Extension pages"></nav>
   </section>
 
   <section class="market-source-note">

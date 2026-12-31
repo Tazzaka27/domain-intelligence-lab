@@ -1,4 +1,5 @@
 import { loadMarketPricing } from "../lib/market-pricing.js";
+import { enforceRateLimit } from "../lib/guard.js";
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -9,6 +10,7 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET, HEAD");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
+  if (!await enforceRateLimit(req, res, { limit: 30, scope: "market-pricing" })) return;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "s-maxage=86400, stale-while-revalidate=3600");

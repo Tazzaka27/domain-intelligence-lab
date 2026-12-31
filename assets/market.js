@@ -27,6 +27,10 @@
   let provider = null;
   let providers = [];
   let activeFilter = "all";
+  let activePage = 1;
+  const PAGE_SIZE = 60;
+  const extensionSearch = document.getElementById("market-extension-search");
+  const pagination = document.getElementById("market-extension-pagination");
   let insightPayload = null;
   let pricePayload = null;
 
@@ -64,13 +68,21 @@
   };
 
   function renderExtensions() {
+    if (!provider?.prices) return;
+    const query = (extensionSearch?.value || "").trim().toLowerCase().replace(/^\./, "");
+    const available = Object.keys(provider.prices).sort().map(ext => {
+      const known = recommendations.find(item => item.ext === ext);
+      return { ext, group: known?.group || "other", label: known?.label || "Other", text: known?.text || "Standard price published in the Porkbun public TLD catalog." };
+    }).filter(item => (activeFilter === "all" || item.group === activeFilter) &&
+      (!query || item.ext.includes(query) || ("." + item.ext).includes(query)));
+    const pageCount = Math.max(1, Math.ceil(available.length / PAGE_SIZE));
+    activePage = Math.min(activePage, pageCount);
+    const pageItems = available.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
     grid.replaceChildren();
-    const available = recommendations.filter(item => (activeFilter === "all" || item.group === activeFilter) && getPrice(item.ext));
     if (!available.length) {
-      grid.append(make("p", "market-empty", "No matching registrar prices are available right now. No estimated prices are shown."));
-      return;
+      grid.append(make("p", "market-empty", "No matching priced extensions. No prices are estimated."));
     }
-    for (const item of available) {
+    for (const item of pageItems) {
       const price = getPrice(item.ext);
       const card = make("a", "market-extension-card");
       card.href = "/market/" + encodeURIComponent(item.ext);
@@ -83,6 +95,21 @@
       card.append(top, desc, priceRow, renew, make("span", "market-card-link", "View price details →"));
       grid.append(card);
     }
+    if (pagination) {
+      pagination.replaceChildren();
+      if (pageCount > 1) {
+        const summary = make("span", "market-pagination-summary", "Page " + activePage + " of " + pageCount + " · " + available.length + " extensions");
+        const previous = make("button", "market-page-button", "Previous");
+        previous.type = "button"; previous.disabled = activePage === 1;
+        previous.addEventListener("click", () => { activePage--; renderExtensions(); });
+        const next = make("button", "market-page-button", "Next");
+        next.type = "button"; next.disabled = activePage === pageCount;
+        next.addEventListener("click", () => { activePage++; renderExtensions(); });
+        pagination.append(previous, summary, next);
+      }
+    }
+    const status = document.getElementById("market-source-status");
+    if (status) status.textContent = available.length + " priced extensions · page " + activePage + " of " + pageCount;
   }
 
   function renderRegistrarOffers(domain, extension) {
@@ -177,7 +204,7 @@
       const alternatives = make("section", "market-alternative-panel");
       alternatives.append(make("h3", "", "Explore the same name on other extensions"));
       const alternativeGrid = make("div", "market-alternative-grid");
-      recommendations.filter(item => item.ext !== domain.split(".").slice(1).join(".")).slice(0, 6).forEach(item => {
+      Object.keys(provider?.prices || {}).filter(ext => ext !== domain.split(".").slice(1).join(".")).sort().slice(0, 6).map(ext => recommendations.find(item => item.ext === ext) || { ext, label: "Other" }).forEach(item => {
         const candidate = domain.split(".")[0] + "." + item.ext;
         const tile = make("article", "market-alternative-card");
         tile.append(make("strong", "", candidate), make("small", "", item.label));
@@ -218,7 +245,7 @@
 
   function renderNameIdeas(name) {
     const group = purpose.value;
-    const available = recommendations.filter(item => group === "all" || item.group === group);
+    const available = Object.keys(provider?.prices || {}).sort().filter(ext => group === "all" || (recommendations.find(item => item.ext === ext)?.group || "other") === group).map(ext => recommendations.find(item => item.ext === ext) || { ext, group: "other", label: "Other", text: "Standard price published in the Porkbun catalog." });
     if (!available.length) {
       results.replaceChildren(make("p", "market-empty", "No extensions match this category."));
       return;
@@ -491,6 +518,8 @@
     }
     renderNameIdeas(value);
   });
+
+  extensionSearch?.addEventListener("input", () => { activePage = 1; renderExtensions(); });
 
   purpose.addEventListener("change", () => {
     activeFilter = purpose.value;
