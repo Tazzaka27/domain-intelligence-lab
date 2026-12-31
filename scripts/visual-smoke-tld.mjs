@@ -53,25 +53,34 @@ try {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const page = await context.newPage();
     await page.goto("http://127.0.0.1:4174/tld/", { waitUntil: "load" });
-    await page.locator(".tld-card[data-tld-name]").first().waitFor();
+    await page.locator(".tld-card[data-tld-name]").first().waitFor({ state: "attached" });
     const indexMetrics = await page.evaluate(() => ({
       width: window.innerWidth,
       scrollWidth: document.documentElement.scrollWidth,
+      pageHeight: document.documentElement.scrollHeight,
       cards: document.querySelectorAll(".tld-card[data-tld-name]").length,
-      alphaLinks: document.querySelectorAll(".tld-directory-alpha a").length
+      alphaLinks: document.querySelectorAll(".tld-directory-alpha button").length
     }));
     assert.ok(indexMetrics.scrollWidth <= indexMetrics.width, "TLD index must not overflow at " + viewport.width + "px");
+    if (viewport.width === 390) assert.ok(indexMetrics.pageHeight < 10000, "collapsed mobile directory must stay below 10,000px, got " + indexMetrics.pageHeight + "px");
     assert.equal(indexMetrics.cards, data.domains.length, "Every active IANA TLD must be present as a crawlable link");
-    assert.ok(indexMetrics.alphaLinks > 0, "A-Z navigation must be rendered");
+    assert.equal(indexMetrics.alphaLinks, 26, "all A-Z navigation buttons must be rendered");
+    assert.equal(await page.locator(".tld-directory-group[open]").count(), 0, "letter groups start collapsed");
+    await page.locator("[data-open-letter=C]").click();
+    assert.equal(await page.locator("#tld-letter-C").evaluate(group => group.open), true, "A-Z button opens its letter group");
+    assert.equal(await page.locator(".tld-directory-group[open]").count(), 1, "A-Z button opens only the selected letter");
+    await page.locator("#tld-letter-C > summary").click();
 
     const countryCodeCount = data.domains.filter(item => item.type === "country-code").length;
     await page.locator("#tld-directory-type").selectOption("country-code");
+    assert.ok(await page.locator(".tld-directory-group[open]").count() > 0, "type filter automatically opens groups with results");
     await page.waitForFunction(expected => document.querySelectorAll(".tld-card[data-tld-name]:not([hidden])").length === expected, countryCodeCount);
     await page.locator("#tld-directory-type").selectOption("all");
     const managerMatches = data.domains.filter(item => item.manager.organization.toLowerCase().includes("pandi")).length;
     await page.locator("#tld-directory-search").fill("pandi");
     await page.waitForFunction(expected => document.querySelectorAll(".tld-card[data-tld-name]:not([hidden])").length === expected, managerMatches);
     assert.ok(await page.locator('.tld-card[data-tld-name="id"]').isVisible(), "Registry-manager search must expose .id");
+    assert.equal(await page.locator("#tld-letter-I").evaluate(group => group.open), true, "search automatically opens the matching letter");
 
     const detail = await context.newPage();
     await detail.goto("http://127.0.0.1:4174/tld/com", { waitUntil: "load" });
@@ -82,7 +91,7 @@ try {
     await detail.waitForFunction(() => document.querySelector("[data-copy]")?.textContent === "Copied");
     await context.close();
   }
-  console.log("TLD responsive browser smoke passed at 320px, 390px and 1280px: no horizontal overflow, all " + data.domains.length + " server-rendered links, type/manager filters, detail layout and clipboard control.");
+  console.log("TLD responsive browser smoke passed at 320px, 390px and 1280px: no horizontal overflow, collapsed mobile height, all " + data.domains.length + " server-rendered links, A-Z navigation, type/manager filters, detail layout and clipboard control.");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));

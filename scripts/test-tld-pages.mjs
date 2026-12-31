@@ -40,6 +40,11 @@ assert.doesNotMatch(index, /href="\/tld\/old"/);
 assert.match(index, /tld-directory-search/);
 assert.match(index, /tld-directory-type/);
 assert.match(index, /tld-directory-alpha/);
+assert.match(index, /<details class="tld-directory-group" id="tld-letter-C">/);
+assert.match(index, /data-open-letter="C"/);
+assert.equal((index.match(/data-open-letter=/g) || []).length, 26, "all A-Z buttons are server-rendered");
+assert.match(index, /<summary>/);
+assert.equal((index.match(/class="tld-card" data-tld-name=/g) || []).length, data.domains.length, "all TLD links remain in server-rendered HTML");
 assert.match(index, /data-tld-manager="PANDI"/);
 
 const detail = renderTldDetail(data.domains.find(item => item.name === "id"), data, {
