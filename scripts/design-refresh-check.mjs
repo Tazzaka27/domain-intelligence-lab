@@ -70,7 +70,7 @@ assert.match(domainReportScript, /Redirect detected/,
   "HTTP redirects must be distinguished from ordinary HTTPS reachability");
 assert.match(domainReportScript, /No indexed match/,
   "Empty Doma search results must be explained as no match, not source failure");
-assert.match(domainReportScript, /does not mean a domain is secure or healthy/,
+assert.match(domainReportScript, /does not mean a domain is secure, registered, or available/,
   "Report summary must not equate source responses with domain health");
 
 assert.match(domainReportScript, /new AbortController\(\)/, "Domain Report must support cancellation of upstream requests");

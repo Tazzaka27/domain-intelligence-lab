@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Build an evidence-backed Domain Intelligence Report and machine-readable Domain Passport with DNS, email authentication, HTTPS, TLS certificate, Doma and IANA registry observations.">
-<meta name="theme-color" content="#07111b"><title>Domain Intelligence Report — DomainScope</title>
+<meta name="theme-color" content="#07111b"><title>Cek Domain — DomainScope</title>
 <link rel="canonical" href="https://www.domainscopelab.xyz/domain-report.html">
 <link rel="icon" type="image/png" href="/assets/domainscope-logo.png"><link rel="stylesheet" href="/assets/styles.css">
   <link rel="stylesheet" href="/assets/design-system.css">
@@ -48,17 +48,19 @@
   <nav class="main-nav" aria-label="Main navigation"><a href="/market.html">Market Review</a><a href="/domain-tools.html">Domain Tools</a><a href="/doma.html">Wallet Explorer</a><a href="/agent-hub.html">Agents</a></nav>
 </header>
 <main class="report-page">
-<section class="report-hero"><div class="report-hero-copy"><p class="eyebrow">UNIVERSAL DOMAIN INTELLIGENCE / EVIDENCE FIRST</p><h1>Domain Intelligence<span style="color:#79b8ff">.</span></h1><p>One search for public DNS records, email-related DNS signals, HTTPS reachability, TLS certificate details, IANA TLD context and indexed Web3 name records. This report brings DNS Research together with related domain observations.</p></div><div class="dns-hero-orbit" aria-hidden="true"><span>DNS</span><i></i><b></b><em></em></div>
-<form class="report-form" id="domain-report-form"><input id="report-domain" name="domain" type="text" placeholder="example.com" autocomplete="url" spellcheck="false" required aria-label="Domain name"><button type="submit" id="report-submit">Generate report ↗</button></form><p class="report-note">Public read-only observations. No ownership verification, vulnerability scan, financial rating or security certification.</p></section>
+<section class="report-hero"><div class="report-hero-copy"><p class="eyebrow">UNIVERSAL DOMAIN INTELLIGENCE / EVIDENCE FIRST</p><h1>Cek Domain<span style="color:#79b8ff">.</span></h1><p>Enter one domain to review authoritative RDAP registration data, DNS records, TLS certificate observations, official IANA extension details and published registrar prices in one place. Each source is checked independently when you press the button.</p></div><div class="dns-hero-orbit" aria-hidden="true"><span>DNS</span><i></i><b></b><em></em></div>
+<form class="report-form" id="domain-report-form"><input id="report-domain" name="domain" type="text" placeholder="example.com" autocomplete="url" spellcheck="false" required aria-label="Domain name"><button type="submit" id="report-submit">Check domain ↗</button></form><p class="report-note">Public read-only observations. Nothing is queried until you press Check domain. A missing RDAP record is not proof that a domain is available.</p></section>
 <section class="report-card report-methodology" aria-labelledby="report-methodology-title">
   <span class="report-label">HOW TO USE THIS REPORT</span>
   <h2 id="report-methodology-title">What DomainScope checks</h2>
   <p>DomainScope makes read-only requests to public or indexed sources. It does not change domain settings, verify ownership, scan for vulnerabilities, or certify that a domain is safe.</p>
   <ul class="report-list">
+    <li><strong>RDAP registration:</strong> discovers the authoritative HTTPS registry endpoint from IANA bootstrap data and reports public registration events, registrar, nameservers and statuses when returned. No matching object does not guarantee registration availability.</li>
     <li><strong>DNS records:</strong> queries A, AAAA, CNAME, MX, TXT, NS and DS records through Google Public DNS-over-HTTPS. A missing answer means no answer was returned by that resolver at check time; it is not proof that a record can never exist.</li>
     <li><strong>Email signals:</strong> checks for MX answers, SPF text in returned TXT records, and a DMARC TXT record at the _dmarc hostname. Presence alone does not validate policy correctness, DKIM, alignment or email delivery.</li>
     <li><strong>HTTPS and TLS:</strong> reports whether the guarded HTTPS request was reachable and shows certificate observations such as hostname match, trust, validity and protocol when available. A reachable site or trusted certificate is not a full security assessment.</li>
-    <li><strong>TLD context:</strong> looks up the domain extension in the IANA Root Zone Database. This describes the delegated TLD record, not the registration status of the individual domain.</li>
+    <li><strong>TLD context:</strong> looks up the domain extension in the IANA Root Zone Database and links to its detailed IANA page. This describes the delegated TLD record, not the registration status of the individual domain.</li>
+    <li><strong>Registrar pricing:</strong> displays published standard registration, renewal and transfer prices from the cached registrar catalog. Missing prices are not estimated; premium names, promotions and checkout terms may differ.</li>
     <li><strong>Web3 name records:</strong> checks indexed Doma records and indexed Ethereum ENS / Base Basenames matches. Index results may be incomplete or delayed and are not proof of legal ownership or control.</li>
   </ul>
   <h2>How to read the results</h2>
@@ -78,8 +80,10 @@
 <article class="report-card"><span class="report-label">DOMAIN</span><h2 id="result-domain">—</h2><div id="result-generated" class="report-muted"></div><p id="result-summary"></p></article>
 <article class="report-card"><span class="report-label">HTTPS REACHABILITY</span><div id="https-value" class="report-value">—</div><p id="https-detail"></p></article>
 <article class="report-card"><span class="report-label">TLS CERTIFICATE</span><div id="tls-value" class="report-value">—</div><p id="tls-detail"></p></article>
+<article class="report-card"><span class="report-label">RDAP REGISTRATION</span><div id="rdap-value" class="report-value">—</div><p id="rdap-detail"></p><p id="rdap-link" class="report-muted"></p></article>
+<article class="report-card"><span class="report-label">REGISTRAR PRICE REFERENCE</span><div id="market-value" class="report-value">—</div><p id="market-detail"></p><p id="market-link" class="report-muted"></p></article>
 <article class="report-card"><span class="report-label">DOMA INDEXED RECORD</span><div id="doma-value" class="report-value">—</div><p id="doma-detail"></p></article>
-<article class="report-card"><span class="report-label">IANA TLD CONTEXT</span><div id="tld-value" class="report-value">—</div><p id="tld-detail"></p></article>
+<article class="report-card"><span class="report-label">IANA TLD CONTEXT</span><div id="tld-value" class="report-value">—</div><p id="tld-detail"></p><p id="tld-link" class="report-muted"></p></article>
 </div>
 <h2 class="report-section-title" id="dns-evidence">DNS intelligence</h2><div class="report-grid"><article class="report-card"><h2>DNS records</h2><div id="dns-records"></div></article><article class="report-card"><h2>Email authentication observations</h2><div id="mail-posture"></div></article><article class="report-card"><h2>DNSSEC signal</h2><div id="dnssec-posture"></div></article></div>
 <h2 class="report-section-title">Domain relationships across ecosystems</h2><article class="report-card"><p>Compare indexed Doma, Ethereum ENS and Base Basenames name matches. Shared claimant or owner fields are indexed associations, not proof of legal ownership or beneficial control.</p><div id="doma-related"></div></article>

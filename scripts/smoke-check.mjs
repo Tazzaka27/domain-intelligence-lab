@@ -115,7 +115,7 @@ const [domainReportPage, domainReportScript, passportSchemaText, ecosystemApi, n
   read("network-pulse.html"), read("assets/network-pulse.js")
 ]);
 const passportSchema = JSON.parse(passportSchemaText);
-assert.match(domainReportPage, /Domain Intelligence Report/, "Domain Report page must be present");
+assert.match(domainReportPage, /Cek Domain|Domain Intelligence Report/, "Domain Report page must be present");
 assert.match(domainReportPage, /passport-download/, "Domain Report must offer Domain Passport export");
 assert.match(domainReportScript, /Google Public DNS-over-HTTPS|domain-intelligence-report/i, "Domain Report script must implement evidence aggregation");
 assert.match(domainReportScript, /algamerz172@gmail.com/, "Domain Passport must include the public project contact");

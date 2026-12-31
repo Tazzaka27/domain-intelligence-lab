@@ -98,12 +98,8 @@
   </section>
   <noscript><section class="research-strip"><div><span class="section-number">DOMAINSCOPE STATIC ACCESS</span><h2>Explore the public research APIs</h2><p>Live network cards and interactive lookups require JavaScript. The read-only APIs and documentation remain available directly.</p></div><a class="button" href="/openapi.json">Open API reference →</a></section><p><a href="/api/domain-ecosystem?mode=network-pulse">Ethereum and Base network snapshot</a> · <a href="/api/tld-registry">IANA TLD registry data</a> · <a href="/api/market-insights">Domain Market Review signals</a></p></noscript>
   <section class="ds-launchpad" aria-label="Quick intelligence tools">
-    <div class="ds-launchpad-title"><p class="eyebrow">YOUR NEXT DISCOVERY</p><h2>What do you want to investigate?</h2></div>
-    <form id="ds-quick-domain" class="ds-quick-search">
-      <label for="ds-domain-input">DOMAIN INTELLIGENCE</label>
-      <div><input id="ds-domain-input" name="domain" type="text" placeholder="example.com" autocomplete="url" spellcheck="false" required><button class="button" type="submit">Analyze domain ↗</button></div>
-      <small>Public DNS, registration, HTTPS, TLS and indexed name observations.</small>
-    </form>
+    <div class="ds-launchpad-title"><p class="eyebrow">YOUR NEXT DISCOVERY</p><h2>Check a domain in one place.</h2><p>Run RDAP, DNS, TLS, IANA TLD and registrar price checks together — only when you ask.</p></div>
+    <a class="button" href="/domain-report.html">Open Cek Domain ↗</a>
     <div class="ds-quick-links">
       <a href="/doma.html"><span>◉</span><b>Wallet Explorer</b><small>Trace supported wallet activity</small></a>
       <a href="/tlds.html"><span>⌁</span><b>TLD Explorer</b><small>Explore the domain namespace</small></a>
@@ -178,7 +174,7 @@
    });
  });
 
- const form=document.getElementById("ds-quick-domain");form?.addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("ds-domain-input");const value=input.value.trim().toLowerCase();if(value)location.href="/domain-report.html?domain="+encodeURIComponent(value);});
+
 })();
 </script>
 
