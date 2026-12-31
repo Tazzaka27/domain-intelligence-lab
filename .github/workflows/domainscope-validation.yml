@@ -79,4 +79,4 @@ jobs:
         run: npm run check
 
       - name: Run responsive browser checks
-        run: node scripts/visual-smoke.mjs
+        run: node scripts/visual-smoke.mjs && node scripts/visual-smoke-tld.mjs
