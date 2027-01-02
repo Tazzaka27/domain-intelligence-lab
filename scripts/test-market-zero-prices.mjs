@@ -10,11 +10,11 @@ const zero = { registration: "0.00", renewal: 0, transfer: "0.00" };
 const provider = { id: "porkbun", name: "Porkbun", sourceUrl: "https://api.porkbun.com/api/json/v3/pricing/get", checkedAt: "2027-01-02T08:00:00.000Z", prices: { zero, com: { registration: "11.08", renewal: "11.08", transfer: "11.08" } } };
 
 // Server-rendered /market/{ext} must not call zero registration/renewal free,
-// while retaining transfer zero as the actual source field.
+// and hide transfer zero when registration and renewal are both zero.
 const html = renderMarketDetail({ extension: "zero", price: zero, provider, extensions: ["com", "zero"] });
-assert.match(html, /<span>Registration<\/span><strong>Not provided/);
-assert.match(html, /<span>Renewal<\/span><strong>Not provided/);
-assert.match(html, /<span>Transfer<\/span><strong>\$0\.00/);
+assert.match(html, /<span>Registration<\/span><strong>Not available/);
+assert.match(html, /<span>Renewal<\/span><strong>Not available/);
+assert.ok(html.includes("<span>Transfer</span><strong>Not available"));
 assert.doesNotMatch(html, /<span>Registration<\/span><strong>\$0\.00/);
 assert.doesNotMatch(html, /<span>Renewal<\/span><strong>\$0\.00/);
 
@@ -67,9 +67,9 @@ try {
   const offerText = await page.locator(".market-offer-row").innerText();
   assert.match(offerText, /Register\s+Not available/);
   assert.match(offerText, /Renew\s+Not available/);
-  assert.match(offerText, /Transfer\s+\$0\.00/);
-  assert.equal(await page.locator(".market-offer-row").innerText().then(value => (value.match(/\$0\.00/g) || []).length), 1,
-    "Only the transfer field may retain the source-reported zero amount.");
+  assert.ok(offerText.includes("Transfer") && offerText.includes("Not available"));
+  assert.equal(await page.locator(".market-offer-row").innerText().then(value => (value.match(/\$0\.00/g) || []).length), 0,
+    "Zero transfer is hidden when registration and renewal are both zero.");
   const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   assert.ok(dimensions.document <= dimensions.viewport, "Market zero-price states must fit 390px.");
   console.log("Market zero registration/renewal handling passed in SSR and browser UI at 390px.");

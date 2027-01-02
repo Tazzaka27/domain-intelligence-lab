@@ -51,16 +51,15 @@
   const getPrice = ext => provider?.prices?.[ext] || null;
   const getOffers = ext => providers.filter(item => item?.prices?.[ext]).map(item => ({ ...item, price: item.prices[ext] }));
   const registrarUrl = (item, domain) => item.id === "porkbun" ? porkbunUrl(domain) : (typeof item.searchUrl === "string" ? item.searchUrl.replace("{domain}", encodeURIComponent(domain)) : "");
-  const formatPublishedPrice = (value, kind) => {
-    if (value === null || value === undefined || value === "") return "Not listed";
+  const formatPublishedPrice = (value, kind, price = {}) => {
+    if (value === null || value === undefined || value === "") return "Not available";
     const number = Number(value);
-    if (!Number.isFinite(number)) return "Not listed";
-    // Porkbun's zero registration/renewal fields mean no usable standard price was published.
-    // Keep transfer zero intact because it is a distinct source field.
-    if ((kind === "registration" || kind === "renewal") && number === 0) return "Not available";
+    if (!Number.isFinite(number)) return "Not available";
+    const registrationAndRenewalMissing = Number(price.registration) === 0 && Number(price.renewal) === 0;
+    if (number === 0 && (kind === "registration" || kind === "renewal" || (kind === "transfer" && registrationAndRenewalMissing))) return "Not available";
     return formatUsd(number);
   };
-  const priceValue = (value, kind) => formatPublishedPrice(value, kind);
+  const priceValue = (value, kind, price) => formatPublishedPrice(value, kind, price);
   const safeDate = value => {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "Time unavailable" : date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -99,8 +98,8 @@
       top.append(make("strong", "", "." + item.ext), make("span", "market-category", item.label));
       const desc = make("p", "", item.text);
       const priceRow = make("div", "market-extension-price");
-      priceRow.append(make("span", "", "Standard registration"), make("strong", "", formatPublishedPrice(price.registration, "registration")));
-      const renew = make("small", "market-renewal-price", "Standard renewal " + formatPublishedPrice(price.renewal, "renewal"));
+      priceRow.append(make("span", "", "Standard registration"), make("strong", "", formatPublishedPrice(price.registration, "registration", price)));
+      const renew = make("small", "market-renewal-price", "Standard renewal " + formatPublishedPrice(price.renewal, "renewal", price));
       card.append(top, desc, priceRow, renew, make("span", "market-card-link", "View price details →"));
       grid.append(card);
     }
@@ -142,7 +141,7 @@
       const prices = make("div", "market-offer-prices");
       [["Register", item.price.registration, "registration"], ["Renew", item.price.renewal, "renewal"], ["Transfer", item.price.transfer, "transfer"]].forEach(pair => {
         const cell = make("span", "market-offer-price");
-        cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1], pair[2])));
+        cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1], pair[2], offer.price)));
         prices.append(cell);
       });
       const action = make("a", "market-offer-link", "Check domain ↗");
@@ -275,8 +274,8 @@
       if (offers.length) {
         offers.forEach(offer => {
           const chip = make("div", "market-domain-offer");
-          chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration, "registration")), make("span", "", "standard TLD rate"));
-          if (offer.price.renewal !== null && offer.price.renewal !== undefined) chip.append(make("span", "", "Renew " + formatPublishedPrice(offer.price.renewal, "renewal")));
+          chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration, "registration", offer.price)), make("span", "", "standard TLD rate"));
+          if (offer.price.renewal !== null && offer.price.renewal !== undefined) chip.append(make("span", "", "Renew " + formatPublishedPrice(offer.price.renewal, "renewal", offer.price)));
           offerStrip.append(chip);
         });
       } else {
