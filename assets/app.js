@@ -523,8 +523,16 @@ if (domaWalletForm) {
   const walletActivityLabel = value =>
     String(value || 'Activity').replace(/Activity$/, '').replace(/([A-Z])/g, ' $1').trim();
 
-  const renderWalletActivity = activities => {
+  const walletActivityPageSize = 10;
+  let walletActivityRequestId = 0;
+  let walletActivityState = { requestId: 0, address: "", skip: 0, totalCount: 0, loading: false };
+  const renderWalletActivity = (activities, offset = 0, totalCount = activities.length) => {
     if (!activities.length) return '<p class="muted">No detailed indexed activity records were returned for this wallet.</p>';
+    const pageItems = activities.slice(0, walletActivityPageSize);
+    const currentPage = Math.floor(offset / walletActivityPageSize) + 1;
+    const totalPages = Math.max(1, Math.ceil(totalCount / walletActivityPageSize));
+    const pageStart = offset + 1;
+    const pageEnd = Math.min(offset + pageItems.length, totalCount);
     const priceReason = status => ({
       missing_price: 'Price field was not supplied.',
       invalid_price: 'Upstream price is not a valid non-negative integer.',
@@ -533,7 +541,7 @@ if (domaWalletForm) {
       invalid_decimals: 'Decimal scale is outside the supported integer range.',
       unverified_semantics: 'Raw price and decimals are preserved; base-unit meaning has not been verified.'
     }[status] || 'Price could not be interpreted safely.');
-    return activities.slice(0, 10).map((activity, index) => {
+    const cards = pageItems.map((activity, index) => {
       const record = activity && typeof activity === 'object' ? activity : {};
       const annotation = record.domainscope || {};
       const entries = Object.entries(record).filter(([key, value]) =>
@@ -570,28 +578,38 @@ if (domaWalletForm) {
       const buyerSemantics = annotation.buyerSemantics
         ? '<p class="muted">' + esc(annotation.buyerSemantics) + '</p>' : '';
       return '<article class="activity-entry"><div class="activity-heading"><span class="activity-index">RECORD ' +
-        (index + 1) + '</span><h4>' + esc(heading) + '</h4></div><dl>' + chainRow + buyerRow + rows + priceRow + '</dl>' +
+        (offset + index + 1) + '</span><h4>' + esc(heading) + '</h4></div><dl>' + chainRow + buyerRow + rows + priceRow + '</dl>' +
         buyerSemantics + tx + '</article>';
     }).join('');
+    return '<div class="wallet-activity-pages">' + cards +
+      '<div class="wallet-activity-pagination"><button type="button" class="button secondary" data-wallet-activity-page="prev"' + (offset === 0 || walletActivityState.loading ? ' disabled' : '') + '>Previous</button>' +
+      '<span>Page ' + currentPage + ' of ' + totalPages + ' · Showing ' + pageStart + '–' + pageEnd + ' of ' + totalCount.toLocaleString() + '</span>' +
+      '<button type="button" class="button secondary" data-wallet-activity-page="next"' + (offset + pageItems.length >= totalCount || walletActivityState.loading ? ' disabled' : '') + '>Next</button></div></div>';
   };
 
   domaWalletForm.addEventListener('submit', async event => {
     event.preventDefault();
     const address = walletInput.value.trim();
+    const requestId = ++walletActivityRequestId;
     walletButton.disabled = true;
     walletButton.textContent = 'Checking…';
     walletOutput.textContent = 'Checking Doma wallet activity and indexed records…';
     try {
       const encoded = encodeURIComponent(address);
+      const activityTake = walletActivityPageSize;
+      walletActivityState = { requestId, address, skip: 0, totalCount: 0, loading: false };
       const [coverageResponse, activityResponse] = await Promise.all([
         fetch('/api/doma-wallet?address=' + encoded),
-        fetch('/api/doma-wallet-activity?address=' + encoded + '&take=50&skip=0')
+        fetch('/api/doma-wallet-activity?address=' + encoded + '&take=' + activityTake + '&skip=0')
       ]);
       const payload = await coverageResponse.json();
       if (!coverageResponse.ok || !payload.ok) throw new Error(payload.error || 'Wallet lookup failed.');
       const activityPayload = await activityResponse.json().catch(() => null);
+      if (requestId !== walletActivityRequestId || walletInput.value.trim() !== address) return;
       const detailedActivities = activityResponse.ok && activityPayload?.ok
         ? activityPayload.activities || [] : [];
+      const activityTotalCount = Number(activityPayload?.pagination?.totalCount ?? 0);
+      walletActivityState = { requestId, address, skip: 0, totalCount: activityTotalCount, loading: false };
       const count = payload.indexedActivityCount;
       const breakdown = payload.activityBreakdown || {};
       const metric = (label, value) =>
@@ -674,8 +692,8 @@ if (domaWalletForm) {
         (value !== null && value !== undefined && Number.isFinite(Number(value)) ? esc(Number(value).toLocaleString()) : '—') +
         '</strong><small>' + note + '</small></article>';
       const activityNote = activityResponse.ok && activityPayload?.ok
-        ? '<div class="wallet-activity-meta"><span>Recent indexed records</span><strong>' + esc(activityPayload.pagination?.totalCount ?? Math.min(detailedActivities.length, 10)) + '</strong><span class="muted">Source: ' + esc(activityPayload.source) + '</span></div>' +
-          renderWalletActivity(detailedActivities.slice(0, 10))
+        ? '<div class="wallet-activity-meta"><span>Indexed activity records</span><strong>' + esc(activityTotalCount.toLocaleString()) + '</strong><span class="muted">Source: ' + esc(activityPayload.source) + '</span></div>' +
+          renderWalletActivity(detailedActivities, 0, activityTotalCount)
         : '<p class="muted">Detailed activity records are temporarily unavailable. ' + esc(activityPayload?.error || 'No detail response received.') + '</p>';
       const total = Number(count) || 0;
       const volume = activityPayload?.volumeSummary;
@@ -753,8 +771,9 @@ const volumeMarkup = volume
             }).join('') +
           '</div><p class="muted">DomainScope rank names are our own. Point thresholds are calibrated from Doma Mainnet wallet-level milestones and retrieved from the Doma Subgraph. Doma level and leaderboard position remain available as source data.</p></section>' +
           '<div class="wallet-provenance"><span>WALLET</span><code>' + esc(payload.wallet) + '</code><span>SOURCE</span><strong>' + esc(payload.source) + '</strong><span>CHECKED</span><strong>' + esc(new Date(payload.checkedAt).toLocaleString()) + '</strong></div>' +
-          '<section class="wallet-recent"><div class="wallet-section-heading"><div><span class="eyebrow">ON-CHAIN FOOTPRINT</span><h4>Recent indexed activity</h4></div></div>' +
-          (activityPayload?.chainScope?.note ? '<p class="muted">' + esc(activityPayload.chainScope.note) + '</p>' : '') + activityNote + '</section>' +
+          '<section class="wallet-recent" id="wallet-activity-section"><div class="wallet-section-heading"><div><span class="eyebrow">ON-CHAIN FOOTPRINT</span><h4>Indexed activity history</h4></div></div>' +
+          (activityPayload?.chainScope?.note ? '<p class="muted">' + esc(activityPayload.chainScope.note) + '</p>' : '') +
+          '<div id="wallet-activity-results">' + activityNote + '</div></section>' +
           '<p class="wallet-disclaimer">Wallet level and leaderboard position are based on Doma Subgraph data. Indexed activity counts and swap activity volume are shown separately and are not used as a substitute for Doma points. Listing prices are asking prices, not completed sales; normalized amounts remain unavailable until upstream base-unit semantics are verified. Transaction hashes are references, not proof of receipt success, finality, or legal ownership.</p>' +
         '</article>';
 
@@ -763,6 +782,50 @@ const volumeMarkup = volume
       walletButton.textContent = 'Check wallet';
 
       // Fetch the full-history volume summary after the fast wallet view is already visible.
+      const activityPanel = walletOutput.querySelector('#wallet-activity-results');
+      if (activityPanel && activityResponse.ok && activityPayload?.ok) {
+        activityPanel.addEventListener('click', async event => {
+          const control = event.target.closest('[data-wallet-activity-page]');
+          if (!control || control.disabled || walletActivityState.loading) return;
+          const direction = control.dataset.walletActivityPage;
+          const nextSkip = direction === 'next'
+            ? walletActivityState.skip + walletActivityPageSize
+            : Math.max(0, walletActivityState.skip - walletActivityPageSize);
+          if (nextSkip === walletActivityState.skip || nextSkip >= walletActivityState.totalCount) return;
+          walletActivityState.loading = true;
+          if (requestId === walletActivityRequestId) activityPanel.querySelectorAll('button[data-wallet-activity-page]').forEach(button => { button.disabled = true; });
+          const loading = document.createElement('p');
+          loading.className = 'muted';
+          loading.textContent = 'Loading indexed activity page…';
+          activityPanel.append(loading);
+          try {
+            const pageUrl = '/api/doma-wallet-activity?' + new URLSearchParams({
+              address,
+              take: String(walletActivityPageSize),
+              skip: String(nextSkip)
+            });
+            const pageResponse = await fetch(pageUrl);
+            const pagePayload = await pageResponse.json().catch(() => null);
+            if (requestId !== walletActivityRequestId || walletInput.value.trim() !== address || walletActivityState.requestId !== requestId) return;
+            if (!pageResponse.ok || !pagePayload?.ok || !Array.isArray(pagePayload.activities)) {
+              throw new Error(pagePayload?.error || 'Activity page is temporarily unavailable.');
+            }
+            walletActivityState.skip = nextSkip;
+            walletActivityState.totalCount = Number(pagePayload.pagination?.totalCount ?? walletActivityState.totalCount);
+            activityPanel.innerHTML = renderWalletActivity(pagePayload.activities, nextSkip, walletActivityState.totalCount);
+          } catch (error) {
+            loading.textContent = 'Could not load this activity page: ' + (error.message || 'Unknown error') + ' Use the page controls to retry.';
+          } finally {
+            if (requestId === walletActivityRequestId) walletActivityState.loading = false;
+            if (requestId === walletActivityRequestId) activityPanel.querySelectorAll('button[data-wallet-activity-page]').forEach(button => {
+              const action = button.dataset.walletActivityPage;
+              button.disabled = action === 'prev'
+                ? walletActivityState.skip === 0
+                : walletActivityState.skip + walletActivityPageSize >= walletActivityState.totalCount;
+            });
+          }
+        });
+      }
       const volumePanel = walletOutput.querySelector('#wallet-volume-summary');
       if (volumePanel) {
         try {
@@ -774,12 +837,13 @@ const volumeMarkup = volume
           }));
           const summaryPayload = await summaryResponse.json().catch(() => null);
           const summary = summaryPayload?.volumeSummary;
-          if (walletInput.value.trim() !== address) return;
+          if (requestId !== walletActivityRequestId || walletInput.value.trim() !== address) return;
           if (!summaryResponse.ok || !summaryPayload?.ok || !summary) {
             throw new Error(summaryPayload?.error || 'Activity volume summary is unavailable.');
           }
           volumePanel.innerHTML = renderWalletVolumeSummary(summary);
         } catch (summaryError) {
+          if (requestId !== walletActivityRequestId) return;
           volumePanel.innerHTML =
             '<div><span class="detail-label">INDEXED SWAP ACTIVITY VOLUME</span>' +
             '<h4>Temporarily unavailable</h4>' +
@@ -788,10 +852,12 @@ const volumeMarkup = volume
         }
       }
     } catch (error) {
-      walletOutput.textContent = error.message;
+      if (requestId === walletActivityRequestId) walletOutput.textContent = error.message;
     } finally {
-      walletButton.disabled = false;
-      walletButton.textContent = 'Check wallet';
+      if (requestId === walletActivityRequestId) {
+        walletButton.disabled = false;
+        walletButton.textContent = 'Check wallet';
+      }
     }
   });
 }

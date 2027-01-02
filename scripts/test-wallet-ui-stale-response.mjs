@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [names, balance, walletCss, walletHtml] = await Promise.all([
+const [names, balance, walletCss, walletHtml, app, styles] = await Promise.all([
   read("assets/wallet-names-ui.js"),
   read("assets/wallet-balance-ui.js"),
   read("assets/wallet-explorer.css"),
-  read("doma.html")
+  read("doma.html"),
+  read("assets/app.js"),
+  read("assets/styles.css")
 ]);
 
 assert.match(names, /const isCurrent = \(address, chain\) => addressInput\.value\.trim\(\) === address && chainSelect\.value === chain/,
@@ -35,7 +37,23 @@ assert.match(balance, /addressInput\.value\.trim\(\) !== address \|\| chainSelec
   "Balance lookup must reject responses after either the address or network changes.");
 assert.match(walletCss, /\.wallet-name-card dd[\s\S]*?overflow-wrap: anywhere/,
   "Long domain identifiers and metadata must wrap inside their cards.");
-assert.match(walletCss, /\.wallet-names-asof[\s\S]*?white-space: normal/,
-  "Indexer snapshot metadata must wrap rather than overflow.");
+assert.doesNotMatch(names, /Indexer snapshot|renderIndexerSnapshot|payload\.asOf/,
+  "Raw indexer snapshot metadata must not be rendered in wallet name cards.");
 
-console.log("Wallet Explorer stale-response, chain-scope, mode separation and overflow checks passed.");
+assert.match(names, /expiryStatusLabel/,
+  "Wallet name cards must show a readable source-reported expiry status.");
+assert.match(names, /Past expiry date \(grace\/release state unverified\)/,
+  "Past expiry timestamps without registry status must not be presented as confirmed release.");
+assert.match(names, /formatExpiry\(expiry\)/,
+  "Unix-second, millisecond and ISO expiry values must be formatted for display.");
+assert.match(app, /walletActivityPageSize = 10/,
+  "Wallet activity must use a bounded page size.");
+assert.match(app, /data-wallet-activity-page="next"/,
+  "Wallet activity must expose a next-page control.");
+assert.match(app, /walletActivityRequestId/,
+  "Superseded wallet lookups must not overwrite the latest wallet result.");
+assert.match(app, /pagination\?\.totalCount/,
+  "Activity pagination must use the source-reported total record count.");
+assert.match(styles, /\.wallet-activity-pagination/,
+  "Wallet activity pagination controls must have responsive styling.");
+console.log("Wallet Explorer stale-response, expiry, snapshot, pagination and responsive checks passed.");
