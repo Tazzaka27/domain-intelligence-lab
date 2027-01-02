@@ -51,7 +51,23 @@ try {
   await page.goto("http://127.0.0.1:4184/404.html", { waitUntil: "load" });
   assert.equal(await page.locator(".not-found-panel").count(), 1, "Custom 404 page must render the branded recovery panel.");
   assert.equal(await page.locator(".site-header").count(), 1, "Custom 404 page must preserve site navigation.");
-  console.log("Stage 4 browser checks passed: exact TLD ranking, retained related matches, 390px layout and branded 404 page.");
+  await page.route("**/api/dns-lookup?*", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      ok: true, domain: "example.com", source: "Mock public resolver", checkedAt: "2027-01-02T00:00:00.000Z",
+      records: [{ type: "A", status: 2, rcodeName: "SERVFAIL", resolution: { state: "servfail", reason: "SERVFAIL" }, answers: [] }],
+      summary: { recordTypesChecked: 1, recordTypesWithAnswers: 0, answerCount: 0 },
+      methodology: "SERVFAIL is inconclusive."
+    })
+  }));
+  await page.setContent('<form id="dns-form"><input id="domain"><button type="submit">Check DNS</button></form><div id="result"></div>');
+  await page.addScriptTag({ path: resolve(root, "assets/app.js") });
+  await page.locator("#domain").fill("example.com");
+  await page.locator("#dns-form").evaluate(form => form.requestSubmit());
+  await page.getByText(/Could not be determined \(SERVFAIL\)/).waitFor();
+  assert.equal(await page.getByText("No answer returned (NOERROR / NODATA) for this record type.").count(), 0,
+    "SERVFAIL must never be rendered as conclusive no-answer/NODATA.");  console.log("Stage 4 browser checks passed: exact TLD ranking, 390px layout, SERVFAIL messaging and branded 404 page.");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
