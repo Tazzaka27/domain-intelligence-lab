@@ -82,9 +82,6 @@ export default async function handler(req, res) {
         eoi: item.eoi ?? null,
         transferLock: item.transferLock ?? null,
         claimedBy: item.claimedBy ?? null,
-        ownerMatch: typeof item.claimedBy === "string"
-          ? item.claimedBy.toLowerCase() === walletAddress.toLowerCase()
-          : null,
         isFractionalized: item.isFractionalized === true,
         activeOffersCount: Number.isInteger(item.activeOffersCount) ? item.activeOffersCount : null
       }));
@@ -107,7 +104,7 @@ export default async function handler(req, res) {
         hasPreviousPage: page.hasPreviousPage === true,
         hasNextPage: page.hasNextPage === true
       },
-      methodology: "Names are returned by the Doma Mainnet Subgraph names query filtered by ownedBy and CLAIMED. This is an indexed protocol observation, not a live contract proof or a complete cross-chain wallet inventory. Missing results do not prove that an address has no names outside the indexer's coverage."
+      methodology: "Names are returned by the Doma Mainnet Subgraph names query filtered by ownedBy and CLAIMED. The ownedBy filter is the source owner filter; claimedBy is separate claim metadata and is not used as a current-owner cross-check. This is an indexed protocol observation, not a live contract proof or a complete cross-chain wallet inventory. Missing results do not prove that an address has no names outside the indexer's coverage."
     });
   } catch (error) {
     return res.status(502).json({

@@ -31,9 +31,9 @@ try {
     const skip = Number(url.searchParams.get("skip") || 0);
     pageCalls.push(skip);
     const items = skip === 0 ? [
-      { name: "alpha.doma", expiresAt: "2027-08-01T00:00:00.000Z", claimedBy: "eip155:97477:" + wallet.toLowerCase(), ownerMatch: true, isFractionalized: false, activeOffersCount: 0 },
-      { name: "beta.doma", expiresAt: "2020-01-01T00:00:00.000Z", claimedBy: "eip155:97477:0x0000000000000000000000000000000000000001", ownerMatch: false, isFractionalized: true, activeOffersCount: 2 }
-    ] : [{ name: "gamma.doma", expiresAt: null, claimedBy: "eip155:97477:" + wallet.toLowerCase(), ownerMatch: true }];
+      { name: "alpha.doma", expiresAt: "2027-08-01T00:00:00.000Z", claimedBy: "eip155:97477:" + wallet.toLowerCase(), isFractionalized: false, activeOffersCount: 0 },
+      { name: "beta.doma", expiresAt: "2020-01-01T00:00:00.000Z", claimedBy: "eip155:97477:0x0000000000000000000000000000000000000001", isFractionalized: true, activeOffersCount: 2 }
+    ] : [{ name: "gamma.doma", expiresAt: null, claimedBy: "eip155:97477:" + wallet.toLowerCase() }];
     await route.fulfill({
       status: 200, contentType: "application/json",
       body: JSON.stringify({
@@ -50,7 +50,8 @@ try {
   await page.getByText("alpha.doma", { exact: true }).waitFor();
   assert.match(await page.locator("#doma-owned-names-result").innerText(), /beta\.doma/);
   assert.match(await page.locator("#doma-owned-names-result").innerText(), /past timestamp; grace\/release state unverified/);
-  assert.match(await page.locator("#doma-owned-names-result").innerText(), /differs from the requested wallet/);
+  assert.match(await page.locator("#doma-owned-names-result").innerText(), /Claiming wallet \(CAIP-10\)/);
+  assert.doesNotMatch(await page.locator("#doma-owned-names-result").innerText(), /owner mismatch|differs from the requested wallet/i);
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByText("gamma.doma", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Previous" }).click();

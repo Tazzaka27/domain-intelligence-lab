@@ -37,8 +37,7 @@
     const details = document.createElement("dl");
     const values = [
       ["Expiry", formatExpiry(item.expiresAt)],
-      ["Claimed by", item.claimedBy || "Not returned"],
-      ["Owner filter match", item.ownerMatch === true ? "Confirmed by returned claimedBy field" : item.ownerMatch === false ? "Mismatch in returned claimedBy field" : "Not independently cross-checked"],
+      ["Claiming wallet (CAIP-10)", item.claimedBy || "Not returned"],
       ["Fractionalized", item.isFractionalized ? "Yes" : "No"],
       ["Active offers", Number.isInteger(item.activeOffersCount) ? item.activeOffersCount : "Not reported"],
       ["Transfer lock", item.transferLock === true ? "Enabled" : item.transferLock === false ? "Disabled" : "Not reported"]
@@ -50,7 +49,7 @@
       details.append(wrapper);
     }
     card.append(details);
-    if (item.ownerMatch === false) addText(card, "p", "wallet-names-message is-error", "The source returned a claimedBy value that differs from the requested wallet. Review this record before relying on it.");
+
     return card;
   };
 

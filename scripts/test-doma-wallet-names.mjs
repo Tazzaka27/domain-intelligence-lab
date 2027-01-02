@@ -46,8 +46,8 @@ try {
   assert.match(captured.query, /ownedBy:\s*\$addresses/);
   assert.match(captured.query, /claimStatus:\s*CLAIMED/);
   assert.equal(result.body.items.length, 2);
-  assert.equal(result.body.items[0].ownerMatch, true);
-  assert.equal(result.body.items[1].ownerMatch, false);
+  assert.equal(result.body.items[0].claimedBy, caip);
+  assert.equal(Object.hasOwn(result.body.items[1], "ownerMatch"), false, "claimedBy must not be treated as a current-owner cross-check.");
   assert.equal(result.body.page.totalCount, 12);
   assert.equal(result.body.page.hasNextPage, true);
   assert.equal(result.body.sourceQuery, "names(ownedBy, claimStatus: CLAIMED)");
