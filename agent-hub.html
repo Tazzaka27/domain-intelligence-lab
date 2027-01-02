@@ -47,7 +47,9 @@
     @media(max-width:760px){.agent-grid{grid-template-columns:minmax(0,1fr)}.workflow{padding:18px}.agent-prompt{padding:14px}.agent-prompt p{font-size:13px;line-height:1.7}}
     @media(min-width:761px) and (max-width:1050px){.agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){.agent-panel,.workflow{padding:17px}.agent-page{margin-top:30px}}
-  </style>
+    .agent-copy-prompt{align-self:flex-start;margin:0 0 10px;padding:9px 12px;border:1px solid rgba(91,214,197,.42);border-radius:8px;background:rgba(91,214,197,.07);color:#5bd6c5;font-size:11px;font-weight:700;cursor:pointer}
+    .agent-copy-prompt:hover{background:rgba(91,214,197,.14)}
+    .agent-copy-prompt:focus-visible{outline:2px solid #79b8ff;outline-offset:3px}  </style>
   <script defer src="/assets/site-shell.js"></script>
 </head>
 <body>
@@ -149,37 +151,37 @@
       <article class="workflow">
         <span class="tag">01 / DOMAIN PASSPORT</span>
         <h3>Investigate a domain</h3>
-        <div class="agent-prompt"><p>“Use DomainScope's <code>domain_intelligence_report</code> for <code>example.com</code>. Summarize DNS answers, email-authentication presence, HTTPS reachability, TLS certificate status, RDAP registration and IANA TLD context. Include each source timestamp. Separate observed data, unavailable data and interpretation.”</p></div>
+        <div class="agent-prompt"><p>“Use DomainScope's <code>domain_intelligence_report</code> for <code>example.com</code>. Summarize DNS answers, email-authentication presence, HTTPS reachability, TLS certificate status, RDAP registration and IANA TLD context. Include each source timestamp. Separate observed data, unavailable data and interpretation.”</p></div><button type="button" class="agent-copy-prompt" data-copy-agent-prompt>Copy prompt</button>
         <p class="tools">MCP: <code>domain_intelligence_report</code></p>
       </article>
       <article class="workflow">
         <span class="tag">02 / REGISTRATION</span>
         <h3>Check public registration</h3>
-        <div class="agent-prompt"><p>“Use <code>rdap_domain_lookup</code> for <code>example.com</code>. Report the authoritative RDAP source, registrar, registration and expiration events, domain status and nameservers. Do not infer legal ownership or expose personal registrant details.”</p></div>
+        <div class="agent-prompt"><p>“Use <code>rdap_domain_lookup</code> for <code>example.com</code>. Report the authoritative RDAP source, registrar, registration and expiration events, domain status and nameservers. Do not infer legal ownership or expose personal registrant details.”</p></div><button type="button" class="agent-copy-prompt" data-copy-agent-prompt>Copy prompt</button>
         <p class="tools">MCP: <code>rdap_domain_lookup</code></p>
       </article>
       <article class="workflow">
         <span class="tag">03 / DNS & TLS</span>
         <h3>Inspect infrastructure evidence</h3>
-        <div class="agent-prompt"><p>“Use <code>dns_lookup</code> for A, AAAA, MX and TXT on <code>example.com</code>, then use <code>tls_certificate_inspect</code>. Explain NOERROR answers separately from NODATA, NXDOMAIN and inconclusive results. Report TLS trust, hostname match and expiry as separate checks.”</p></div>
+        <div class="agent-prompt"><p>“Use <code>dns_lookup</code> for A, AAAA, MX and TXT on <code>example.com</code>, then use <code>tls_certificate_inspect</code>. Explain NOERROR answers separately from NODATA, NXDOMAIN and inconclusive results. Report TLS trust, hostname match and expiry as separate checks.”</p></div><button type="button" class="agent-copy-prompt" data-copy-agent-prompt>Copy prompt</button>
         <p class="tools">MCP: <code>dns_lookup</code> · <code>tls_certificate_inspect</code></p>
       </article>
       <article class="workflow">
         <span class="tag">04 / TLD COMPARISON</span>
         <h3>Compare registry records</h3>
-        <div class="agent-prompt"><p>“Use <code>tld_registry_search</code> to compare <code>com</code> and <code>xyz</code>. Show status, registry manager, nameserver count and DS-record count. Include IANA source-generated and retrieval timestamps. Do not claim domain availability, pricing or security from these fields.”</p></div>
+        <div class="agent-prompt"><p>“Use <code>tld_registry_search</code> to compare <code>com</code> and <code>xyz</code>. Show status, registry manager, nameserver count and DS-record count. Include IANA source-generated and retrieval timestamps. Do not claim domain availability, pricing or security from these fields.”</p></div><button type="button" class="agent-copy-prompt" data-copy-agent-prompt>Copy prompt</button>
         <p class="tools">MCP: <code>tld_registry_search</code></p>
       </article>
       <article class="workflow">
         <span class="tag">05 / WALLET INTELLIGENCE</span>
         <h3>Review an EVM wallet</h3>
-        <div class="agent-prompt"><p>“Use <code>doma_get_wallet_profile</code> and one bounded page from <code>doma_get_wallet_activity</code> for <code>[wallet address]</code>. Summarize indexed activity and leaderboard context. Preserve unknown categories and do not describe activity counts as verified trading volume.”</p></div>
+        <div class="agent-prompt"><p>“Use <code>doma_get_wallet_profile</code> and one bounded page from <code>doma_get_wallet_activity</code> for <code>[wallet address]</code>. Summarize indexed activity and leaderboard context. Preserve unknown categories and do not describe activity counts as verified trading volume.”</p></div><button type="button" class="agent-copy-prompt" data-copy-agent-prompt>Copy prompt</button>
         <p class="tools">MCP: <code>doma_get_wallet_profile</code> · <code>doma_get_wallet_activity</code></p>
       </article>
       <article class="workflow">
         <span class="tag">06 / DOMA DOMAIN RESEARCH</span>
         <h3>Find a tokenized name</h3>
-        <div class="agent-prompt"><p>“Search Doma for <code>doma.xyz</code> with <code>doma_search_domains</code>. Show whether an exact match was confirmed, the scan status and pagination limits. A bounded miss is not proof that a name does not exist.”</p></div>
+        <div class="agent-prompt"><p>“Search Doma for <code>doma.xyz</code> with <code>doma_search_domains</code>. Show whether an exact match was confirmed, the scan status and pagination limits. A bounded miss is not proof that a name does not exist.”</p></div><button type="button" class="agent-copy-prompt" data-copy-agent-prompt>Copy prompt</button>
         <p class="tools">MCP: <code>doma_search_domains</code></p>
       </article>
     </div>
@@ -251,6 +253,28 @@
   <nav class="ds-footer-links" aria-label="Footer"><a href="/about.html">About</a><a href="/streak.html">Research streak</a><a href="/privacy.html">Privacy</a><a href="/security.html">Security</a></nav>
 </footer>
 <script defer src="/assets/activity.js"></script>
+<script>
+(() => {
+  document.querySelectorAll("[data-copy-agent-prompt]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const prompt = button.previousElementSibling?.querySelector(".agent-prompt p")?.textContent?.trim() || "";
+      if (!prompt) { button.textContent = "Prompt unavailable"; return; }
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(prompt);
+        else {
+          const field = document.createElement("textarea");
+          field.value = prompt; field.setAttribute("readonly", "");
+          field.style.position = "fixed"; field.style.opacity = "0";
+          document.body.appendChild(field); field.select();
+          const copied = document.execCommand("copy"); field.remove();
+          if (!copied) throw new Error("Clipboard unavailable");
+        }
+        button.textContent = "Copied";
+      } catch (_) { button.textContent = "Copy failed"; }
+    });
+  });
+})();
+</script>
 <script>document.querySelectorAll('#year').forEach(e => e.textContent = new Date().getFullYear());</script>
 </body>
 </html>
