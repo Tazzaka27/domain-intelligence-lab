@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
@@ -513,5 +513,3 @@ try {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
 }
-
-\n
