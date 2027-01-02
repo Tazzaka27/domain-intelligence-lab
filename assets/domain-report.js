@@ -42,6 +42,35 @@
       return '<p><strong>' + safe(record.type) + '</strong><br>' + (answers || '<span class="report-muted">' + safe(status) + '</span>') + '</p>';
     }).join("") || "<p>No DNS record data returned.</p>";
   }
+  function renderDomainSignals(dns, rdap) {
+    const target = $("domain-signals");
+    const api = window.DomainScopeParking;
+    if (!target || !api) return;
+    const dnsNameservers = (dns?.records || []).find(record => record.type === "NS")?.answers?.map(answer => answer.data) || [];
+    const rdapNameservers = rdap?.found ? (rdap.record?.nameservers || []) : [];
+    const comparison = api.compareNameservers(dnsNameservers, rdapNameservers);
+    const cnameTargets = (dns?.records || []).find(record => record.type === "CNAME")?.answers?.map(answer => answer.data) || [];
+    const parkingSignals = api.detectParkingSignals([...dnsNameservers, ...rdapNameservers], cnameTargets);
+    const rows = [];
+    if (comparison.state === "match") {
+      rows.push('<p><strong>Nameserver consistency:</strong> DNS and RDAP report the same nameserver set.</p>');
+    } else if (comparison.state === "mismatch") {
+      rows.push('<p class="report-warning"><strong>Nameserver mismatch:</strong> DNS and RDAP report different nameserver sets. This can happen during propagation or when sources update at different times; verify at the authoritative registry before changing settings.</p>');
+      if (comparison.dnsOnly.length) rows.push('<p><strong>DNS only:</strong> ' + comparison.dnsOnly.map(safe).join(", ") + '</p>');
+      if (comparison.rdapOnly.length) rows.push('<p><strong>RDAP only:</strong> ' + comparison.rdapOnly.map(safe).join(", ") + '</p>');
+    } else {
+      rows.push('<p><strong>Nameserver consistency:</strong> Not enough DNS and RDAP nameserver data to compare.</p>');
+    }
+    if (parkingSignals.length) {
+      rows.push('<p class="report-warning"><strong>Potential parking indicator:</strong> a nameserver or CNAME target matches a known parking-provider hostname pattern. This is not proof of sale, inactivity or ownership.</p>');
+      rows.push('<ul class="report-list">' + parkingSignals.map(signal => '<li>' + safe(signal.source) + ': <code>' + safe(signal.host) + '</code> (' + safe(signal.provider) + ')</li>').join("") + '</ul>');
+    } else if (dnsNameservers.length || rdapNameservers.length || cnameTargets.length) {
+      rows.push('<p><strong>Parking indicators:</strong> No known parking-provider NS/CNAME pattern was detected. This does not rule out other parking configurations.</p>');
+    } else {
+      rows.push('<p><strong>Parking indicators:</strong> Unavailable because no nameserver or CNAME targets were returned.</p>');
+    }
+    target.innerHTML = rows.join("");
+  }
   function renderMail(dns, dmarc) {
     const record = type => (dns?.records || []).find(r => r.type === type);
     const txtRecord = record("TXT");
@@ -75,6 +104,17 @@
       schema: "https://www.domainscopelab.xyz/schemas/domain-passport-v1.schema.json",
       schemaVersion: "1.0.0",
       subject: { domain, normalizedDomain: domain },
+      domainSignals: (() => {
+        const dnsNameservers = (dns?.records || []).find(record => record.type === "NS")?.answers?.map(answer => answer.data) || [];
+        const rdapNameservers = rdap?.found ? (rdap.record?.nameservers || []) : [];
+        const cnameTargets = (dns?.records || []).find(record => record.type === "CNAME")?.answers?.map(answer => answer.data) || [];
+        const api = window.DomainScopeParking;
+        return {
+          nameserverComparison: api?.compareNameservers(dnsNameservers, rdapNameservers) || { state: "unavailable", dns: [], rdap: [], dnsOnly: [], rdapOnly: [] },
+          parkingIndicators: api?.detectParkingSignals([...dnsNameservers, ...rdapNameservers], cnameTargets) || [],
+          interpretation: "Nameserver differences can reflect propagation or source timing. Parking-provider hostname matches are indicators, not proof of sale, inactivity or ownership."
+        };
+      })(),
       generatedAt,
       project: { name: "DomainScope", website: "https://www.domainscopelab.xyz", contact: "algamerz172@gmail.com" },
       ecosystems: {
@@ -184,6 +224,7 @@
     $("market-detail").innerHTML = results.market ? (priceRows.length ? priceRows.join("") : "<p>No registrar price data was returned.</p>") + '<p class="report-muted">Standard published prices only; premium names, promotions, tax and checkout rules may differ. No price is estimated.</p>' : safe(results.errors.market || "Registrar pricing unavailable.");
     $("market-link").innerHTML = results.market && pricesAvailable ? '<a href="/market/' + encodeURIComponent(marketExtension) + '">Open .' + safe(marketExtension) + ' Domain Market Review ↗</a>' : "No matching published registrar price page was found.";
     if (results.dns) renderDns(results.dns); else $("dns-records").textContent = results.errors.dns;
+    renderDomainSignals(results.dns, results.rdap);
     renderMail(results.dns, results.dmarc);
     renderDnssec(results.dns);
     const related = results.doma?.items || [];
