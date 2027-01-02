@@ -141,7 +141,7 @@
       const prices = make("div", "market-offer-prices");
       [["Register", item.price.registration, "registration"], ["Renew", item.price.renewal, "renewal"], ["Transfer", item.price.transfer, "transfer"]].forEach(pair => {
         const cell = make("span", "market-offer-price");
-        cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1], pair[2], offer.price)));
+        cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1], pair[2], item.price)));
         prices.append(cell);
       });
       const action = make("a", "market-offer-link", "Check domain ↗");
