@@ -77,7 +77,12 @@
   </section>
   <section class="research-strip">
     <div><span class="section-number">01 / START HERE</span><h2>What are you looking for?</h2><p>Explore public domain records, on-chain context, and technical signals across the internet ecosystem.</p></div>
-    <a class="button" href="/domain-report.html">Open Domain Intelligence →</a>
+    <form class="ds-quick-search" id="home-domain-check" action="/domain-report.html" method="get">
+      <label for="home-domain">DOMAIN TO CHECK</label>
+      <div><input id="home-domain" name="domain" type="text" placeholder="example.com" autocomplete="url" spellcheck="false" required><button class="button" type="submit">Check domain</button></div>
+      <input type="hidden" name="run" value="1">
+      <small>Starts public, read-only checks after you submit. No DNS or domain settings are changed.</small>
+    </form>
   </section>
 
   <section class="ds-observatory" aria-labelledby="ds-observatory-title">

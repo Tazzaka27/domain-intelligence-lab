@@ -248,10 +248,11 @@
   };
   document.addEventListener("domainscope:pagechange", cleanup);
 
-  const initialDomain = new URLSearchParams(window.location.search).get("domain");
+  const initialParams = new URLSearchParams(window.location.search);
+  const initialDomain = initialParams.get("domain");
   if (initialDomain && hostnamePattern.test(initialDomain.trim())) {
-    // A query parameter may prefill the field, but never starts a lookup.
     $("report-domain").value = initialDomain.trim().toLowerCase();
+    if (initialParams.get("run") === "1") form.requestSubmit();
   }
   passportCopyButton.addEventListener("click", async () => {
     if (!latestPassport) return;
