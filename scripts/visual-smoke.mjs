@@ -34,7 +34,8 @@ const server = createServer(async (req, res) => {
   }
 });
 
-await new Promise(resolveListen => server.listen(4173, "127.0.0.1", resolveListen));
+await new Promise(resolveListen => server.listen(0, "127.0.0.1", resolveListen));
+const baseUrl = "http://127.0.0.1:" + server.address().port;
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 
@@ -53,7 +54,7 @@ async function checkPage(page, label) {
 try {
   for (const viewport of [{ width: 320, height: 780 }, { width: 390, height: 844 }, { width: 1280, height: 900 }]) {
     const page = await browser.newPage({ viewport });
-    await page.goto("http://127.0.0.1:4173/", { waitUntil: "load" });
+    await page.goto(baseUrl + "/", { waitUntil: "load" });
     await page.waitForTimeout(150);
     await checkPage(page, "Homepage at " + viewport.width + "px");
 
@@ -121,7 +122,7 @@ try {
   for (const width of [320, 390]) {
     const mobile = await browser.newPage({ viewport: { width, height: 844 } });
     for (const path of ["/agent-hub.html", "/privacy.html", "/rdap.html", "/security.html", "/streak.html"]) {
-      await mobile.goto("http://127.0.0.1:4173" + path, { waitUntil: "load" });
+      await mobile.goto(baseUrl + "" + path, { waitUntil: "load" });
       await mobile.locator(".ds-mobile-menu-button").waitFor({ state: "visible" });
       await mobile.locator(".ds-mobile-menu-button").click();
       await mobile.locator(".main-nav").waitFor({ state: "visible" });
@@ -140,7 +141,7 @@ try {
         checkedAt: "2026-12-30T08:00:00.000Z",
         cacheTtlSeconds: 86400,
         unavailableProviders: 0,
-        extensions: ["com", "dev", "org", "me"],
+        extensions: ["com", "dev", "org", "me", "id", "bid", "abogado", "aby", "ac", "net", "shop", "store", "online", "app"],
         providers: [{
           id: "porkbun", name: "Porkbun", sourceUrl: "https://api.porkbun.com/api/json/v3/pricing/get",
           currency: "USD", checkedAt: "2026-12-30T08:00:00.000Z",
@@ -148,7 +149,17 @@ try {
             com: { registration: "11.08", renewal: "11.08", transfer: "11.08" },
             dev: { registration: "12.00", renewal: "16.00", transfer: "12.00" },
             org: { registration: "8.00", renewal: "10.00", transfer: "8.00" },
-            me: { registration: "9.00", renewal: "18.00", transfer: "9.00" }
+            me: { registration: "9.00", renewal: "18.00", transfer: "9.00" },
+            id: { registration: "7.00", renewal: "8.00", transfer: "7.00" },
+            bid: { registration: "4.00", renewal: "28.00", transfer: "4.00" },
+            abogado: { registration: "26.00", renewal: "26.00", transfer: "26.00" },
+            aby: { registration: "30.00", renewal: "30.00", transfer: "30.00" },
+            ac: { registration: "26.00", renewal: "46.00", transfer: "26.00" },
+            net: { registration: "12.00", renewal: "12.00", transfer: "12.00" },
+            shop: { registration: "5.00", renewal: "20.00", transfer: "5.00" },
+            store: { registration: "2.00", renewal: "50.00", transfer: "2.00" },
+            online: { registration: "1.00", renewal: "40.00", transfer: "1.00" },
+            app: { registration: "12.00", renewal: "12.00", transfer: "12.00" }
           }
         }]
       })
@@ -173,10 +184,12 @@ try {
         totalItems: 3,
         distinctNames: 2,
         trending: [
-          { name: "domainscope.doma", eventCount: 2, lastActivity: "2026-12-30T07:50:00.000Z", activityTypes: { SALE: 1, LISTING: 1 } },
+          { name: "nazis.xyz", eventCount: 99, lastActivity: "2026-12-30T07:59:00.000Z", activityTypes: { SALE: 99 } },
+          { name: "synthetictokens.xyz", eventCount: 2, lastActivity: "2026-12-30T07:50:00.000Z", activityTypes: { SALE: 1, LISTING: 1 } },
           { name: "domainscope.eth", eventCount: 1, lastActivity: "2026-12-30T07:30:00.000Z", activityTypes: { TRANSFER: 1 } }
         ],
         recent: [
+          { name: "nazis.xyz", type: "SALE", timestamp: "2026-12-30T07:59:00.000Z", priceUsd: 1, networkId: "eip155:97477" },
           { name: "domainscope.doma", type: "SALE", timestamp: "2026-12-30T07:50:00.000Z", priceUsd: 120, networkId: "eip155:97477" },
           { name: "domainscope.doma", type: "LISTING", timestamp: "2026-12-30T07:45:00.000Z" },
           { name: "domainscope.eth", type: "TRANSFER", timestamp: "2026-12-30T07:30:00.000Z" }
@@ -192,6 +205,12 @@ try {
     });
     await marketPage.route("**/api/rdap-lookup?*", route => {
       const domain = new URL(route.request().url()).searchParams.get("domain");
+      if (domain?.endsWith(".me")) {
+        return route.fulfill({
+          status: 400, contentType: "application/json",
+          body: JSON.stringify({ ok: false, code: "NO_SERVICE", error: "IANA does not list an RDAP service for this extension." })
+        });
+      }
       const found = domain === "registered.example";
       return route.fulfill({
         status: 200, contentType: "application/json",
@@ -211,13 +230,47 @@ try {
         })
       });
     });
-    await marketPage.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
+    await marketPage.goto(baseUrl + "/market.html", { waitUntil: "load" });
     await marketPage.getByText(".com", { exact: true }).waitFor();
-    await marketPage.getByRole("heading", { name: "domainscope.doma", exact: true }).waitFor();
+    await marketPage.getByRole("heading", { name: "synthetictokens.xyz", exact: true }).waitFor();
+    assert.equal(await marketPage.getByText("nazis.xyz", { exact: true }).count(), 0, "Restricted Doma names must not appear in public trending or activity UI.");
     await marketPage.getByText("Most active extension", { exact: true }).waitFor();
     await marketPage.getByText("Network eip155:97477", { exact: true }).waitFor();
     assert.equal(marketRegistryRequests, 0, "IANA registry reference must not overwrite live Doma activity metrics.");
     assert.equal(await marketPage.getByText("ENS / Base indexer", { exact: true }).count(), 0, "Market must not advertise an unconnected indexer.");
+    await marketPage.locator(".market-trend-card").filter({ hasText: "synthetictokens.xyz" }).getByRole("button", { name: "Explore name" }).click();
+    await marketPage.getByRole("heading", { name: "Domain matches for synthetictokens", exact: true }).waitFor();
+    assert.equal(await marketPage.getByRole("heading", { name: /synthetictokens\.xyz\./ }).count(), 0,
+      "Trending full domain must not append a duplicate extension");
+    assert.ok(await marketPage.locator("#market-search-results .market-result-card").count() <= 12,
+      "Market name search initially renders no more than 12 suggestions");
+    assert.ok(await marketPage.getByRole("button", { name: /Lihat lagi/ }).count() === 1,
+      "Additional extension suggestions must be available through Lihat lagi");
+    await marketPage.getByRole("button", { name: /Lihat lagi/ }).click();
+    assert.ok(await marketPage.locator("#market-search-results .market-result-card").count() > 12,
+      "Lihat lagi must expand the remaining extension suggestions");
+    assert.ok(await marketPage.locator(".market-renewal-warning").count() > 0,
+      "Market name suggestions must flag higher renewal costs");
+    await marketPage.locator("#market-name").fill("github");
+    await marketPage.getByRole("button", { name: "Explore domains" }).click();
+    await marketPage.getByText("github.com", { exact: true }).waitFor();
+    assert.equal(await marketPage.locator("#market-search-results .market-result-card h3").first().textContent(), "github.com",
+      "Curated suggestions must place .com before alphabetical leftovers");
+    await marketPage.locator("#market-extension-search").fill("id");
+    assert.equal(await marketPage.locator("#market-extension-grid .market-extension-card").first().textContent().then(value => value.trim().startsWith(".id")), true,
+      "Exact .id extension search must rank .id before .bid");
+    await marketPage.locator("#market-name").fill("kakakula");
+    await marketPage.locator("#market-purpose").selectOption("personal");
+    await marketPage.getByRole("button", { name: "Explore domains" }).click();
+    const beforeNoService = await marketPage.locator("#market-search-results .market-result-card").count();
+    const meCard = marketPage.locator("#market-search-results .market-result-card").filter({ hasText: "kakakula.me" });
+    await meCard.getByRole("button", { name: "Check RDAP" }).click();
+    await marketPage.getByText(/IANA does not list an RDAP service/).waitFor();
+    assert.equal(await marketPage.locator("#market-search-results .market-result-card").count(), beforeNoService,
+      "Unsupported RDAP must preserve the existing market suggestions");
+    assert.equal(await meCard.getByRole("button", { name: "Check RDAP" }).count(), 0,
+      "RDAP-unavailable extension button must be hidden after the unsupported response");
+    await marketPage.locator("#market-extension-search").fill("");
     if (viewport.width > 760) {
       await marketPage.getByText("DOMA + PORKBUN LIVE", { exact: true }).waitFor();
       await marketPage.locator("#market-radar-refresh").click();
@@ -258,7 +311,7 @@ try {
     await marketPage.close();
 
     const toolsPage = await browser.newPage({ viewport });
-    await toolsPage.goto("http://127.0.0.1:4173/domain-tools.html", { waitUntil: "load" });
+    await toolsPage.goto(baseUrl + "/domain-tools.html", { waitUntil: "load" });
     await checkPage(toolsPage, "Domain Tools hub at " + viewport.width + "px");
     assert.ok(await toolsPage.locator('a[href="/domain-report.html"]').count() >= 1);
     await toolsPage.close();
@@ -278,7 +331,7 @@ try {
     unexpectedRegistryFallback += 1;
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, domains: [{ name: "com", status: "active" }] }) });
   });
-  await offlineMarket.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
+  await offlineMarket.goto(baseUrl + "/market.html", { waitUntil: "load" });
   await offlineMarket.waitForFunction(() =>
     document.querySelector("#market-stat-events")?.textContent === "Offline" &&
     document.querySelector("#market-stat-price-count")?.textContent === "Offline"
@@ -311,7 +364,7 @@ try {
   await reportPage.route("**/api/doma-names?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, source: "Mock Doma", checkedAt: "2026-12-28T00:00:00.000Z", totalCount: 2, exactMatchInPage: false, items: [{ name: "domacoin.xyz", matchType: "contains", quality: "no_obvious_flag", qualityFlags: [] }, { name: "coindoma.xyz", matchType: "contains", quality: "no_obvious_flag", qualityFlags: [] }] }) }));
   await reportPage.route("**/api/tld-registry?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, sourceUrl: "https://www.iana.org/domains/root/db", sourceGeneratedAt: "2026-12-28T00:00:00.000Z", retrievedAt: "2026-12-28T00:00:00.000Z", domains: [{ name: "xyz", type: "generic", status: "active", manager: "XYZ.COM LLC" }] }) }));
   await reportPage.route("**/api/domain-ecosystem?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, source: "Mock indexed source", checkedAt: "2026-12-28T00:00:00.000Z", ethereum: { status: "indexed", asOf: { "1": { block_number: 1 } }, items: [{ name: "$$$eth.ny$e.eth.app.ens.domains.branland.eth", namespace: "ens", status: "active", matchType: "contains", quality: "review", qualityFlags: ["special_characters", "deep_name"] }] }, base: { status: "indexed", asOf: { "8453": { block_number: 1 } }, items: [{ name: "doma.base.eth", namespace: "basenames", status: "active", matchType: "same_label", quality: "no_obvious_flag", qualityFlags: [] }] }, exact: null }) }));
-  await reportPage.goto("http://127.0.0.1:4173/domain-report.html?domain=doma.xyz", { waitUntil: "load" });
+  await reportPage.goto(baseUrl + "/domain-report.html?domain=doma.xyz", { waitUntil: "load" });
   assert.equal((await reportPage.locator("#report-status").textContent()).trim(), "Enter a domain to generate an evidence-backed report.", "A query parameter must prefill only; it must not trigger requests automatically.");
   await reportPage.locator("#report-submit").click();
   await reportPage.getByText("No exact name in this returned page.", { exact: false }).waitFor();
@@ -428,7 +481,7 @@ try {
     };
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(payload) });
   });
-  await walletPage.goto("http://127.0.0.1:4173/doma.html", { waitUntil: "load" });
+  await walletPage.goto(baseUrl + "/doma.html", { waitUntil: "load" });
   await walletPage.locator("#doma-wallet-input").fill(walletAddress);
   await walletPage.locator("#doma-wallet-button").click();
   await walletPage.getByRole("heading", { name: "Listing (not a sale)" }).waitFor();

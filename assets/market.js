@@ -33,6 +33,15 @@
   const pagination = document.getElementById("market-extension-pagination");
   let insightPayload = null;
   let pricePayload = null;
+  const restrictedMarketNameLabels = new Set(["nazi", "nazis", "hitler", "heilhitler", "kkk", "whitepower", "whitesupremacy", "whitesupremacist", "aryanbrotherhood"]);
+  const isPubliclyDisplayableMarketName = value => typeof value === "string" && !value.trim().toLowerCase().replace(/\.$/, "").split(".").some(label => restrictedMarketNameLabels.has(label.replace(/[^a-z0-9]/g, "")));
+  const formatPublishedPrice = (value, kind) => {
+    if (value === null || value === undefined || value === "") return "Not listed";
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "Not listed";
+    if ((kind === "registration" || kind === "renewal") && number === 0) return "Not available";
+    return formatUsd(number);
+  };
 
   const formatUsd = value => {
     if (value === null || value === undefined || value === "") return "Not listed";
@@ -51,7 +60,7 @@
   const getPrice = ext => provider?.prices?.[ext] || null;
   const getOffers = ext => providers.filter(item => item?.prices?.[ext]).map(item => ({ ...item, price: item.prices[ext] }));
   const registrarUrl = (item, domain) => item.id === "porkbun" ? porkbunUrl(domain) : (typeof item.searchUrl === "string" ? item.searchUrl.replace("{domain}", encodeURIComponent(domain)) : "");
-  const priceValue = value => value === null || value === undefined ? "Not listed" : formatUsd(value);
+  const priceValue = (value, kind) => formatPublishedPrice(value, kind);
   const safeDate = value => {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "Time unavailable" : date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -67,14 +76,27 @@
     return Math.floor(hours / 24) + "d ago";
   };
 
+  const extensionPriority = (a, b) => {
+    const ai = recommendations.findIndex(item => item.ext === a.ext);
+    const bi = recommendations.findIndex(item => item.ext === b.ext);
+    return (ai < 0 ? Number.MAX_SAFE_INTEGER : ai) - (bi < 0 ? Number.MAX_SAFE_INTEGER : bi) || a.ext.localeCompare(b.ext);
+  };
   function renderExtensions() {
     if (!provider?.prices) return;
     const query = (extensionSearch?.value || "").trim().toLowerCase().replace(/^\./, "");
-    const available = Object.keys(provider.prices).sort().map(ext => {
+    const available = Object.keys(provider.prices).map(ext => {
       const known = recommendations.find(item => item.ext === ext);
       return { ext, group: known?.group || "other", label: known?.label || "Other", text: known?.text || "Standard price published in the Porkbun public TLD catalog." };
     }).filter(item => (activeFilter === "all" || item.group === activeFilter) &&
-      (!query || item.ext.includes(query) || ("." + item.ext).includes(query)));
+      (!query || item.ext.includes(query)))
+      .sort((a, b) => {
+        if (!query) return extensionPriority(a, b);
+        const aExact = a.ext === query ? 0 : 1;
+        const bExact = b.ext === query ? 0 : 1;
+        const aPrefix = a.ext.startsWith(query) ? 0 : 1;
+        const bPrefix = b.ext.startsWith(query) ? 0 : 1;
+        return aExact - bExact || aPrefix - bPrefix || extensionPriority(a, b);
+      });
     const pageCount = Math.max(1, Math.ceil(available.length / PAGE_SIZE));
     activePage = Math.min(activePage, pageCount);
     const pageItems = available.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
@@ -90,8 +112,8 @@
       top.append(make("strong", "", "." + item.ext), make("span", "market-category", item.label));
       const desc = make("p", "", item.text);
       const priceRow = make("div", "market-extension-price");
-      priceRow.append(make("span", "", "Standard registration"), make("strong", "", formatUsd(price.registration)));
-      const renew = make("small", "market-renewal-price", "Standard renewal " + formatUsd(price.renewal));
+      priceRow.append(make("span", "", "Standard registration"), make("strong", "", formatPublishedPrice(price.registration, "registration")));
+      const renew = make("small", "market-renewal-price", "Standard renewal " + formatPublishedPrice(price.renewal, "renewal"));
       card.append(top, desc, priceRow, renew, make("span", "market-card-link", "View price details →"));
       grid.append(card);
     }
@@ -131,9 +153,9 @@
       const brand = make("div", "market-offer-brand");
       brand.append(make("strong", "", item.name || item.id), make("small", "", "Standard TLD catalog"));
       const prices = make("div", "market-offer-prices");
-      [["Register", item.price.registration], ["Renew", item.price.renewal], ["Transfer", item.price.transfer]].forEach(pair => {
+      [["Register", item.price.registration, "registration"], ["Renew", item.price.renewal, "renewal"], ["Transfer", item.price.transfer, "transfer"]].forEach(pair => {
         const cell = make("span", "market-offer-price");
-        cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1])));
+        cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1], pair[2])));
         prices.append(cell);
       });
       const action = make("a", "market-offer-link", "Check domain ↗");
@@ -149,6 +171,7 @@
     return wrap;
   }
 
+  const rdapUnavailableExtensions = new Set();
   function showRdapResult(domain, message, detail, found, record) {
     const card = make("section", "market-rdap-result");
     const header = make("div", "market-rdap-heading");
@@ -210,10 +233,12 @@
         tile.append(make("strong", "", candidate), make("small", "", item.label));
         const price = getPrice(item.ext);
         tile.append(make("span", "", price ? "Standard TLD price " + formatUsd(price.registration) : "Standard price unavailable"));
-        const check = make("button", "", "Check RDAP");
-        check.type = "button";
-        check.addEventListener("click", () => checkRdap(candidate));
-        tile.append(check);
+        if (!rdapUnavailableExtensions.has(item.ext)) {
+          const check = make("button", "", "Check RDAP");
+          check.type = "button";
+          check.addEventListener("click", () => checkRdap(candidate, check));
+          tile.append(check);
+        }
         alternativeGrid.append(tile);
       });
       alternatives.append(alternativeGrid);
@@ -222,12 +247,24 @@
     results.replaceChildren(card);
   }
 
-  async function checkRdap(domain) {
-    results.replaceChildren(make("p", "market-empty", "Checking the registry's RDAP service…"));
+  async function checkRdap(domain, trigger = null) {
+    const extension = String(domain).split(".").slice(1).join(".").toLowerCase();
+    if (rdapUnavailableExtensions.has(extension)) {
+      const warning = make("p", "market-empty market-inline-warning", "IANA does not list an RDAP service for ." + extension + ". The available search results are kept below.");
+      results.prepend(warning);
+      if (trigger) trigger.remove();
+      return;
+    }
+    const previous = [...results.childNodes];
+    results.prepend(make("p", "market-empty market-inline-status", "Checking the registry's RDAP service…"));
     try {
       const response = await fetch("/api/rdap-lookup?domain=" + encodeURIComponent(domain), { headers: { Accept: "application/json" } });
       const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || "RDAP lookup is temporarily unavailable.");
+      if (!response.ok || !payload.ok) {
+        const error = new Error(payload.error || "RDAP lookup is temporarily unavailable.");
+        error.code = payload.code || payload.errorCode;
+        throw error;
+      }
       const checked = payload.checkedAt ? " Checked at " + new Date(payload.checkedAt).toLocaleString() + "." : "";
       if (payload.found) {
         showRdapResult(domain, "This domain is already registered", "A registry returned a registration record. Check aftermarket options or explore alternatives below." + checked, true, payload.record);
@@ -239,23 +276,32 @@
         showRdapResult(domain, "No matching RDAP record returned", note + " No RDAP record is not proof of availability. Confirm the exact name with a registrar." + checked, false, payload.record);
       }
     } catch (error) {
-      results.replaceChildren(make("p", "market-empty", error.message || "RDAP lookup failed. Try again later."));
+      if (error.code === "NO_SERVICE" || /IANA does not list an RDAP service/i.test(error.message)) {
+        rdapUnavailableExtensions.add(extension);
+        if (trigger) trigger.remove();
+      }
+      results.replaceChildren(...previous, make("p", "market-empty market-inline-warning", error.message || "RDAP lookup failed. Try again later. The existing result set remains available."));
     }
   }
 
   function renderNameIdeas(name) {
+    const normalizedName = String(name || "").trim().split(".")[0].toLowerCase();
     const group = purpose.value;
-    const available = Object.keys(provider?.prices || {}).sort().filter(ext => group === "all" || (recommendations.find(item => item.ext === ext)?.group || "other") === group).map(ext => recommendations.find(item => item.ext === ext) || { ext, group: "other", label: "Other", text: "Standard price published in the Porkbun catalog." });
+    const available = Object.keys(provider?.prices || {})
+      .filter(ext => group === "all" || (recommendations.find(item => item.ext === ext)?.group || "other") === group)
+      .map(ext => recommendations.find(item => item.ext === ext) || { ext, group: "other", label: "Other", text: "Standard price published in the Porkbun catalog." })
+      .sort((a, b) => extensionPriority(a, b));
     if (!available.length) {
       results.replaceChildren(make("p", "market-empty", "No extensions match this category."));
       return;
     }
     const heading = make("div", "market-results-heading");
-    heading.append(make("h2", "", "Domain matches for " + name), make("span", "", available.length + " extension options"));
-    const intro = make("p", "market-hint", "Compare source-backed registrar prices below. Availability is checked separately for each full domain.");
+    heading.append(make("h2", "", "Domain matches for " + normalizedName), make("span", "", Math.min(available.length, 12) + " of " + available.length + " extension options"));
+    const intro = make("p", "market-hint", "Popular extensions appear first. Compare registration and renewal costs; availability is checked separately for each full domain.");
     const list = make("div", "market-search-results");
-    for (const item of available) {
-      const domain = name + "." + item.ext;
+    const visibleIdeas = available.slice(0, 12);
+    for (const item of visibleIdeas) {
+      const domain = normalizedName + "." + item.ext;
       const offers = getOffers(item.ext);
       const card = make("article", "market-result-card market-domain-match");
       const main = make("div", "market-domain-main");
@@ -266,31 +312,81 @@
       if (offers.length) {
         offers.forEach(offer => {
           const chip = make("div", "market-domain-offer");
-          chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration)), make("span", "", "standard TLD rate"));
-          if (offer.price.renewal !== null && offer.price.renewal !== undefined) chip.append(make("span", "", "Renew " + formatUsd(offer.price.renewal)));
+          chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration, "registration")), make("span", "", "standard TLD rate"));
+          if (offer.price.renewal !== null && offer.price.renewal !== undefined) chip.append(make("span", "", "Renew " + formatPublishedPrice(offer.price.renewal, "renewal")));
           offerStrip.append(chip);
         });
       } else {
         offerStrip.append(make("span", "market-no-price", "No verified registrar price available"));
       }
       const actions = make("div", "market-result-actions");
-      const check = make("button", "market-check-button", "Check RDAP");
-      check.type = "button";
-      check.addEventListener("click", () => checkRdap(domain));
+      if (!rdapUnavailableExtensions.has(item.ext)) {
+        const check = make("button", "market-check-button", "Check RDAP");
+        check.type = "button";
+        check.addEventListener("click", () => checkRdap(domain, check));
+        actions.append(check);
+      }
       const details = make("a", "", "Price details");
       details.href = "/market/" + encodeURIComponent(item.ext);
-      actions.append(check, details);
+      actions.append(details);
       card.append(main, offerStrip, actions);
+      const registration = Number(offers[0]?.price?.registration);
+      const renewal = Number(offers[0]?.price?.renewal);
+      if (Number.isFinite(registration) && registration > 0 && Number.isFinite(renewal) && renewal > 0 && renewal > registration) {
+        card.append(make("p", "market-renewal-warning", "Renewal is " + formatUsd(renewal - registration) + " higher than registration."));
+      }
       list.append(card);
     }
     results.replaceChildren(heading, intro, list);
+    if (available.length > visibleIdeas.length) {
+      const more = make("button", "market-load-more", "Lihat lagi (" + (available.length - visibleIdeas.length) + ")");
+      more.type = "button";
+      more.addEventListener("click", () => {
+        for (const item of available.slice(visibleIdeas.length)) {
+          const domain = normalizedName + "." + item.ext;
+          const offers = getOffers(item.ext);
+          const card = make("article", "market-result-card market-domain-match");
+          const main = make("div", "market-domain-main");
+          const top = make("div", "market-domain-title");
+          top.append(make("h3", "", domain), make("span", "market-category", item.label));
+          main.append(top, make("p", "", item.text));
+          const offerStrip = make("div", "market-domain-offers");
+          offers.forEach(offer => {
+            const chip = make("div", "market-domain-offer");
+            chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration, "registration")), make("span", "", "standard TLD rate"));
+            if (offer.price.renewal !== null && offer.price.renewal !== undefined) chip.append(make("span", "", "Renew " + formatPublishedPrice(offer.price.renewal, "renewal")));
+            offerStrip.append(chip);
+          });
+          const actions = make("div", "market-result-actions");
+          if (!rdapUnavailableExtensions.has(item.ext)) {
+            const check = make("button", "market-check-button", "Check RDAP");
+            check.type = "button";
+            check.addEventListener("click", () => checkRdap(domain, check));
+            actions.append(check);
+          }
+          const details = make("a", "", "Price details");
+          details.href = "/market/" + encodeURIComponent(item.ext);
+          actions.append(details);
+          card.append(main, offerStrip, actions);
+          const registration = Number(offers[0]?.price?.registration);
+          const renewal = Number(offers[0]?.price?.renewal);
+          if (Number.isFinite(registration) && registration > 0 && Number.isFinite(renewal) && renewal > 0 && renewal > registration) {
+            card.append(make("p", "market-renewal-warning", "Renewal is " + formatUsd(renewal - registration) + " higher than registration."));
+          }
+          list.append(card);
+        }
+        more.remove();
+      });
+      results.append(more);
+    }
   }
 
   function renderTrending(data) {
     const target = document.getElementById("market-trending-grid");
     if (!target) return;
     target.replaceChildren();
-    if (!data?.trending?.length) {
+    const trending = (data?.trending || []).filter(item => isPubliclyDisplayableMarketName(item?.name)).slice(0, 8);
+    if (!data?.trending?.length && !(data?.excludedActivityCount > 0)) {
       const fallback = make("article", "market-source-fallback");
       fallback.append(make("strong", "", "Live Doma trend feed is unavailable"));
       fallback.append(make("p", "", "We are not going to invent trending names or activity counts. You can still explore verified registry records from IANA while the Doma feed is offline."));
@@ -300,7 +396,11 @@
       target.append(fallback);
       return;
     }
-    data.trending.slice(0, 8).forEach((item, index) => {
+    if (!trending.length) {
+      target.append(make("p", "market-empty", "No suitable domain names are available for public display in the current Doma sample."));
+      return;
+    }
+    trending.forEach((item, index) => {
       const card = make("article", "market-trend-card");
       const top = make("div", "market-trend-top");
       top.append(make("span", "market-trend-rank", String(index + 1).padStart(2, "0")), make("span", "market-trend-badge", "DOMA INDEXED"));
@@ -311,7 +411,7 @@
       const footer = make("div", "market-trend-footer");
       const button = make("button", "", "Explore name ↗");
       button.type = "button";
-      button.dataset.marketDomain = item.name;
+      button.dataset.marketDomain = String(item.name || "").split(".")[0];
       footer.append(make("span", "", "Last activity " + relativeDate(item.lastActivity)), button);
       card.append(top, title, summary, meta, footer);
       target.append(card);
@@ -337,15 +437,16 @@
         detail: data.insights.topActivityType.eventCount + " records in the returned activity sample."
       });
     }
-    if (data?.trending?.[0]) {
+    const safeTrending = (data?.trending || []).filter(item => isPubliclyDisplayableMarketName(item?.name));
+    if (safeTrending[0]) {
       insights.push({
         label: "Most active name",
-        value: data.trending[0].name,
-        detail: data.trending[0].eventCount + " events. This measures indexer activity, not buyer demand."
+        value: safeTrending[0].name,
+        detail: safeTrending[0].eventCount + " events. This measures indexer activity, not buyer demand."
       });
     }
     const priceItems = recommendations.map(item => ({ ...item, price: prices?.[item.ext] }))
-      .filter(item => item.price && item.price.registration !== null && item.price.registration !== undefined && item.price.renewal !== null && item.price.renewal !== undefined && Number.isFinite(Number(item.price.registration)) && Number.isFinite(Number(item.price.renewal)));
+      .filter(item => item.price && item.price.registration !== null && item.price.registration !== undefined && item.price.renewal !== null && item.price.renewal !== undefined && Number.isFinite(Number(item.price.registration)) && Number(item.price.registration) > 0 && Number.isFinite(Number(item.price.renewal)) && Number(item.price.renewal) > 0);
     const renewalGap = priceItems
       .map(item => ({ ext: item.ext, gap: Number(item.price.renewal) - Number(item.price.registration) }))
       .sort((a, b) => b.gap - a.gap)[0];
@@ -371,11 +472,12 @@
     const target = document.getElementById("market-activity-list");
     if (!target) return;
     target.replaceChildren();
-    if (!data?.recent?.length) {
-      target.append(make("p", "market-empty", "No recent named domain activity is available from Doma."));
+    const recent = (data?.recent || []).filter(item => isPubliclyDisplayableMarketName(item?.name)).slice(0, 8);
+    if (!recent.length) {
+      target.append(make("p", "market-empty", (data?.recent?.length || data?.excludedActivityCount > 0) ? "No suitable domain names are available for public display in the current Doma sample." : "No recent named domain activity is available from Doma."));
       return;
     }
-    data.recent.slice(0, 8).forEach(item => {
+    recent.forEach(item => {
       const row = make("article", "market-activity-row");
       const dot = make("i", "market-activity-dot");
       const copy = make("div", "market-activity-copy");
