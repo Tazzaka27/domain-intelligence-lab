@@ -177,8 +177,15 @@
     const pricesAvailable = marketProviders.some(provider => provider.prices?.[marketExtension] && Object.values(provider.prices[marketExtension]).some(value => value !== null && value !== undefined && value !== ""));
     const priceRows = marketProviders.map(provider => {
       const price = provider.prices?.[marketExtension];
-      const money = value => value === null || value === undefined || value === "" ? "Not published" : new Intl.NumberFormat("en-US", { style: "currency", currency: provider.currency || "USD" }).format(Number(value));
-      return "<p><strong>" + safe(provider.name || provider.id) + ":</strong> Registration " + money(price?.registration) + " · Renewal " + money(price?.renewal) + " · Transfer " + money(price?.transfer) + "</p>";
+      const money = (value, kind) => {
+        if (value === null || value === undefined || value === "") return "Not available";
+        const number = Number(value);
+        if (!Number.isFinite(number)) return "Not available";
+        const registrationAndRenewalMissing = Number(price?.registration) === 0 && Number(price?.renewal) === 0;
+        if (number === 0 && (kind === "registration" || kind === "renewal" || (kind === "transfer" && registrationAndRenewalMissing))) return "Not available";
+        return new Intl.NumberFormat("en-US", { style: "currency", currency: provider.currency || "USD" }).format(number);
+      };
+      return "<p><strong>" + safe(provider.name || provider.id) + ":</strong> Registration " + money(price?.registration, "registration") + " · Renewal " + money(price?.renewal, "renewal") + " · Transfer " + money(price?.transfer, "transfer") + "</p>";
     });
     setText("market-value", results.market ? (pricesAvailable ? "." + marketExtension : "No published price") : "Unavailable");
     $("market-detail").innerHTML = results.market ? (priceRows.length ? priceRows.join("") : "<p>No registrar price data was returned.</p>") + '<p class="report-muted">Standard published prices only; premium names, promotions, tax and checkout rules may differ. No price is estimated.</p>' : safe(results.errors.market || "Registrar pricing unavailable.");

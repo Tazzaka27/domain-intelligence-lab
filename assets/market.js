@@ -51,7 +51,15 @@
   const getPrice = ext => provider?.prices?.[ext] || null;
   const getOffers = ext => providers.filter(item => item?.prices?.[ext]).map(item => ({ ...item, price: item.prices[ext] }));
   const registrarUrl = (item, domain) => item.id === "porkbun" ? porkbunUrl(domain) : (typeof item.searchUrl === "string" ? item.searchUrl.replace("{domain}", encodeURIComponent(domain)) : "");
-  const priceValue = value => value === null || value === undefined ? "Not listed" : formatUsd(value);
+  const formatPublishedPrice = (value, kind, price = {}) => {
+    if (value === null || value === undefined || value === "") return "Not available";
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "Not available";
+    const registrationAndRenewalMissing = Number(price.registration) === 0 && Number(price.renewal) === 0;
+    if (number === 0 && (kind === "registration" || kind === "renewal" || (kind === "transfer" && registrationAndRenewalMissing))) return "Not available";
+    return formatUsd(number);
+  };
+  const priceValue = (value, kind, price) => formatPublishedPrice(value, kind, price);
   const safeDate = value => {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "Time unavailable" : date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -90,8 +98,8 @@
       top.append(make("strong", "", "." + item.ext), make("span", "market-category", item.label));
       const desc = make("p", "", item.text);
       const priceRow = make("div", "market-extension-price");
-      priceRow.append(make("span", "", "Standard registration"), make("strong", "", formatUsd(price.registration)));
-      const renew = make("small", "market-renewal-price", "Standard renewal " + formatUsd(price.renewal));
+      priceRow.append(make("span", "", "Standard registration"), make("strong", "", formatPublishedPrice(price.registration, "registration", price)));
+      const renew = make("small", "market-renewal-price", "Standard renewal " + formatPublishedPrice(price.renewal, "renewal", price));
       card.append(top, desc, priceRow, renew, make("span", "market-card-link", "View price details →"));
       grid.append(card);
     }
@@ -131,9 +139,9 @@
       const brand = make("div", "market-offer-brand");
       brand.append(make("strong", "", item.name || item.id), make("small", "", "Standard TLD catalog"));
       const prices = make("div", "market-offer-prices");
-      [["Register", item.price.registration], ["Renew", item.price.renewal], ["Transfer", item.price.transfer]].forEach(pair => {
+      [["Register", item.price.registration, "registration"], ["Renew", item.price.renewal, "renewal"], ["Transfer", item.price.transfer, "transfer"]].forEach(pair => {
         const cell = make("span", "market-offer-price");
-        cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1])));
+        cell.append(make("small", "", pair[0]), make("strong", "", priceValue(pair[1], pair[2], item.price)));
         prices.append(cell);
       });
       const action = make("a", "market-offer-link", "Check domain ↗");
@@ -209,7 +217,7 @@
         const tile = make("article", "market-alternative-card");
         tile.append(make("strong", "", candidate), make("small", "", item.label));
         const price = getPrice(item.ext);
-        tile.append(make("span", "", price ? "Standard TLD price " + formatUsd(price.registration) : "Standard price unavailable"));
+        tile.append(make("span", "", price ? "Standard TLD price " + formatPublishedPrice(price.registration, "registration") : "Standard price unavailable"));
         const check = make("button", "", "Check RDAP");
         check.type = "button";
         check.addEventListener("click", () => checkRdap(candidate));
@@ -266,8 +274,8 @@
       if (offers.length) {
         offers.forEach(offer => {
           const chip = make("div", "market-domain-offer");
-          chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration)), make("span", "", "standard TLD rate"));
-          if (offer.price.renewal !== null && offer.price.renewal !== undefined) chip.append(make("span", "", "Renew " + formatUsd(offer.price.renewal)));
+          chip.append(make("small", "", offer.name || offer.id), make("strong", "", priceValue(offer.price.registration, "registration", offer.price)), make("span", "", "standard TLD rate"));
+          if (offer.price.renewal !== null && offer.price.renewal !== undefined) chip.append(make("span", "", "Renew " + formatPublishedPrice(offer.price.renewal, "renewal", offer.price)));
           offerStrip.append(chip);
         });
       } else {
@@ -345,7 +353,7 @@
       });
     }
     const priceItems = recommendations.map(item => ({ ...item, price: prices?.[item.ext] }))
-      .filter(item => item.price && item.price.registration !== null && item.price.registration !== undefined && item.price.renewal !== null && item.price.renewal !== undefined && Number.isFinite(Number(item.price.registration)) && Number.isFinite(Number(item.price.renewal)));
+      .filter(item => item.price && item.price.registration !== null && item.price.registration !== undefined && item.price.renewal !== null && item.price.renewal !== undefined && Number.isFinite(Number(item.price.registration)) && Number(item.price.registration) > 0 && Number.isFinite(Number(item.price.renewal)) && Number(item.price.renewal) > 0);
     const renewalGap = priceItems
       .map(item => ({ ext: item.ext, gap: Number(item.price.renewal) - Number(item.price.registration) }))
       .sort((a, b) => b.gap - a.gap)[0];
