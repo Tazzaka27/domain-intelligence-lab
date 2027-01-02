@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two domains using source-labelled DNS, RDAP, HTTPS and TLS observations.">
+  <meta name="theme-color" content="#07111b">
+  <title>Compare Domains | DomainScope</title>
+  <link rel="canonical" href="https://www.domainscopelab.xyz/compare.html">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/design-system.css">
+  <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
+  <script defer src="/assets/site-shell.js"></script>
+  <script defer src="/assets/domain-compare.js"></script>
+  <style>
+    .compare-page{max-width:1120px;margin:0 auto;padding:36px 22px 76px}
+    .compare-hero{margin:24px 0 28px;padding:clamp(20px,4vw,34px);border:1px solid rgba(91,214,197,.2);border-radius:18px;background:linear-gradient(145deg,#102333,#091722)}
+    .compare-form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px}
+    .compare-form label{display:block;margin-bottom:7px;color:var(--ds-muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .compare-form input{width:100%;min-width:0;min-height:46px;padding:12px;border:1px solid var(--ds-line);border-radius:9px;background:#07111b;color:var(--ds-text)}
+    .compare-form button{min-height:46px}
+    .compare-status{min-height:24px;margin-top:14px;color:var(--ds-muted);font-size:12px;line-height:1.6}
+    .compare-status.is-error{color:#ffb5b5}
+    .compare-results[hidden]{display:none}
+    .compare-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .compare-domain{min-width:0;padding:18px;border:1px solid var(--ds-line);border-radius:13px;background:rgba(13,28,41,.76)}
+    .compare-domain h2{margin:0 0 5px;color:var(--ds-accent);font-size:20px;overflow-wrap:anywhere}
+    .compare-domain .compare-meta{margin:0 0 16px;color:var(--ds-muted);font-size:11px}
+    .compare-domain dl{display:grid;gap:0;margin:0}
+    .compare-row{display:grid;grid-template-columns:minmax(110px,.75fr) minmax(0,1.25fr);gap:10px;padding:11px 0;border-top:1px solid var(--ds-line)}
+    .compare-row dt{color:var(--ds-muted);font-size:11px}
+    .compare-row dd{margin:0;color:var(--ds-text);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+    .compare-row dd.is-unavailable{color:var(--ds-muted)}
+    .compare-full-report{display:inline-block;margin-top:16px;color:var(--ds-accent);font-size:12px}
+    .compare-note{margin-top:18px;padding:14px;border:1px solid var(--ds-line);border-radius:10px;color:var(--ds-muted);font-size:11px;line-height:1.65}
+    @media(max-width:720px){.compare-form{grid-template-columns:1fr}.compare-form button{width:100%}.compare-columns{grid-template-columns:1fr}.compare-domain{padding:15px}}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a href="/market.html">Market Review</a><a href="/domain-tools.html">Domain Tools</a><a href="/doma.html">Wallet Explorer</a><a href="/agent-hub.html">Agents</a></nav>
+</header>
+<main class="compare-page">
+  <p class="eyebrow">DOMAIN INTELLIGENCE / SIDE-BY-SIDE</p>
+  <h1>Compare two domains<span style="color:var(--blue)">.</span></h1>
+  <p class="lead">Compare public registration, DNS, HTTPS and TLS observations side by side. Each domain is checked independently and unavailable data stays clearly labelled.</p>
+  <section class="compare-hero" aria-labelledby="compare-form-title">
+    <h2 id="compare-form-title">Choose two domains</h2>
+    <form class="compare-form" id="domain-compare-form">
+      <div><label for="compare-domain-a">Domain A</label><input id="compare-domain-a" name="domainA" type="text" placeholder="example.com" autocomplete="off" required></div>
+      <div><label for="compare-domain-b">Domain B</label><input id="compare-domain-b" name="domainB" type="text" placeholder="example.org" autocomplete="off" required></div>
+      <button class="button" type="submit" id="compare-submit">Compare domains</button>
+    </form>
+    <p class="compare-status" id="compare-status" role="status" aria-live="polite">Read-only public checks. No wallet connection or domain configuration changes.</p>
+  </section>
+  <section class="compare-results" id="compare-results" hidden aria-label="Domain comparison results">
+    <div class="compare-columns">
+      <article class="compare-domain" id="compare-result-a"></article>
+      <article class="compare-domain" id="compare-result-b"></article>
+    </div>
+    <p class="compare-note">Comparison is informational, not a security verdict or legal ownership assessment. DNS can vary by resolver and time; RDAP may be unavailable for unsupported extensions; HTTPS reachability and TLS trust are separate signals. Open each full Domain Report for source details and timestamps.</p>
+  </section>
+</main>
+<footer class="site-footer">
+  <a class="brand" href="/" aria-label="DomainScope home"><img class="brand-logo" src="/assets/domainscope-logo.png" alt="DomainScope"><span>DomainScope<span class="brand-dot">.</span></span></a>
+  <p>© <span id="year"></span> DomainScope. Independent domain intelligence.</p>
+  <nav class="ds-footer-links" aria-label="Footer"><a href="/domain-report.html">Domain Report</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a></nav>
+</footer>
+</body>
+</html>

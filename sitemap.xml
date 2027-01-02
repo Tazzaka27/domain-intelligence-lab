@@ -2339,4 +2339,4 @@
   <url><loc>https://www.domainscopelab.xyz/market/zip</loc></url>
   <url><loc>https://www.domainscopelab.xyz/market/zone</loc></url>
   <url><loc>https://www.domainscopelab.xyz/market/zp</loc></url>
-</urlset>
+  <url><loc>https://www.domainscopelab.xyz/compare.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url></urlset>
