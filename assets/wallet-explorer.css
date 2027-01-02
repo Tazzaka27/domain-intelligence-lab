@@ -145,3 +145,10 @@
   .wallet-chain-picker-all .wallet-chain-icon{width:19px;height:19px;flex-basis:19px}
   .wallet-chain-picker-all .wallet-chain-option span{font-size:12px}
 }
+
+.doma-owned-names-panel{margin-top:24px;padding:18px;border:1px solid var(--ds-line);border-radius:14px;background:rgba(7,17,27,.32)}
+.doma-owned-names-panel .ds-wallet-names-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.doma-owned-names-panel h3{margin:5px 0 0}
+.doma-owned-pagination{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.doma-owned-name-card{margin-top:10px}
+@media(max-width:560px){.doma-owned-names-panel .ds-wallet-names-heading{align-items:stretch;flex-direction:column}.doma-owned-names-panel .ds-wallet-names-heading .button{width:100%}.doma-owned-pagination button{flex:1}}
