@@ -43,11 +43,12 @@ if (f) {
       const rows = payload.records || [];
       const totalRecords = payload.summary?.answerCount ?? rows.reduce((sum, row) => sum + (row.answers || []).length, 0);
       const activeTypes = payload.summary?.recordTypesWithAnswers ?? rows.filter(row => row.answers?.length).length;
+      const inconclusiveTypes = rows.filter(row => row.resolution?.state === 'inconclusive' || ['servfail', 'refused'].includes(row.resolution?.state)).length;
       o.innerHTML =
-        '<div class="dns-result-head"><div><span class="eyebrow">LIVE PUBLIC DNS LOOKUP</span><h2>' + esc(d) + '</h2><p>' + esc(payload.source || 'Public DNS') + ' · ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p></div><span class="dns-status-pill">' + (totalRecords ? 'RECORDS FOUND' : 'NO ANSWERS') + '</span></div>' +
+        '<div class="dns-result-head"><div><span class="eyebrow">LIVE PUBLIC DNS LOOKUP</span><h2>' + esc(d) + '</h2><p>' + esc(payload.source || 'Public DNS') + ' · ' + esc(new Date(payload.checkedAt).toLocaleString()) + '</p></div><span class="dns-status-pill">' + (totalRecords ? 'RECORDS FOUND' : inconclusiveTypes ? 'INCONCLUSIVE' : 'NO ANSWERS') + '</span></div>' +
         '<div class="dns-overview-grid"><article><small>RECORDS FOUND</small><strong>' + totalRecords + '</strong></article><article><small>RECORD TYPES</small><strong>' + activeTypes + ' / ' + rows.length + '</strong></article><article><small>DNS PROVIDER</small><strong>Google DNS</strong></article></div>' +
         '<div class="dns-record-grid">' + rows.map(row => '<article class="dns-record-card"><div class="dns-record-title"><h3>' + esc(row.type) + '</h3><span>' + (row.answers || []).length + ' answer' + (row.answers?.length === 1 ? '' : 's') + '</span></div>' +
-        (row.answers?.length ? '<ul>' + row.answers.map(answer => '<li><code>' + esc(answer.data) + '</code><button type="button" class="dns-copy" data-copy-dns="' + esc(answer.data) + '">Copy</button></li>').join('') + '</ul>' : '<p class="muted dns-empty">No answer returned for this record type.</p>') + '</article>').join('') + '</div>' +
+        (row.answers?.length ? '<ul>' + row.answers.map(answer => '<li><code>' + esc(answer.data) + '</code><button type="button" class="dns-copy" data-copy-dns="' + esc(answer.data) + '">Copy</button></li>').join('') + '</ul>' : row.resolution?.state === 'inconclusive' || ['servfail', 'refused'].includes(row.resolution?.state) ? '<p class="muted dns-empty">Could not be determined (' + esc(row.rcodeName || row.resolution?.reason || 'resolver error') + '). Try again later.</p>' : '<p class="muted dns-empty">No answer returned (NOERROR / NODATA) for this record type.</p>') + '</article>').join('') + '</div>' +
         '<p class="dns-disclaimer">' + esc(payload.methodology || 'Public DNS observations at lookup time. DNS records do not prove legal ownership, registration status, or security.') + '</p>';
       o.querySelectorAll('[data-copy-dns]').forEach(button => button.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(button.getAttribute('data-copy-dns')); button.textContent = 'Copied'; }
@@ -162,14 +163,17 @@ if (domaSearchForm) {
             const record = (payload.records || []).find(item => item.type === type);
             return {
               Answer: (record?.answers || []).map(answer => ({ data: answer.data })),
-              AD: record?.authenticatedData === true
+              AD: record?.authenticatedData === true,
+              Status: record?.status,
+              rcodeName: record?.rcodeName,
+              resolution: record?.resolution
             };
           };
           const [activityResponse, dnsResults, spfResponse, dmarcResponse, dnssecResponse, httpsResponse] = await Promise.all([
             fetch('/api/doma-activities?' + new URLSearchParams({ name: domain, take: '50', skip: '0' })),
             Promise.all(['A', 'AAAA', 'MX', 'NS', 'TXT'].map(async type => {
               const data = await queryDns(domain, type);
-              return { type, answers: (data.Answer || []).map(item => item.data) };
+              return { type, answers: (data.Answer || []).map(item => item.data), resolution: data.resolution, rcodeName: data.rcodeName };
             })),
             queryDns(domain, 'TXT'),
             queryDns('_dmarc.' + domain, 'TXT'),
@@ -211,7 +215,7 @@ if (domaSearchForm) {
           }, {});
           const dnsMarkup = dnsResults.map(record => '<div class="report-data-row"><strong>' +
             esc(record.type) + '</strong><span>' +
-            (record.answers.length ? record.answers.map(value => '<code>' + esc(value) + '</code>').join('<br>') : '<span class="muted">No answer returned</span>') +
+            (record.answers.length ? record.answers.map(value => '<code>' + esc(value) + '</code>').join('<br>') : record.resolution?.state === 'inconclusive' || ['servfail', 'refused'].includes(record.resolution?.state) ? '<span class="muted">Could not be determined (' + esc(record.rcodeName || record.resolution?.reason || 'resolver error') + ').</span>' : '<span class="muted">No answer returned (NOERROR / NODATA).</span>') +
             '</span></div>').join('');
           const activityMarkup = Object.keys(counts).length
             ? Object.entries(counts).map(([type, count]) => '<li>' + esc(type) + ': ' + count + '</li>').join('')
