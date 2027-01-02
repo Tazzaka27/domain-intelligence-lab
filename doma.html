@@ -13,6 +13,7 @@
   <script defer src="/assets/activity.js"></script>
   <script defer src="/assets/wallet-balance-ui.js"></script>
   <script defer src="/assets/wallet-names-ui.js"></script>
+<script defer src="/assets/doma-wallet-names-ui.js"></script>
   <link rel="canonical" href="https://www.domainscopelab.xyz/doma.html">
   <link rel="icon" type="image/png" href="/assets/domainscope-logo.png">
   <link rel="apple-touch-icon" href="/assets/domainscope-logo.png">
@@ -78,6 +79,12 @@
         <button class="button" id="wallet-names-submit" type="button">Find associated names</button>
       </div>
       <div id="wallet-names-result" aria-live="polite"><p class="wallet-names-message">Enter an EVM address, choose Ethereum or Base above, then run the domain lookup to inspect names for that network.</p></div>
+    <section class="doma-owned-names-panel" aria-labelledby="doma-owned-names-title">
+      <div class="ds-wallet-names-heading"><div><span class="eyebrow">DOMA MAINNET / OWNED NAMES</span><h3 id="doma-owned-names-title">Doma wallet-owned names</h3></div><button class="button secondary" id="doma-owned-names-submit" type="button">Find Doma names</button></div>
+      <p class="muted">Uses the Doma Subgraph <code>names(ownedBy)</code> filter for Doma Mainnet. Separate from Ethereum ENS and Base Basenames results above.</p>
+      <div id="doma-owned-names-result" aria-live="polite"><p class="wallet-names-message">Enter a wallet address, then find names indexed as owned by it on Doma Mainnet.</p></div>
+      <p class="wallet-names-disclaimer">The Subgraph ownedBy filter selects these records. claimedBy is separate claim metadata, not a current-owner cross-check. Results are indexed observations, not live contract proofs or a complete inventory across other chains.</p>
+    </section>
       <p class="wallet-names-disclaimer">Indexer results are not complete proof of ownership. ENSv2 coverage, BaseRegistrar token records, expiry and name-specific roles can vary. Token-holder records do not prove manager authority or control of every subdomain. A missing result does not prove that an address has no names.</p>
     </section>
     <div id="doma-wallet-result" aria-live="polite"><p class="muted">Doma wallet profile, rank and indexed activity will appear here.</p></div>
