@@ -34,7 +34,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-await new Promise(resolveListen => server.listen(4173, "127.0.0.1", resolveListen));
+await new Promise(resolveListen => server.listen(4174, "127.0.0.1", resolveListen));
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 
@@ -53,7 +53,7 @@ async function checkPage(page, label) {
 try {
   for (const viewport of [{ width: 320, height: 780 }, { width: 390, height: 844 }, { width: 1280, height: 900 }]) {
     const page = await browser.newPage({ viewport });
-    await page.goto("http://127.0.0.1:4173/", { waitUntil: "load" });
+    await page.goto("http://127.0.0.1:4174/", { waitUntil: "load" });
     await page.waitForTimeout(150);
     await checkPage(page, "Homepage at " + viewport.width + "px");
 
@@ -121,7 +121,7 @@ try {
   for (const width of [320, 390]) {
     const mobile = await browser.newPage({ viewport: { width, height: 844 } });
     for (const path of ["/agent-hub.html", "/privacy.html", "/rdap.html", "/security.html", "/streak.html"]) {
-      await mobile.goto("http://127.0.0.1:4173" + path, { waitUntil: "load" });
+      await mobile.goto("http://127.0.0.1:4174" + path, { waitUntil: "load" });
       await mobile.locator(".ds-mobile-menu-button").waitFor({ state: "visible" });
       await mobile.locator(".ds-mobile-menu-button").click();
       await mobile.locator(".main-nav").waitFor({ state: "visible" });
@@ -211,7 +211,7 @@ try {
         })
       });
     });
-    await marketPage.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
+    await marketPage.goto("http://127.0.0.1:4174/market.html", { waitUntil: "load" });
     await marketPage.getByText(".com", { exact: true }).waitFor();
     await marketPage.getByRole("heading", { name: "domainscope.doma", exact: true }).waitFor();
     await marketPage.getByText("Most active extension", { exact: true }).waitFor();
@@ -258,7 +258,7 @@ try {
     await marketPage.close();
 
     const toolsPage = await browser.newPage({ viewport });
-    await toolsPage.goto("http://127.0.0.1:4173/domain-tools.html", { waitUntil: "load" });
+    await toolsPage.goto("http://127.0.0.1:4174/domain-tools.html", { waitUntil: "load" });
     await checkPage(toolsPage, "Domain Tools hub at " + viewport.width + "px");
     assert.ok(await toolsPage.locator('a[href="/domain-report.html"]').count() >= 1);
     await toolsPage.close();
@@ -278,7 +278,7 @@ try {
     unexpectedRegistryFallback += 1;
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, domains: [{ name: "com", status: "active" }] }) });
   });
-  await offlineMarket.goto("http://127.0.0.1:4173/market.html", { waitUntil: "load" });
+  await offlineMarket.goto("http://127.0.0.1:4174/market.html", { waitUntil: "load" });
   await offlineMarket.waitForFunction(() =>
     document.querySelector("#market-stat-events")?.textContent === "Offline" &&
     document.querySelector("#market-stat-price-count")?.textContent === "Offline"
@@ -311,12 +311,12 @@ try {
   await reportPage.route("**/api/doma-names?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, source: "Mock Doma", checkedAt: "2026-12-28T00:00:00.000Z", totalCount: 2, exactMatchInPage: false, items: [{ name: "domacoin.xyz", matchType: "contains", quality: "no_obvious_flag", qualityFlags: [] }, { name: "coindoma.xyz", matchType: "contains", quality: "no_obvious_flag", qualityFlags: [] }] }) }));
   await reportPage.route("**/api/tld-registry?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, sourceUrl: "https://www.iana.org/domains/root/db", sourceGeneratedAt: "2026-12-28T00:00:00.000Z", retrievedAt: "2026-12-28T00:00:00.000Z", domains: [{ name: "xyz", type: "generic", status: "active", manager: "XYZ.COM LLC" }] }) }));
   await reportPage.route("**/api/domain-ecosystem?*", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, source: "Mock indexed source", checkedAt: "2026-12-28T00:00:00.000Z", ethereum: { status: "indexed", asOf: { "1": { block_number: 1 } }, items: [{ name: "$$$eth.ny$e.eth.app.ens.domains.branland.eth", namespace: "ens", status: "active", matchType: "contains", quality: "review", qualityFlags: ["special_characters", "deep_name"] }] }, base: { status: "indexed", asOf: { "8453": { block_number: 1 } }, items: [{ name: "doma.base.eth", namespace: "basenames", status: "active", matchType: "same_label", quality: "no_obvious_flag", qualityFlags: [] }] }, exact: null }) }));
-  await reportPage.goto("http://127.0.0.1:4173/domain-report.html?domain=doma.xyz", { waitUntil: "load" });
+  await reportPage.goto("http://127.0.0.1:4174/domain-report.html?domain=doma.xyz", { waitUntil: "load" });
   assert.equal((await reportPage.locator("#report-status").textContent()).trim(), "Enter a domain to generate an evidence-backed report.", "A query parameter must prefill only; it must not trigger requests automatically.");
   await reportPage.locator("#report-submit").click();
   await reportPage.getByText("No exact name in this returned page.", { exact: false }).waitFor();
   await reportPage.getByText("No exact match on returned page", { exact: true }).waitFor();
-  await reportPage.getByText("Inconclusive (Resolver error / inconclusive)", { exact: false }).waitFor();
+  await reportPage.getByText("SPF: Inconclusive (resolver error)", { exact: false }).waitFor();
   await reportPage.getByText("No DS answer returned (NOERROR)", { exact: false }).waitFor();
   await reportPage.getByText("Needs format review", { exact: true }).waitFor();
   await reportPage.getByText("No matching object", { exact: true }).waitFor();
@@ -428,7 +428,7 @@ try {
     };
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(payload) });
   });
-  await walletPage.goto("http://127.0.0.1:4173/doma.html", { waitUntil: "load" });
+  await walletPage.goto("http://127.0.0.1:4174/doma.html", { waitUntil: "load" });
   await walletPage.locator("#doma-wallet-input").fill(walletAddress);
   await walletPage.locator("#doma-wallet-button").click();
   await walletPage.getByRole("heading", { name: "Listing (not a sale)" }).waitFor();

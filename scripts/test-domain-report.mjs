@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const read = path => fs.readFileSync(new URL("../" + path, import.meta.url), "utf8");
@@ -27,6 +27,19 @@ assert.ok(client.includes("results.rdap.found === false") || client.includes("da
 assert.ok(client.includes("does not establish availability") || client.includes("does not guarantee registration availability"), "RDAP must not claim availability");
 assert.ok(client.includes('href="/market/'), "Market detail link must be rendered");
 assert.ok(client.includes('href="/tld/'), "IANA detail link must be rendered");
+assert.match(client, /\.sort\(\(a, b\) => b\.length - a\.length\)\[0\] \|\| null/, "Market extension must use the longest exact suffix and never fall back to a shorter TLD price");
+assert.match(client, /results\.marketExtension \? provider\.prices\?\.\[results\.marketExtension\] : null/, "Market source status must require an actual full-suffix price match");
+assert.match(client, /answer\.type === 15/, "MX records must only count DNS type 15 answers");
+assert.match(client, /Null MX — this domain does not accept email/, "Null MX must be distinguished from active MX");
+assert.match(client, /Cannot determine \(/, "SERVFAIL and other resolver failures must be rendered as inconclusive");
+assert.match(client, /httpsReachable === true/, "HTTPS success must require confirmed reachability");
+assert.match(client, /tlsAvailable === true/, "TLS success must require available TLS evidence");
+assert.match(client, /usable evidence/, "Summary must count usable evidence rather than fulfilled requests");
+assert.match(client, /Report generated with no usable source observations\. All sources are unavailable or inconclusive/, "Total source outage must not be reported as a normal report");
+assert.match(client, /previous report has been cleared/i, "Invalid input and unexpected failures must clear previous report state");
+assert.match(client, /record\.resolution\?\.reason === "cname_alias"/, "CNAME aliases must not be shown as duplicate AAAA records");
+assert.match(client, /key === "https" \? \(data\.httpsReachable === true \? "success" : "inconclusive"\)/, "HTTPS source state must distinguish reachable from unconfirmed");
+assert.match(client, /key === "market" \? \(data\.providers\?\.some/, "Market source state must require an actual price for the queried extension");
 
 const initial = client.slice(client.indexOf('const initialDomain ='), client.indexOf("passportCopyButton.addEventListener"));
 assert.ok(initial.includes('$("report-domain").value'), "Query parameter may prefill the input");
@@ -36,3 +49,4 @@ assert.ok(tools.includes("<h3>Cek Domain</h3>"), "Domain Tools must link to Cek 
 assert.ok(html.includes("@media(max-width:600px){.report-grid,.ecosystem-grid{grid-template-columns:1fr}"), "Results must collapse to one column on mobile");
 
 console.log("Domain Report wiring checks passed.");
+

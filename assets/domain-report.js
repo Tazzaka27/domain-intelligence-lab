@@ -36,26 +36,43 @@
     return { source, state, checkedAt: checkedAt || null, ...(error ? { error } : {}) };
   }
   function renderDns(dns) {
+    const rendered = new Set();
     $("dns-records").innerHTML = (dns.records || []).map(record => {
-      const answers = (record.answers || []).map(a => safe(a.data)).join("<br>");
-      const status = record.status === 0 ? (answers || "No answer returned (NOERROR)") : record.status === 3 ? "Name does not exist (NXDOMAIN)" : Number.isInteger(record.status) ? "Resolver error / inconclusive (status " + record.status + ")" : "Resolver status unavailable";
-      return '<p><strong>' + safe(record.type) + '</strong><br>' + (answers || '<span class="report-muted">' + safe(status) + '</span>') + '</p>';
-    }).join("") || "<p>No DNS record data returned.</p>";
+      const type = String(record.type || "").toUpperCase();
+      if (type === "AAAA" && record.resolution?.reason === "cname_alias") return "";
+      if (rendered.has(type)) return "";
+      rendered.add(type);
+      const answers = (record.answers || []).filter(answer => answer.type === ({ A: 1, NS: 2, CNAME: 5, SOA: 6, MX: 15, TXT: 16, AAAA: 28, DS: 43 }[type] || answer.type)).map(a => safe(a.data)).join("<br>");
+      const resolverState = record.resolution?.state;
+      const status = ["inconclusive", "servfail", "formerr", "notimp", "refused", "other_rcode"].includes(resolverState)
+        ? "Cannot determine (" + safe(record.resolution?.rcodeName || resolverState.toUpperCase()) + ")"
+        : record.status === 0 ? (answers || "No answer returned (NOERROR)")
+        : record.status === 3 ? "Name does not exist (NXDOMAIN)"
+        : Number.isInteger(record.status) ? "Resolver error / inconclusive (" + safe(record.resolution?.rcodeName || ("status " + record.status)) + ")"
+        : "Resolver status unavailable";
+      return '<p><strong>' + safe(type) + '</strong><br>' + (answers || '<span class="report-muted">' + status + '</span>') + '</p>';
+    }).filter(Boolean).join("") || "<p>No DNS record data returned.</p>";
   }
   function renderMail(dns, dmarc) {
     const record = type => (dns?.records || []).find(r => r.type === type);
     const txtRecord = record("TXT");
     const mxRecord = record("MX");
     const dmarcRecord = (dmarc?.records || []).find(r => r.type === "TXT");
-    const state = item => !item ? "Unavailable" : item.status === 0 ? "Resolver returned NOERROR" : item.status === 3 ? "Resolver returned NXDOMAIN" : "Resolver error / inconclusive";
+    const state = item => !item ? "Unavailable" : item.resolution?.rcodeName || (item.status === 0 ? "NOERROR" : item.status === 3 ? "NXDOMAIN" : "resolver error");
     const txt = txtRecord?.answers || [];
-    const mx = mxRecord?.answers || [];
+    const mx = (mxRecord?.answers || []).filter(answer => answer.type === 15);
+    const nullMx = mx.some(answer => /^0\s+\.?$/i.test(String(answer.data || "").trim()));
+    const activeMx = mx.filter(answer => !/^0\s+\.?$/i.test(String(answer.data || "").trim()));
     const spf = txt.some(a => /^v=spf1\b/i.test(a.data || ""));
     const dmarcAnswers = dmarcRecord?.answers || [];
-    const dmarcPresent = dmarcAnswers.some(a => /^v=DMARC1\b/i.test(a.data || ""));
-    const presence = (item, found, yes, no) => !item ? "Unavailable" : item.status !== 0 ? "Inconclusive (" + state(item) + ")" : found ? yes : no;
+    const dmarcPresent = dmarcAnswers.some(a => a.type === 16 && /^v=DMARC1\b/i.test(a.data || ""));
+    const presence = (item, found, yes, no) => !item ? "Unavailable" : item.resolution?.state === "inconclusive" || (item.status !== 0 && item.status !== 3) ? "Inconclusive (" + state(item) + ")" : found ? yes : no;
+    const mxLabel = !mxRecord ? "Unavailable" :
+      mxRecord.resolution?.state === "inconclusive" || (mxRecord.status !== 0 && mxRecord.status !== 3) ? "Inconclusive (" + state(mxRecord) + ")" :
+      nullMx ? "Null MX — this domain does not accept email" :
+      activeMx.length ? activeMx.length + " MX record(s) observed" : "No MX record returned";
     $("mail-posture").innerHTML =
-      '<p><strong>MX records:</strong> ' + (mxRecord?.status === 0 ? (mx.length ? mx.length + " answer(s) observed" : "No MX answer returned") : presence(mxRecord, false, "", "No MX answer returned")) + '</p>' +
+      '<p><strong>MX records:</strong> ' + mxLabel + '</p>' +
       '<p><strong>SPF:</strong> ' + presence(txtRecord, spf, "SPF TXT policy observed", "No SPF TXT policy found in returned TXT answers") + '</p>' +
       '<p><strong>DMARC:</strong> ' + presence(dmarcRecord, dmarcPresent, "DMARC TXT record observed", "No DMARC TXT policy found in returned answers") + '</p>' +
       '<p class="report-muted">DNS presence only. Unavailable or resolver-error responses are inconclusive, not proof of absence. This does not validate policy correctness, alignment, delivery, or DKIM selectors.</p>';
@@ -86,9 +103,9 @@
         dns: dns ? { status: dnsEvidenceStatus(dns.records) || "observed", source: dns.source, checkedAt: dns.checkedAt, records: dns.records, methodology: dns.methodology } : { status: "unavailable", error: results.errors.dns || null },
         emailAuthentication: dmarc ? { status: dnsEvidenceStatus([...(dns?.records || []).filter(r => r.type === "MX" || r.type === "TXT"), ...(dmarc.records || [])]) || "observed", checkedAt: dmarc.checkedAt, mxAnswers: (dns?.records || []).find(r => r.type === "MX")?.answers || [], spfAnswers: (dns?.records || []).find(r => r.type === "TXT")?.answers?.filter(a => /^v=spf1\b/i.test(a.data || "")) || [], dmarcDnsStatus: (dmarc.records || []).find(r => r.type === "TXT")?.status ?? null, dmarcAnswers: (dmarc.records || []).find(r => r.type === "TXT")?.answers || [], note: "Presence check only. The DNS status and answer set distinguish a returned record, an empty answer, and resolver errors; this does not validate DMARC policy or DKIM selectors." } : { status: "partial", error: results.errors.dmarc || null },
         rdap: rdap ? { status: rdap.found ? "record_returned" : "no_matching_object", source: rdap.source, registrySuffix: rdap.registrySuffix, checkedAt: rdap.checkedAt, record: rdap.record || null, note: rdap.note } : { status: "unavailable", error: results.errors.rdap || null },
-        https: https ? { status: "observed", checkedAt: https.checkedAt, reachable: https.httpsReachable, httpStatus: https.httpStatus, note: https.note } : { status: "unavailable", error: results.errors.https || null },
+        https: https ? { status: https.httpsReachable ? "observed" : "inconclusive", checkedAt: https.checkedAt, reachable: https.httpsReachable, httpStatus: https.httpStatus, errorType: https.errorType || null, note: https.note } : { status: "unavailable", error: results.errors.https || null },
         tls: tls?.tlsAvailable ? { status: "observed", source: "DomainScope pinned TLS certificate inspector", checkedAt: tls.checkedAt, address: tls.address, protocol: tls.protocol, cipher: tls.cipher, certificate: tls.certificate, note: tls.note } : { status: "unavailable", checkedAt: tls?.checkedAt || null, error: tls?.note || results.errors.tls || "TLS certificate unavailable" },
-        tld: tld ? { status: tld.record ? "observed" : "no_matching_tld_record", source: tld.sourceUrl, sourceGeneratedAt: tld.sourceGeneratedAt, retrievedAt: tld.retrievedAt, record: tld.record || null } : { status: "unavailable", error: results.errors.tld || null },
+        tld: tld ? { status: tld.record ? "observed" : "unavailable", source: tld.sourceUrl, sourceGeneratedAt: tld.sourceGeneratedAt, retrievedAt: tld.retrievedAt, error: results.errors.tld || null, record: tld.record || null } : { status: "unavailable", error: results.errors.tld || null },
         market: market ? { status: "catalog_returned", checkedAt: market.checkedAt, cacheTtlSeconds: market.cacheTtlSeconds, extension: results.marketExtension || null, providers: (market.providers || []).map(provider => ({ id: provider.id, name: provider.name, currency: provider.currency, checkedAt: provider.checkedAt, price: results.marketExtension ? provider.prices?.[results.marketExtension] || null : null })) } : { status: "unavailable", error: results.errors.market || null }
       },
       relationships: { domaNameSearch: doma?.items || [], crossEcosystemNameMatches: { ethereum: ecosystem?.ethereum?.items || [], base: ecosystem?.base?.items || [], exact: ecosystem?.exact?.data || null }, sharedClaimantGroups: Object.values((doma?.items || []).reduce((groups, item) => { const claimant = String(item.claimedBy || "").trim(); if (claimant) (groups[claimant] ||= []).push(item.name); return groups; }, {})).filter(names => names.length > 1), note: "A shared claimedBy field is an indexed association, not proof of legal ownership or beneficial control." },
@@ -105,6 +122,10 @@
   async function generate(domain) {
     if (generating || !form.isConnected) return;
     resetPassportCopyLabel();
+    latestPassport = null;
+    lastDomain = "";
+    $("report-results").classList.add("report-hidden");
+    $("report-results").querySelectorAll("#passport-download, #passport-copy").forEach(button => { button.hidden = true; });
     generating = true;
     activeController = new AbortController();
     const signal = activeController.signal;
@@ -138,13 +159,26 @@
     }
     if (results.market) {
       const pricedExtensions = (results.market.providers || []).flatMap(provider => Object.keys(provider.prices || {}));
-      results.marketExtension = [...new Set(pricedExtensions)].filter(ext => domain === ext || domain.endsWith("." + ext)).sort((a, b) => b.length - a.length)[0] || tldName;
+      results.marketExtension = [...new Set(pricedExtensions)].filter(ext => domain === ext || domain.endsWith("." + ext)).sort((a, b) => b.length - a.length)[0] || null;
     }
     for (const key of labels) {
       const data = results[key];
+      const sourceState = !data ? "unavailable"
+        : key === "https" ? (data.httpsReachable === true ? "success" : "inconclusive")
+        : key === "tls" ? (data.tlsAvailable === true ? (data.certificate?.status === "trusted" ? "success" : "review") : "unavailable")
+        : key === "rdap" ? (data.found === true ? "success" : data.found === false ? "no_match" : "unavailable")
+        : key === "tld" ? (data.record ? "success" : "unavailable")
+        : key === "market" ? (data.providers?.some(provider => {
+            const price = results.marketExtension ? provider.prices?.[results.marketExtension] : null;
+            return price && Object.values(price).some(value => value !== null && value !== undefined && value !== "");
+          }) ? "success" : "unavailable")
+        : key === "dns" || key === "dmarc" ? (dnsEvidenceStatus(data.records) || "unavailable")
+        : key === "doma" ? (Array.isArray(data.items) && data.items.length ? "success" : "no_match")
+        : key === "ecosystem" ? (data.ethereum || data.base ? "success" : "unavailable")
+        : "success";
       results.sources[key] = statusLine(
         key === "rdap" ? "IANA RDAP bootstrap and authoritative registry" : key === "dns" || key === "dmarc" ? "Google Public DNS-over-HTTPS" : key === "https" ? "DomainScope guarded HTTPS checker" : key === "tls" ? "DomainScope pinned TLS certificate inspector" : key === "doma" ? "Doma Mainnet Subgraph" : key === "ecosystem" ? "Goldsky ENS Indexer API" : key === "market" ? "Cached registrar pricing catalog" : "IANA Root Zone Database",
-        !data || (key === "tls" && !data.tlsAvailable) ? "unavailable" : key === "rdap" && data.found === false ? "no_match" : key === "tld" && !data.record ? "no_match" : key === "market" && !data.providers?.length ? "unavailable" : key === "dns" || key === "dmarc" ? dnsEvidenceStatus(data.records) || "success" : "success",
+        sourceState,
         data?.checkedAt || data?.retrievedAt || null,
         results.errors[key] || null
       );
@@ -153,18 +187,38 @@
     lastDomain = domain;
     setText("result-domain", domain);
     setText("result-generated", "Generated " + new Date(latestPassport.generatedAt).toLocaleString());
-    const successful = labels.filter(key => results[key] && (key !== "tls" || results.tls.tlsAvailable)).length;
-    const attention = (results.https?.httpStatus >= 300 && results.https?.httpStatus < 400 ? 1 : 0) + (results.tls?.tlsAvailable && results.tls?.certificate?.status !== "trusted" ? 1 : 0);
-    setText("result-summary", successful + " of " + labels.length + " source requests returned a response · " + attention + " item(s) need review. A response does not mean a domain is secure, registered, or available.");
+    // One classification drives both the summary and the status line.
+    // "no_match" is a valid empty answer, not a failure.
+    const classify = key => {
+      const data = results[key];
+      if (!data) return "review";
+      if (key === "https") return data.httpsReachable === true ? "usable" : "review";
+      if (key === "tls") return data.tlsAvailable === true && data.certificate?.status === "trusted" ? "usable" : "review";
+      if (key === "tld") return data.record ? "usable" : "review";
+      if (key === "market") {
+        if (!data.providers?.length) return "review";
+        return results.marketExtension && data.providers.some(item => item.prices?.[results.marketExtension]) ? "usable" : "no_match";
+      }
+      if (key === "dns" || key === "dmarc") return dnsEvidenceStatus(data.records) === "observed" ? "usable" : "review";
+      if (key === "rdap") return data.found === true ? "usable" : data.found === false ? "no_match" : "review";
+      if (key === "doma") return Array.isArray(data.items) ? (data.items.length ? "usable" : "no_match") : "review";
+      if (key === "ecosystem") return data.ethereum || data.base ? "usable" : "review";
+      return "usable";
+    };
+    const states = labels.map(classify);
+    const successful = states.filter(state => state === "usable").length;
+    const noMatch = states.filter(state => state === "no_match").length;
+    const attention = states.filter(state => state === "review").length;
+    setText("result-summary", successful + " of " + labels.length + " checks returned usable evidence · " + noMatch + " returned no match · " + attention + " unavailable, inconclusive or needing review. A response does not mean a domain is secure, registered, or available.");
     setText("https-value", results.https ? (results.https.httpStatus >= 300 && results.https.httpStatus < 400 ? "Redirect detected" : results.https.httpsReachable ? "Reachable" : "Not confirmed") : "Unavailable");
     setText("https-detail", results.https ? "HTTP status " + (results.https.httpStatus ?? "not returned") + ". " + (results.https.note || "") : results.errors.https);
     const tlsCert = results.tls?.certificate;
     setText("tls-value", results.tls?.tlsAvailable ? (tlsCert?.status === "trusted" ? "Trusted" : "Untrusted") : "Unavailable");
     setText("tls-detail", results.tls?.tlsAvailable ? [tlsCert?.hostnameMatched ? "Hostname matches" : "Hostname mismatch", tlsCert?.chainTrusted ? "Trusted chain" : "Untrusted chain", tlsCert?.validity || "Validity unknown", Number.isFinite(tlsCert?.daysUntilExpiry) ? tlsCert.daysUntilExpiry + " days until expiry" : "", "Protocol " + (results.tls.protocol || "n/a")].filter(Boolean).join(" · ") : results.tls?.note || results.errors.tls || "No TLS certificate observation returned.");
-    setText("doma-value", results.doma ? ((results.doma.items?.length || 0) ? String(results.doma.items.length) + " returned" : "No indexed results") : "Unavailable");
+    setText("doma-value", results.doma ? ((results.doma.items?.length || 0) ? String(results.doma.items.length) + " returned" : "No indexed results on returned page") : "Unavailable");
     setText("doma-detail", results.doma ? (results.doma.exactMatchInPage ? "Exact name appears in this returned page. " : "No exact name in this returned page. ") + "The indexed search returned " + (results.doma.items?.length || 0) + " record(s) on this page" + (Number.isFinite(results.doma.totalCount) ? " of " + results.doma.totalCount + " total indexed records." : ".") + " Similar-name results are not exact matches." : results.errors.doma);
-    setText("tld-value", results.tld?.record ? "." + results.tld.record.name : "No IANA match");
-    setText("tld-detail", results.tld?.record ? [results.tld.record.type, results.tld.record.status, results.tld.record.manager].filter(Boolean).join(" · ") : results.errors.tld || "No registry match.");
+    setText("tld-value", results.tld?.record ? "." + results.tld.record.name : results.tld ? "IANA data unavailable" : "Unavailable");
+    setText("tld-detail", results.tld?.record ? [results.tld.record.type, results.tld.record.status, results.tld.record.manager].filter(Boolean).join(" · ") : results.errors.tld || "The IANA registry record could not be confirmed from the returned dataset.");
     const tldRecord = results.tld?.record;
     const hasTldDetail = Boolean(tldRecord && String(tldRecord.status).toLowerCase() === "active" && tldRecord.type && tldRecord.manager && tldRecord.lastUpdated && Number(tldRecord.nameserverCount) > 0);
     $("tld-link").innerHTML = hasTldDetail ? '<a href="/tld/' + encodeURIComponent(tldName) + '">Open IANA .' + safe(tldName) + ' detail ↗</a>' : "A complete active IANA detail page is not available for this extension.";
@@ -173,7 +227,7 @@
     setText("rdap-detail", results.rdap ? (results.rdap.found ? [rdapRecord?.registrar?.map(item => item.name).filter(Boolean).join(", "), ...(rdapRecord?.events || []).map(item => item.action + ": " + item.date), (rdapRecord?.status || []).join(", ")].filter(Boolean).join(" · ") || "An authoritative RDAP object was returned." : (results.rdap.note || "No matching RDAP object was returned. This does not establish availability.")) : results.errors.rdap || "RDAP source unavailable.");
     $("rdap-link").innerHTML = results.rdap?.rdapUrl ? '<a href="' + safe(results.rdap.rdapUrl) + '" target="_blank" rel="noopener noreferrer">Open authoritative RDAP response ↗</a>' : (results.rdap ? "IANA service: " + safe(results.rdap.registrySuffix || "not listed") : "No RDAP link available.");
     const marketProviders = results.market?.providers || [];
-    const marketExtension = results.marketExtension || tldName;
+    const marketExtension = results.marketExtension;
     const pricesAvailable = marketProviders.some(provider => provider.prices?.[marketExtension] && Object.values(provider.prices[marketExtension]).some(value => value !== null && value !== undefined && value !== ""));
     const priceRows = marketProviders.map(provider => {
       const price = provider.prices?.[marketExtension];
@@ -182,7 +236,7 @@
     });
     setText("market-value", results.market ? (pricesAvailable ? "." + marketExtension : "No published price") : "Unavailable");
     $("market-detail").innerHTML = results.market ? (priceRows.length ? priceRows.join("") : "<p>No registrar price data was returned.</p>") + '<p class="report-muted">Standard published prices only; premium names, promotions, tax and checkout rules may differ. No price is estimated.</p>' : safe(results.errors.market || "Registrar pricing unavailable.");
-    $("market-link").innerHTML = results.market && pricesAvailable ? '<a href="/market/' + encodeURIComponent(marketExtension) + '">Open .' + safe(marketExtension) + ' Domain Market Review ↗</a>' : "No matching published registrar price page was found.";
+    $("market-link").innerHTML = results.market ? (pricesAvailable ? '<a href="/market/' + encodeURIComponent(marketExtension) + '">Open .' + safe(marketExtension) + ' Domain Market Review ↗</a>' : "No published price was returned by the available registrar catalog.") : safe(results.errors.market || "Registrar price data unavailable.");
     if (results.dns) renderDns(results.dns); else $("dns-records").textContent = results.errors.dns;
     renderMail(results.dns, results.dmarc);
     renderDnssec(results.dns);
@@ -209,7 +263,13 @@
     setText("ecosystem-base", results.ecosystem ? (baseExact ? "Exact: " + baseExact.name + " · " + baseExact.status : (results.ecosystem.base?.items?.length || 0) + " indexed matches") + " · block " + (results.ecosystem.base?.asOf?.["8453"]?.block_number || "n/a") : "Unavailable");
     $("report-evidence").innerHTML = Object.entries(results.sources).map(([key, source]) => '<li><strong>' + safe(key.toUpperCase()) + ':</strong> ' + safe(source.state) + ' · ' + safe(source.source) + ' · ' + safe(source.checkedAt || "timestamp unavailable") + (source.error ? ' — ' + safe(source.error) : "") + '</li>').join("");
     $("report-results").classList.remove("report-hidden");
-    $("report-status").textContent = "Report generated. Source responses are available below; review flags and limitations before drawing conclusions.";
+    $("passport-download").hidden = false;
+    $("passport-copy").hidden = false;
+    $("report-status").textContent = attention === labels.length
+      ? "Report generated with no usable source observations. All sources are unavailable or inconclusive; no absence conclusions can be drawn."
+      : attention
+        ? "Report generated with partial source coverage. " + attention + " check(s) are unavailable, inconclusive or needing review; review source evidence before drawing conclusions."
+        : "Report generated. All requested sources answered; review timestamps and limitations before drawing conclusions.";
     generating = false;
     activeController = null;
     $("report-submit").disabled = false;
@@ -224,13 +284,28 @@
       if (!["http:", "https:"].includes(candidate.protocol) || candidate.username || candidate.password) throw new Error("Invalid URL");
       domain = candidate.hostname.toLowerCase().replace(/\.$/, "");
     } catch (_) { domain = ""; }
-    if (!hostnamePattern.test(domain)) { $("report-status").textContent = "Enter a valid public hostname, for example example.com."; return; }
+    if (!hostnamePattern.test(domain)) {
+      activeController?.abort();
+      latestPassport = null;
+      lastDomain = "";
+      $("report-results").classList.add("report-hidden");
+      $("passport-download")?.setAttribute("hidden", "");
+      $("passport-copy")?.setAttribute("hidden", "");
+      $("report-status").textContent = "Enter a valid public hostname, for example example.com. The previous report has been cleared.";
+      return;
+    }
     try { await generate(domain); } catch {
+      activeController?.abort();
       generating = false;
       activeController = null;
+      latestPassport = null;
+      lastDomain = "";
+      $("report-results").classList.add("report-hidden");
+      $("passport-download")?.setAttribute("hidden", "");
+      $("passport-copy")?.setAttribute("hidden", "");
       $("report-submit").disabled = false;
       $("report-refresh").disabled = false;
-      $("report-status").textContent = "The report could not be generated. Please retry in a moment.";
+      $("report-status").textContent = "The report could not be generated. The previous report was cleared. Please retry in a moment.";
     }
   });
   $("report-refresh").addEventListener("click", () => { if (lastDomain) generate(lastDomain); });
