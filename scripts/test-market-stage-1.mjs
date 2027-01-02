@@ -11,17 +11,19 @@ for (let i = 0; i < 125; i++) {
 }
 prices["com.au"] = { registration: "12.00", renewal: "14.00", transfer: "12.00" };
 prices["xn--p1ai"] = { registration: "5.00", renewal: "6.00", transfer: "5.00" };
+prices.dot = { registration: "0.00", renewal: "0.00", transfer: "0.00" };
 const provider = normalizePorkbunPricing({ status: "SUCCESS", pricing: prices }, { now: 1000 });
-assert.equal(Object.keys(provider.prices).length, 127, "all valid priced entries, including multi-label and IDN suffixes, are retained");
+assert.equal(Object.keys(provider.prices).length, 128, "all valid priced entries, including multi-label and IDN suffixes, are retained");
 assert.ok(provider.prices["com.au"]);
 assert.ok(provider.prices["xn--p1ai"]);
+assert.ok(provider.prices.dot);
 
 const catalog = { providers: [provider], extensions: Object.keys(provider.prices).sort(), checkedAt: new Date(1000).toISOString() };
 const directory = renderMarketIndex(catalog);
 for (const ext of ["com.au", "xn--p1ai", "xaaa"]) assert.ok(directory.includes('href="/market/' + ext + '"'), "server directory includes " + ext);
 assert.match(directory, /Browse alphabetically/);
 assert.match(directory, /letter-A/);
-assert.match(directory, /127 extensions/);
+assert.match(directory, /128 extensions/);
 
 const detail = renderMarketDetail({
   extension: "com.au", price: provider.prices["com.au"], provider,
@@ -29,10 +31,16 @@ const detail = renderMarketDetail({
   ianaRecord: { status: "active", type: "country-code", manager: { organization: "Registry" }, nameservers: [{ name: "ns1.example" }] }
 });
 assert.match(detail, /yourname\.com\.au/);
-assert.match(detail, /Nearby extensions/);
+assert.match(detail, /Popular alternatives/);
+assert.match(detail, /Compare both first-year registration and renewal costs/);
+assert.match(detail, /renewal \+\$1\.00/);
 assert.match(detail, /href="\/market\//);
 assert.match(detail, /href="\/tld\/com\.au"/);
 assert.match(detail, /does not register domains/);
+const zeroPriceDetail = renderMarketDetail({ extension: "dot", price: provider.prices.dot, provider, extensions: Object.keys(provider.prices) });
+assert.match(zeroPriceDetail, /<span>Registration<\/span><strong>Not provided/);
+assert.match(zeroPriceDetail, /<span>Renewal<\/span><strong>Not provided/);
+assert.match(zeroPriceDetail, /<span>Transfer<\/span><strong>\$0\.00/ , "Transfer zero is preserved because the audit only classifies zero registration/renewal as unavailable.");
 
 const idn = renderMarketDetail({ extension: "xn--p1ai", price: provider.prices["xn--p1ai"], provider, extensions: catalog.extensions });
 assert.match(idn, /yourname\.xn--p1ai/);
@@ -56,6 +64,15 @@ assert.match(pricingCache, /KV_REST_API_URL/);
 assert.match(pricingCache, /domainscope:market:pricing:v1/);
 assert.match(pricingCache, /checkedAt \+ MARKET_CACHE_TTL_MS/);
 assert.match(ui, /Object\.keys\(provider\.prices\)/);
+assert.match(ui, /formatPublishedPrice/);
+assert.match(ui, /number === 0/);
+assert.match(ui, /isPubliclyDisplayableMarketName/);
+assert.match(ui, /trigger\.remove\(\)/);
+assert.match(ui, /extensionPriority/);
+assert.match(ui, /aExact/);
+assert.match(ui, /split\("\."\)\[0\]/);
+assert.match(ui, /rdapUnavailableExtensions\.has/);
+assert.doesNotMatch(ui, /RDAP unavailable/, "unsupported RDAP must not leave a disabled placeholder button");
 assert.match(ui, /PAGE_SIZE = 60/);
 assert.match(ui, /extensionSearch\?\.addEventListener/);
 assert.match(html, /href="\/market\/">Browse the complete server-rendered extension directory/);

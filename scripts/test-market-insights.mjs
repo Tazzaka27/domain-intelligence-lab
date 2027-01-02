@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import {
   loadDomaMarketInsights,
   MARKET_INSIGHTS_CACHE_TTL_MS,
@@ -9,7 +9,7 @@ import {
 const now = Date.parse("2026-12-30T12:00:00.000Z");
 const payload = {
   data: {
-    totalItems: 12,
+    totalItems: 13,
     items: [
       { id: "1", name: "alpha.doma", type: "SALE", timestamp: "2026-12-30T11:50:00.000Z", priceUsd: 120, networkId: "eip155:97477" },
       { id: "2", name: "alpha.doma", type: "LISTING", timestamp: "2026-12-30T11:40:00.000Z" },
@@ -18,16 +18,18 @@ const payload = {
       { id: "5", name: "too-old.eth", type: "SALE", timestamp: "2026-12-20T10:00:00.000Z" },
       { id: "6", name: "not-a-domain", type: "SALE", timestamp: "2026-12-30T10:00:00.000Z" },
       { id: "7", name: "no-time.eth", type: "SALE" },
-      { id: "8", name: "boundary.xyz", type: "MINT", timestamp: "2026-12-23T12:30:00.000Z" }
+      { id: "8", name: "boundary.xyz", type: "MINT", timestamp: "2026-12-23T12:30:00.000Z" },
+      { id: "9", name: "nazis.xyz", type: "SALE", timestamp: "2026-12-30T11:55:00.000Z" }
     ]
   }
 };
 
 const graphqlNormalized = normalizeDomaMarketActivities({
-  data: { tokenActivities: { items: payload.data.items, totalCount: 12 } }
+  data: { tokenActivities: { items: payload.data.items, totalCount: 13 } }
 }, { now, windowDays: 7 });
 assert.equal(graphqlNormalized.sampleSize, 5);
-assert.equal(graphqlNormalized.totalItems, 12);
+assert.equal(graphqlNormalized.totalItems, 13);
+assert.equal(graphqlNormalized.excludedActivityCount, 1);
 
 const normalized = normalizeDomaMarketActivities(payload, { now, windowDays: 7 });
 assert.equal(normalized.sampleSize, 5);
@@ -43,8 +45,14 @@ assert.deepEqual(normalized.insights.topSuffix, { suffix: "doma", eventCount: 2 
 assert.equal(normalized.insights.dailyActivity.length, 8);
 assert.equal(normalized.insights.dailyActivity.reduce((sum, day) => sum + day.count, 0), normalized.sampleSize,
   "UTC daily buckets must include the partial first day in the rolling seven-day window");
-assert.equal(normalized.totalItems, 12);
+assert.equal(normalized.totalItems, 13);
+assert.equal(normalized.excludedActivityCount, 1);
+assert.equal(normalized.recent.some(item => item.name === "nazis.xyz"), false, "restricted names must not appear in recent activity");
+assert.equal(normalized.trending.some(item => item.name === "nazis.xyz"), false, "restricted names must not appear in trending");
 assert.match(normalized.methodology, /not search demand/);
+const restrictedOnly = normalizeDomaMarketActivities({ data: { items: [{ name: "nazis.xyz", type: "SALE", timestamp: "2026-12-30T11:55:00.000Z" }] } }, { now, windowDays: 7 });
+assert.equal(restrictedOnly.sampleSize, 0);
+assert.equal(restrictedOnly.excludedActivityCount, 1, "a fully filtered feed must be distinguished from an upstream outage");
 
 resetMarketInsightsCacheForTests();
 let calls = 0;
@@ -57,7 +65,7 @@ const fetchImpl = async (url, options) => {
   requestHeaders = options.headers;
   requestBody = JSON.parse(options.body);
   assert.equal(options.method, "POST");
-  return { ok: true, json: async () => ({ data: { tokenActivities: { totalCount: 12, items: payload.data.items } } }) };
+  return { ok: true, json: async () => ({ data: { tokenActivities: { totalCount: 13, items: payload.data.items } } }) };
 };
 const loaded = await loadDomaMarketInsights({ apiKey: "test-key", fetchImpl, now });
 assert.equal(loaded.sampleSize, 5);
