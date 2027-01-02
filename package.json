@@ -17,7 +17,7 @@
     "test:doma-activity": "node scripts/test-doma-activity.mjs",
     "test:doma-wallet": "node scripts/test-doma-wallet.mjs",
     "test:doma-leaderboard": "node scripts/test-doma-leaderboard.mjs",
-    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-names && npm run test:doma-activity && npm run test:doma-wallet && npm run test:doma-leaderboard && npm run test:doma-wallet-summary && npm run test:doma-schema-cache && npm run test:mcp-contract && npm run test:smoke && npm run test:agent-pages && npm run test:guard && npm run test:doma-timeout && npm run test:rdap && npm run test:domain-report && npm run test:tls && npm run test:dns-name && npm run test:dns-response && npm run test:dns-evidence && npm run test:dns-lookup && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout && npm run test:wallet-balance && npm run test:wallet-names && npm run test:wallet-basename && npm run test:wallet-basenames && npm run test:wallet-ui-stale-response && npm run test:indexnow && npm run test:tld-pages && npm run test:market && npm run test:market-insights && npm run test:market-discovery-security && npm run test:csp-report && npm run test:market-stage-1 && npm run test:market-shared-cache",
+    "check": "npm run check:syntax && npm run test:domain-match && npm run test:doma-names && npm run test:doma-activity && npm run test:doma-wallet && npm run test:doma-leaderboard && npm run test:doma-wallet-summary && npm run test:doma-schema-cache && npm run test:mcp-contract && npm run test:smoke && npm run test:agent-pages && npm run test:guard && npm run test:doma-timeout && npm run test:rdap && npm run test:domain-report && npm run test:tls && npm run test:dns-name && npm run test:dns-response && npm run test:dns-evidence && npm run test:dns-lookup && npm run test:network-pulse && npm run test:design && npm run test:mcp && npm run test:tld-timeout && npm run test:wallet-balance && npm run test:wallet-names && npm run test:wallet-basename && npm run test:wallet-basenames && npm run test:wallet-ui-stale-response && npm run test:indexnow && npm run test:tld-pages && npm run test:market && npm run test:market-insights && npm run test:market-discovery-security && npm run test:csp-report && npm run test:market-stage-1 && npm run test:market-shared-cache && npm run test:market-hidden-names",
     "build": "npm run check",
     "test:doma-timeout": "node scripts/test-doma-graphql-timeout.mjs",
     "test:rdap": "node scripts/test-rdap.mjs",
@@ -49,6 +49,7 @@
     "test:market-discovery-security": "node scripts/test-market-discovery-security.mjs",
     "test:market-stage-1": "node scripts/test-market-stage-1.mjs",
     "test:market-shared-cache": "node scripts/test-market-shared-cache.mjs",
+    "test:market-hidden-names": "node scripts/test-market-hidden-names.mjs",
     "test:domain-report": "node scripts/test-domain-report.mjs"
   },
   "devDependencies": {
