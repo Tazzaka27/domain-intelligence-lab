@@ -19,12 +19,49 @@
     parent.append(node);
     return node;
   };
+  const formatExpiry = value => {
+    if (value == null || value === "") return "";
+    const raw = typeof value === "number" || /^\d{9,13}$/.test(String(value).trim())
+      ? Number(value) : Date.parse(String(value));
+    const millis = Number.isFinite(raw) ? (raw < 1e12 ? raw * 1000 : raw) : NaN;
+    if (!Number.isFinite(millis)) return String(value);
+    const date = new Date(millis);
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) + " UTC";
+  };
+  const expiryStatusLabel = (status, expiry) => {
+    const normalized = String(status || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+    if (/^grace|grace_period/.test(normalized)) return "Grace period (source-reported)";
+    if (/expired|past_expiry/.test(normalized)) return "Expired (grace/release state not verified)";
+    if (/^(active|registered|not_expired)$/.test(normalized)) return "Active (source-reported)";
+    if (!normalized && expiry != null && expiry !== "") {
+      const raw = typeof expiry === "number" || /^\d{9,13}$/.test(String(expiry).trim())
+        ? Number(expiry) : Date.parse(String(expiry));
+      const millis = Number.isFinite(raw) ? (raw < 1e12 ? raw * 1000 : raw) : NaN;
+      if (Number.isFinite(millis) && millis < Date.now()) {
+        return "Past expiry date (grace/release state unverified)";
+      }
+    }
+    return "";
+  };
   const renderNameCard = item => {
     const card = document.createElement("article");
     card.className = "wallet-name-card";
     addText(card, "strong", "wallet-name-title", nameOf(item) || "Unnamed indexed record");
     const details = document.createElement("dl");
-    for (const [label, value] of [["Namespace", item.namespace || item.namespace_id], ["Chain ID", item.chain_id || item.chainId], ["Owner", item.owner || item.registrant || item.token_owner], ["Manager", item.manager || item.controller], ["Expires", item.expires_at || item.expiry_date || item.expiry]]) {
+    const expiry = item.expires_at ?? item.expiresAt ?? item.expiry_date ?? item.expiryDate ?? item.expiry;
+    const rawStatus = String(item.expiry_status || item.expiryStatus || item.registration_status || item.registrationStatus || item.status || "").toLowerCase();
+    const graceEnd = item.grace_ends_at ?? item.graceEndsAt ?? item.grace_period_ends_at ?? item.gracePeriodEndsAt ?? item.grace_end;
+    const knownStatus = expiryStatusLabel(rawStatus, expiry);
+    const rows = [
+      ["Namespace", item.namespace || item.namespace_id],
+      ["Chain ID", item.chain_id || item.chainId],
+      ["Owner", item.owner || item.registrant || item.token_owner],
+      ["Manager", item.manager || item.controller],
+      ["Status", knownStatus || null],
+      ["Expires", formatExpiry(expiry)],
+      ["Grace period ends", formatExpiry(graceEnd)]
+    ];
+    for (const [label, value] of rows) {
       if (value == null || value === "") continue;
       const wrapper = document.createElement("div");
       addText(wrapper, "dt", "", label);
@@ -55,7 +92,6 @@
     if (!items.length) addText(section, "p", "wallet-names-empty", "No " + (chain === "base" ? "Base Basenames" : "Ethereum ENS") + " names returned by this indexer result. This is not proof that the wallet has no names.");
     for (const item of items) section.append(renderNameCard(item));
     addLoadMore(relation, address, chain, payload.provider, nextCursor(payload), section);
-    if (payload.asOf) addText(section, "p", "wallet-names-asof", "Indexer snapshot: " + JSON.stringify(payload.asOf));
     output.append(section);
   };
   const renderBasenameToken = item => {
@@ -63,7 +99,7 @@
     card.className = "wallet-name-card";
     addText(card, "strong", "wallet-name-title", item.name);
     const details = document.createElement("dl");
-    for (const [label, value] of [["Relationship", "Indexed BaseRegistrar ERC-721 holder"], ["Token ID", item.tokenId], ["Expires", item.expiresAt], ["Expiry status", item.expiryStatus === "expired" ? "Expired (grace/release state not verified)" : item.expiryStatus === "not_expired" ? "Not expired (indexer timestamp)" : "Unknown"], ["Holder", item.holder]]) {
+    for (const [label, value] of [["Relationship", "Indexed BaseRegistrar ERC-721 holder"], ["Token ID", item.tokenId], ["Expires", formatExpiry(item.expiresAt)], ["Expiry status", item.expiryStatus === "expired" ? "Expired (grace/release state not verified)" : item.expiryStatus === "not_expired" ? "Not expired (indexer timestamp)" : "Unknown"], ["Holder", item.holder]]) {
       if (!value) continue;
       const wrapper = document.createElement("div");
       addText(wrapper, "dt", "", label);

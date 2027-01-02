@@ -1102,3 +1102,9 @@ main>section,.explore-card,.research-note,.doma-domain-card{animation:ds-rise-in
   border-color:var(--blue);
   box-shadow:0 0 0 3px rgba(121,184,255,.10);
 }
+
+.wallet-activity-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.wallet-activity-pagination span{flex:1 1 160px;text-align:center;color:var(--muted);font-size:11px}
+.wallet-activity-pagination button{min-height:38px}
+.wallet-activity-pagination button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:420px){.wallet-activity-pagination{gap:8px}.wallet-activity-pagination span{order:-1;flex-basis:100%;text-align:left}.wallet-activity-pagination button{flex:1 1 0}}
