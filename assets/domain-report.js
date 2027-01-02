@@ -187,22 +187,29 @@
     lastDomain = domain;
     setText("result-domain", domain);
     setText("result-generated", "Generated " + new Date(latestPassport.generatedAt).toLocaleString());
-    const usable = key => {
+    // One classification drives both the summary and the status line.
+    // "no_match" is a valid empty answer, not a failure.
+    const classify = key => {
       const data = results[key];
-      if (!data) return false;
-      if (key === "https") return data.httpsReachable === true;
-      if (key === "tls") return data.tlsAvailable === true && data.certificate?.status === "trusted";
-      if (key === "tld") return Boolean(data.record);
-      if (key === "market") return Boolean(results.marketExtension && data.providers?.some(item => item.prices?.[results.marketExtension]));
-      if (key === "dns" || key === "dmarc") return dnsEvidenceStatus(data.records) === "observed";
-      if (key === "rdap") return data.found === true;
-      if (key === "doma") return Array.isArray(data.items) && data.items.length > 0;
-      if (key === "ecosystem") return Boolean(data.ethereum || data.base);
-      return true;
+      if (!data) return "review";
+      if (key === "https") return data.httpsReachable === true ? "usable" : "review";
+      if (key === "tls") return data.tlsAvailable === true && data.certificate?.status === "trusted" ? "usable" : "review";
+      if (key === "tld") return data.record ? "usable" : "review";
+      if (key === "market") {
+        if (!data.providers?.length) return "review";
+        return results.marketExtension && data.providers.some(item => item.prices?.[results.marketExtension]) ? "usable" : "no_match";
+      }
+      if (key === "dns" || key === "dmarc") return dnsEvidenceStatus(data.records) === "observed" ? "usable" : "review";
+      if (key === "rdap") return data.found === true ? "usable" : data.found === false ? "no_match" : "review";
+      if (key === "doma") return Array.isArray(data.items) ? (data.items.length ? "usable" : "no_match") : "review";
+      if (key === "ecosystem") return data.ethereum || data.base ? "usable" : "review";
+      return "usable";
     };
-    const successful = labels.filter(usable).length;
-    const attention = labels.filter(key => !usable(key)).length;
-    setText("result-summary", successful + " of " + labels.length + " checks returned usable evidence · " + attention + " check(s) unavailable, inconclusive or needing review. A response does not mean a domain is secure, registered, or available.");
+    const states = labels.map(classify);
+    const successful = states.filter(state => state === "usable").length;
+    const noMatch = states.filter(state => state === "no_match").length;
+    const attention = states.filter(state => state === "review").length;
+    setText("result-summary", successful + " of " + labels.length + " checks returned usable evidence · " + noMatch + " returned no match · " + attention + " unavailable, inconclusive or needing review. A response does not mean a domain is secure, registered, or available.");
     setText("https-value", results.https ? (results.https.httpStatus >= 300 && results.https.httpStatus < 400 ? "Redirect detected" : results.https.httpsReachable ? "Reachable" : "Not confirmed") : "Unavailable");
     setText("https-detail", results.https ? "HTTP status " + (results.https.httpStatus ?? "not returned") + ". " + (results.https.note || "") : results.errors.https);
     const tlsCert = results.tls?.certificate;
@@ -258,20 +265,11 @@
     $("report-results").classList.remove("report-hidden");
     $("passport-download").hidden = false;
     $("passport-copy").hidden = false;
-    const unavailable = labels.filter(key =>
-      !results[key] ||
-      (key === "https" && !results.https.httpsReachable) ||
-      (key === "tls" && !results.tls.tlsAvailable) ||
-      (key === "tld" && !results.tld.record) ||
-      ((key === "dns" || key === "dmarc") && dnsEvidenceStatus(results[key].records) !== "observed") ||
-      (key === "market" && !results.market.providers?.some(provider => provider.prices?.[results.marketExtension])) ||
-      (key === "ecosystem" && !(results.ecosystem.ethereum || results.ecosystem.base))
-    ).length;
-    $("report-status").textContent = unavailable === labels.length
+    $("report-status").textContent = attention === labels.length
       ? "Report generated with no usable source observations. All sources are unavailable or inconclusive; no absence conclusions can be drawn."
-      : unavailable
-        ? "Report generated with partial source coverage. " + unavailable + " check(s) are unavailable or inconclusive; review source evidence before drawing conclusions."
-        : "Report generated. All requested sources returned usable evidence; review timestamps and limitations before drawing conclusions.";
+      : attention
+        ? "Report generated with partial source coverage. " + attention + " check(s) are unavailable, inconclusive or needing review; review source evidence before drawing conclusions."
+        : "Report generated. All requested sources answered; review timestamps and limitations before drawing conclusions.";
     generating = false;
     activeController = null;
     $("report-submit").disabled = false;
